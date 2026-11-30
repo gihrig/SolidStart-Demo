@@ -66,7 +66,7 @@ A PR that changes what a user can do has a `## behavior changes` heading.
 Each change is one bullet that says what happened before and what happens
 now.
 
-This rule is not effective yet. These factory files override it:
+These factory files override this rule:
 `.agents/skills/pr/SKILL.md:15`
 `.sandcastle/agent-workflows/implement/prompt.md:27`
 These will be updated later.
@@ -78,8 +78,7 @@ a part with its own job, such as a header, a footer or a card. One repeated
 class list is not a block. If the source block can be extracted with no
 change to how it looks or behaves, extracting it is in scope. If not, copy
 it, name the copy in the PR body, and file a follow-up ticket. An old copy
-is not a breach until a change edits that block. On #21 the notes footer
-copied the comment form's footer by hand, so the two can drift apart.
+is not a breach until a change edits that block.
 
 ## Keep files under 5000 tokens
 
@@ -94,32 +93,28 @@ ended, and the learner kept the course.)
 
 ## Do not read from the database in a loop
 
-One query per item is N+1 queries. Use a join, or one query with an `IN`. The
-notes loader ran one query per lesson, forty lessons per course.
+One query per item is N+1 queries. Use a join, or one query with an `IN`.
 
 ## Paginate anything that can grow
 
 A query with no limit is fine on a seeded database and fatal on a real one.
 If the row count is a function of how long the product has been alive, add a
-limit. The instructor's students page timed out on the first big course.
+limit.
 
 ## Soft-delete anything a person can point at
 
 If another row references it, or a person has a link to it, do not delete it.
-Mark it deleted and filter it out on read. Deleting a lesson used to take the
-learners' notes and bookmarks with it.
+Mark it deleted and filter it out on read.
 
 ## Enumerations live in the schema file
 
 A status string that the code compares against is an enum in `app/db/schema.ts`,
-not a literal repeated in six places. Refund status was `"pending"` in four
-files and `"Pending"` in one.
+not a literal repeated in six places.
 
 ## Inject the clock
 
 A function that calls `Date.now()` cannot be tested at a fixed moment. Take
-the time as an argument. The refund window tests failed every night at
-midnight until we did this.
+the time as an argument.
 
 ## Keep secrets on the server
 
@@ -150,24 +145,21 @@ const count = items.length;
 
 A screen reader reads each piece of text once. Every button, link and input
 has an accessible name. If a change edits markup, check the page with
-`agent-browser snapshot`, not only the diff. On #32 each stat had an
-`sr-only` label and a visible label with the same text, so it was read twice.
+`agent-browser snapshot`, not only the diff.
 
 ## Design the empty state
 
 A page that shows stored data has a state for no data. Hide or replace a
 count of zero. Collapse a layout column that has nothing in it. Give an empty
 list a message that says what to do next. Put the no-data decision in module
-code, and test it with no rows. On #32 an empty catalogue showed "0 courses /
-0 lessons / 0 instructors / 0 topics" next to an empty column.
+code, and test it with no rows.
 
 ## Write UI text in sentence case
 
-Buttons, links, headings and page titles capitalise only the first word and
+Buttons, links, headings and page titles capitalize only the first word and
 proper names: "Browse courses", not "Browse Courses". A term from
 `GLOSSARY.md` keeps its capitals: "Refund Requests". Old title-case text is
-not a breach until a change edits that line. On #32 the header said "Log In"
-next to a page that said "Sign up".
+not a breach until a change edits that line.
 
 ## A comment explains why
 
@@ -182,14 +174,13 @@ Take a screenshot only of a change that shows in the UI. The before
 screenshot goes in the issue, because the issue describes the page as it is
 now. The PR body holds the after screenshot and links to the issue for the
 before. A later step, such as a review, adds a screenshot only when the page
-changed after the previous one. PR #21 had an after screenshot in its body and
-two more of the same card in the review verdict.
+changed after the previous one.
 
-For this rule is not effective. It will be overridden by factory system files:
+This rule will be overridden by factory system files:
 `.sandcastle/agent-workflows/implement/prompt.md:24`
 `.sandcastle/agent-workflows/implement-spec/build-prompt.md:29`
 `.sandcastle/agent-workflows/review/prompt.md:39`
 `.agents/skills/pr/SKILL.md:21`
-`docs/agents/agent-browser.md:55`
 `.sandcastle/agent-workflows/explore/prompt.md:28`
-These can be updated in later projects after Cohort-005
+`docs/agents/agent-browser.md:55`
+These can be updated in later projects.

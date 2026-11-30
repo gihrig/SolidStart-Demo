@@ -8,7 +8,7 @@ built for exactly this — one command per action, an answer on stdout.
 ## Once, per machine
 
 ```bash
-npm install -g agent-browser
+vp install -g agent-browser
 agent-browser install
 ```
 
@@ -17,8 +17,8 @@ starts.
 
 ## Asking your own question
 
-Start the app with `npm run dev` first. The examples below use
-`http://localhost:5173`, the dev server's default address — if `npm run dev`
+Start the app with `cgs dev` first. The examples below use
+`http://localhost:5173`, the dev server's default address — if `cgs dev`
 printed a different one, use that.
 
 A screenshot is pixels. To verify a fix you need a yes or a no, so read the
@@ -66,24 +66,7 @@ agent-browser eval "fetch('/api/switch-user', {method: 'POST', body: new URLSear
 agent-browser open http://localhost:5173/courses/introduction-to-typescript/lessons/18
 ```
 
-`npm run db:seed` is deterministic, so these IDs are the same on every
-machine and in CI:
-
-| Who                                                  | `userId` |
-| ---------------------------------------------------- | -------- |
-| Admin (Alex Rivera)                                  | 1        |
-| Instructor (Sarah Chen)                              | 2        |
-| Student enrolled in `introduction-to-typescript`     | 5        |
-| Student not enrolled in `introduction-to-typescript` | 10       |
-
-In `introduction-to-typescript`, lesson 3 has a quiz (quiz 1), and lesson 18
-has no quiz.
-
-## Two things that will bite you
-
-**Hydration lags "networkidle".** The button is in the server HTML before
-React attaches its `onClick`, so the first click can be a silent no-op. Poll
-for the click's effect and click again, rather than waiting a fixed time.
+## Things that will bite you
 
 **Vite re-optimizes on the first load.** On a fresh checkout, the first page
 load discovers dependencies Vite has not pre-bundled, and pushes a full-page
