@@ -1,4 +1,4 @@
-# Coding standards
+# Coding standards - Frontend
 
 ## Fail with a thrown response, not a return value
 
