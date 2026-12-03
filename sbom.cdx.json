@@ -12297,12 +12297,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+      "bom-ref": "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
       "type": "library",
       "name": "pin-project-lite",
-      "version": "0.2.18",
-      "cpe": "cpe:2.3:a:pin-project-lite_project:pin-project-lite:0.2.18:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/pin-project-lite@0.2.18",
+      "version": "0.2.19",
+      "cpe": "cpe:2.3:a:pin-project-lite_project:pin-project-lite:0.2.19:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/pin-project-lite@0.2.19",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -12328,47 +12328,47 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin-project-lite_project:pin_project_lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin-project-lite_project:pin_project_lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin-project-lite:pin-project-lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin-project-lite:pin-project-lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin-project-lite:pin_project_lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin-project-lite:pin_project_lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin_project_lite:pin-project-lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin_project_lite:pin-project-lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin_project_lite:pin_project_lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin_project_lite:pin_project_lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin-project:pin-project-lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin-project:pin-project-lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin-project:pin_project_lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin-project:pin_project_lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin_project:pin-project-lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin_project:pin-project-lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin_project:pin_project_lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin_project:pin_project_lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin:pin-project-lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin:pin-project-lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pin:pin_project_lite:0.2.18:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pin:pin_project_lite:0.2.19:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -81836,7 +81836,7 @@
         "pkg:cargo/http-body@1.1.0?package-id=1e6d03f8443eedb6",
         "pkg:cargo/http@1.5.0?package-id=9d50ca1018bf1ec5",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/sync_wrapper@1.0.2?package-id=07f6596deb0b93a4",
         "pkg:cargo/tower-layer@0.3.3?package-id=b1dda0191cac0589",
         "pkg:cargo/tower-service@0.3.3?package-id=f7b00c4ded946e92",
@@ -81896,7 +81896,7 @@
         "pkg:cargo/memchr@2.8.3?package-id=ed5fa981ca61abdb",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/percent-encoding@2.3.2?package-id=b8f6f04eb1c2b0da",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/serde_core@1.0.229?package-id=34e69ed73d3e11c7",
         "pkg:cargo/serde_json@1.0.154?package-id=73c560b33814e47c",
         "pkg:cargo/serde_path_to_error@0.1.20?package-id=9ec8a092e769a200",
@@ -82293,7 +82293,7 @@
       "ref": "pkg:cargo/event-listener@5.4.2?package-id=4f87344381ab9640",
       "dependsOn": [
         "pkg:cargo/parking@2.2.1?package-id=35fe2d325ebb0bed",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb"
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a"
       ]
     },
     {
@@ -82380,7 +82380,7 @@
         "pkg:cargo/futures-sink@0.3.34?package-id=84db6894ef52e4d5",
         "pkg:cargo/futures-task@0.3.34?package-id=3aab1e2d0141e607",
         "pkg:cargo/memchr@2.8.3?package-id=ed5fa981ca61abdb",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/slab@0.4.12?package-id=99cd7c1130029661"
       ]
     },
@@ -82498,7 +82498,7 @@
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
         "pkg:cargo/http-body@1.1.0?package-id=1e6d03f8443eedb6",
         "pkg:cargo/http@1.5.0?package-id=9d50ca1018bf1ec5",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb"
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a"
       ]
     },
     {
@@ -82572,7 +82572,7 @@
         "pkg:cargo/ipnet@2.12.3?package-id=b5d32ab4a40a0b87",
         "pkg:cargo/libc@0.2.191?package-id=b199f25b2f808e8c",
         "pkg:cargo/percent-encoding@2.3.2?package-id=b8f6f04eb1c2b0da",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/socket2@0.6.5?package-id=264255420523469b",
         "pkg:cargo/system-configuration@0.7.0?package-id=4c73607a93568724",
         "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
@@ -82594,7 +82594,7 @@
         "pkg:cargo/httparse@1.10.1?package-id=3923a095a4cf213e",
         "pkg:cargo/httpdate@1.0.3?package-id=93f92badc3d4d2a7",
         "pkg:cargo/itoa@1.0.19?package-id=8133c630b1736729",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/smallvec@1.16.6?package-id=d34951147eb86b92",
         "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
         "pkg:cargo/want@0.3.2?package-id=4cbd8adc70acffa8"
@@ -83252,7 +83252,7 @@
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/native-tls@0.2.18?package-id=9166f655706be478",
         "pkg:cargo/percent-encoding@2.3.2?package-id=b8f6f04eb1c2b0da",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/rustls-pki-types@1.16.0?package-id=dfe14eb38ef6fcb0",
         "pkg:cargo/serde@1.0.229?package-id=5aca60f1fff7abda",
         "pkg:cargo/serde_json@1.0.154?package-id=73c560b33814e47c",
@@ -83983,7 +83983,7 @@
       "ref": "pkg:cargo/tokio-stream@0.1.19?package-id=95d63d37d3913357",
       "dependsOn": [
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e"
       ]
     },
@@ -84003,7 +84003,7 @@
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
         "pkg:cargo/futures-sink@0.3.34?package-id=84db6894ef52e4d5",
         "pkg:cargo/libc@0.2.191?package-id=b199f25b2f808e8c",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e"
       ]
     },
@@ -84014,7 +84014,7 @@
         "pkg:cargo/libc@0.2.191?package-id=b199f25b2f808e8c",
         "pkg:cargo/mio@1.2.5?package-id=8182ce47a5ad55a5",
         "pkg:cargo/parking_lot@0.12.5?package-id=85e072b778348bd9",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/signal-hook-registry@1.4.8?package-id=5a2b80140ecf92d4",
         "pkg:cargo/socket2@0.6.5?package-id=264255420523469b",
         "pkg:cargo/tokio-macros@2.7.2?package-id=d00d2789e1ded1d8",
@@ -84029,7 +84029,7 @@
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
         "pkg:cargo/http@1.5.0?package-id=9d50ca1018bf1ec5",
         "pkg:cargo/parking_lot@0.12.5?package-id=85e072b778348bd9",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/tower-layer@0.3.3?package-id=b1dda0191cac0589",
         "pkg:cargo/tower-service@0.3.3?package-id=f7b00c4ded946e92"
       ]
@@ -84042,7 +84042,7 @@
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
         "pkg:cargo/http-body@1.1.0?package-id=1e6d03f8443eedb6",
         "pkg:cargo/http@1.5.0?package-id=9d50ca1018bf1ec5",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/tower-layer@0.3.3?package-id=b1dda0191cac0589",
         "pkg:cargo/tower-service@0.3.3?package-id=f7b00c4ded946e92",
         "pkg:cargo/tower@0.5.3?package-id=c82d53021d406202",
@@ -84064,7 +84064,7 @@
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/mime_guess@2.0.5?package-id=ad2cbd7b325a5f4d",
         "pkg:cargo/percent-encoding@2.3.2?package-id=b8f6f04eb1c2b0da",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/tokio-util@0.7.20?package-id=1b7727efafc0f867",
         "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
         "pkg:cargo/tower-layer@0.3.3?package-id=b1dda0191cac0589",
@@ -84076,7 +84076,7 @@
       "dependsOn": [
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/sync_wrapper@1.0.2?package-id=07f6596deb0b93a4",
         "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
         "pkg:cargo/tower-layer@0.3.3?package-id=b1dda0191cac0589",
@@ -84126,7 +84126,7 @@
       "ref": "pkg:cargo/tracing@0.1.44?package-id=786dd48d017b508c",
       "dependsOn": [
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
-        "pkg:cargo/pin-project-lite@0.2.18?package-id=7bd28b742e7361eb",
+        "pkg:cargo/pin-project-lite@0.2.19?package-id=c3451275e282289a",
         "pkg:cargo/tracing-attributes@0.1.31?package-id=915e7a137777f747",
         "pkg:cargo/tracing-core@0.1.36?package-id=2f721d2324abea55"
       ]
