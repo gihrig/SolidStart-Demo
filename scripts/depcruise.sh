@@ -4,7 +4,7 @@
 # ADR-0035). Config: frontend/.dependency-cruiser.cjs (`no-circular` only).
 #
 #   scripts/depcruise.sh guard    # BLOCKING: fails if swc is missing or 0 modules are read
-#   scripts/depcruise.sh report   # REPORT-ONLY in CI: fails on a cycle (step continue-on-error)
+#   scripts/depcruise.sh report   # REPORT-ONLY: a cycle never fails it; a tool error does
 #
 # Why the guard: typescript@7.0.2 is outside dependency-cruiser's supported
 # range. Without the swc parser it reads 0 modules and exits 0, so a broken
@@ -44,7 +44,13 @@ case "${1:-}" in
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       printf '## dependency-cruiser: import cycles\n\n```text\n%s\n```\n' "$text" >>"$GITHUB_STEP_SUMMARY"
     fi
-    exit "$rc"
+    # depcruise exits nonzero for each violation AND for a crash. A finished
+    # run always ends with "... dependencies cruised"; a crash never does.
+    if [[ "$rc" -ne 0 ]] && ! grep -q "dependencies cruised" <<<"$text"; then
+      echo "depcruise.sh: dependency-cruiser failed (exit $rc)." >&2
+      exit "$rc"
+    fi
+    exit 0
     ;;
   *)
     echo "usage: scripts/depcruise.sh <guard|report>" >&2

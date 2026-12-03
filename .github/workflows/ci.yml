@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: "17 6 * * *"
 
+# No job writes to the repo or calls the GitHub API with the token: read-only
+# for every job (CodeQL actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
 # One in-flight run per ref, per event; newer pushes cancel older runs.
 # `github.event_name` is in the key so a scheduled run and a push to main (both
 # on refs/heads/main) do not share a group and cancel each other (#139).
@@ -457,8 +462,8 @@ jobs:
   #    `no-circular` only (frontend/.dependency-cruiser.cjs). The JOB is
   #    blocking (a required check): its guard fails if @swc/core is missing or
   #    0 modules are read, because under typescript@7.0.2 a broken parser reads
-  #    0 modules and passes in silence. Only the rule STEP is report-only
-  #    (step-level `continue-on-error`). Mirrors `cgs depcruise`.
+  #    0 modules and passes in silence. The report is report-only: a cycle
+  #    never fails it; a tool error does. Mirrors `cgs depcruise`.
   depcruise:
     name: dependency-cruiser (front-end import cycles)
     if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
@@ -482,7 +487,6 @@ jobs:
         run: scripts/depcruise.sh guard
 
       - name: Report import cycles (report-only)
-        continue-on-error: true
         run: scripts/depcruise.sh report
 
       # Proves the job: a planted cycle shows in the report and the guard stays
