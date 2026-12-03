@@ -3,12 +3,12 @@ import { authenticatedRpc, publicRpc } from "~/lib/backend-rpc";
 import { ICON_NAMES, type IconName } from "~/components/Icon";
 import type {
   CategoryPublic,
-  PostView as PostViewWire,
+  PostViewWire,
   LikeView as LikeViewWire,
-  CaptionView as CaptionViewWire,
-  AuthorRef as AuthorRefWire,
-  HeroView as HeroViewWire,
-  CommentView as CommentViewWire,
+  CaptionViewWire,
+  AuthorRefWire,
+  HeroViewWire,
+  CommentViewWire,
   PostForUpdate,
 } from "~/types/backend";
 import type {
