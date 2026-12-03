@@ -1,6 +1,6 @@
 import { getRequestEvent } from "solid-js/web";
 
-export const THEMES = ["system", "light", "dark"] as const;
+const THEMES = ["system", "light", "dark"] as const;
 
 const COOKIE_NAME = "theme";
 // The same in every environment, so not from `.env` (ADR-0033). One year.
