@@ -2,14 +2,15 @@
 #
 # Test for the test-hygiene lint gate (#335, spec #343, ADR-0035). The rules
 # live in frontend/vite.config.ts (`lint.overrides`) and block through
-# `vp check`. Proves two properties:
-#   1. Planted — each banned pattern, alone in a test file, fails `vp lint`
+# `vp check` (the front-end half of `cgs check`, and the PR CI step). Proves
+# two properties:
+#   1. Planted — each banned pattern, alone in a test file, fails `vp check`
 #      with its own rule id: 5 Oxlint `vitest` rules + 5 `eslint-plugin-playwright`
 #      rules.
-#   2. Clean   — the real tree passes `vp lint`.
+#   2. Clean   — the real tree passes `vp check`.
 #
 # Each fixture is copied to a path that the rule's override glob matches
-# (`src/**/*.test.ts` or `e2e/**/*.ts`), linted, then removed. A fail-case
+# (`src/**/*.test.ts` or `e2e/**/*.ts`), checked, then removed. A fail-case
 # asserts the exact rule id, not only a non-zero exit, so a config error or a
 # renamed rule cannot pass as detection.
 #
@@ -25,16 +26,17 @@ PLANT=""
 cleanup() { [[ -n "$PLANT" ]] && rm -f "$PLANT"; return 0; }
 trap cleanup EXIT
 
-# Lint one path from frontend/. Sets REPORT (stdout+stderr) and RC.
-run_lint() {
-  if REPORT="$(cd "$FE" && vp lint "$1" 2>&1)"; then RC=0; else RC=$?; fi
+# Run `vp check` (no --fix) from frontend/, on the given paths or on the whole
+# tree. Sets REPORT (stdout+stderr) and RC.
+run_check() {
+  if REPORT="$(cd "$FE" && vp check "$@" 2>&1)"; then RC=0; else RC=$?; fi
 }
 
 # $1 = fixture file name, $2 = plant path (relative to frontend/), $3 = rule id.
 expect_rule() {
   PLANT="$FE/$2"
   cp "$FIX/$1" "$PLANT"
-  run_lint "$2"
+  run_check "$2"
   rm -f "$PLANT"
   PLANT=""
   if [[ "$RC" -eq 0 ]] || ! grep -qF "$3" <<<"$REPORT"; then
@@ -56,9 +58,9 @@ for rule in expect-expect no-skipped-test no-focused-test no-wait-for-timeout \
 done
 
 echo "2/2 clean: the real tree must pass"
-run_lint "."
+run_check
 if [[ "$RC" -ne 0 ]]; then
-  echo "FAIL: the clean tree tripped the lint gate (rc=$RC)." >&2
+  echo "FAIL: the clean tree tripped the check gate (rc=$RC)." >&2
   echo "$REPORT" >&2
   exit 1
 fi

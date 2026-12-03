@@ -64,7 +64,7 @@ jobs:
 
       # Proves the test-hygiene lint rules (#335, ADR-0035): each planted banned
       # pattern fails with its rule id, and the clean tree passes.
-      - name: Prove test-lint gate behaviour (planted pattern / clean tree)
+      - name: Prove test-lint gate behavior (planted pattern / clean tree)
         run: ../scripts/test-lint.test.sh
 
       - name: Unit + component tests
@@ -123,7 +123,7 @@ jobs:
 
       # Proves the clippy test-hygiene lints (#335, ADR-0035): each planted
       # pattern fails with its lint name, and the clean crate passes.
-      - name: Prove clippy test-lint behaviour (planted pattern / clean crate)
+      - name: Prove clippy test-lint behavior (planted pattern / clean crate)
         run: ../scripts/clippy-test-lints.test.sh
 
       # Mirrors `cgs build`.
