@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Mutation testing (#331, spec #343, ADR-0035): daily scheduled CI, report-only. inPlace is required: TypeScript 7 breaks Stryker's sandbox copy (#319). Run only on a clean checkout. Scope is src/lib: with src/components or src/routes in scope, the dry run fails (useAuth outside AuthProvider, an ownerless Solid computation, a PostCard focus check), though plain `vp test` passes with every option Stryker forces (pool, maxWorkers 1, no coverage). vitest.dir limits the run to src/lib tests.",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": {
+    "configFile": "vitest.config.ts",
+    "dir": "src/lib"
+  },
+  "inPlace": true,
+  "mutate": ["src/lib/**/*.ts", "!src/lib/**/*.test.ts"],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "tempDirName": ".stryker-tmp"
+}
