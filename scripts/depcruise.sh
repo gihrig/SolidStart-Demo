@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#
+# Front-end import-cycle check with dependency-cruiser (#334, spec #343,
+# ADR-0035). Config: frontend/.dependency-cruiser.cjs (`no-circular` only).
+#
+#   scripts/depcruise.sh guard    # BLOCKING: fails if swc is missing or 0 modules are read
+#   scripts/depcruise.sh report   # REPORT-ONLY in CI: fails on a cycle (step continue-on-error)
+#
+# Why the guard: typescript@7.0.2 is outside dependency-cruiser's supported
+# range. Without the swc parser it reads 0 modules and exits 0, so a broken
+# parser would pass in silence (#334). The guard makes that a failure.
+#
+# DEPCRUISE_CONFIG overrides the config path (relative to frontend/); the
+# test (scripts/depcruise.test.sh) uses it. In CI ($GITHUB_STEP_SUMMARY set)
+# the report also goes to the job summary. Needs `bun install` in frontend/.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG="${DEPCRUISE_CONFIG:-.dependency-cruiser.cjs}"
+PATHS=(src e2e)
+cd "$ROOT/frontend"
+
+# `bun --bun`: the depcruise bin starts with `#!/usr/bin/env node`; this runs
+# it on bun, so no extra Node requirement (#329).
+depcruise() { bun --bun node_modules/.bin/depcruise "${PATHS[@]}" --config "$CONFIG" "$@"; }
+
+case "${1:-}" in
+  guard)
+    if ! bun --bun -e 'require.resolve("@swc/core")' >/dev/null 2>&1; then
+      echo "::error::depcruise guard: @swc/core is missing; dependency-cruiser cannot parse TypeScript 7." >&2
+      exit 1
+    fi
+    json="$(depcruise --output-type json)" || true
+    modules="$(jq -r '.summary.totalCruised // 0' <<<"$json" 2>/dev/null || echo 0)"
+    if [[ "$modules" -eq 0 ]]; then
+      echo "::error::depcruise guard: 0 modules read; the parser is not working." >&2
+      exit 1
+    fi
+    echo "depcruise guard: swc present, $modules modules read."
+    ;;
+  report)
+    if text="$(depcruise --output-type err-long 2>&1)"; then rc=0; else rc=$?; fi
+    echo "$text"
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+      printf '## dependency-cruiser: import cycles\n\n```text\n%s\n```\n' "$text" >>"$GITHUB_STEP_SUMMARY"
+    fi
+    exit "$rc"
+    ;;
+  *)
+    echo "usage: scripts/depcruise.sh <guard|report>" >&2
+    exit 2
+    ;;
+esac

@@ -453,6 +453,43 @@ jobs:
       - name: Prove report behavior (planted export / clean / tool error)
         run: scripts/fallow-report.test.sh frontend
 
+  # -- Front-end import cycles (#334, spec #343, ADR-0035): dependency-cruiser,
+  #    `no-circular` only (frontend/.dependency-cruiser.cjs). The JOB is
+  #    blocking (a required check): its guard fails if @swc/core is missing or
+  #    0 modules are read, because under typescript@7.0.2 a broken parser reads
+  #    0 modules and passes in silence. Only the rule STEP is report-only
+  #    (step-level `continue-on-error`). Mirrors `cgs depcruise`.
+  depcruise:
+    name: dependency-cruiser (front-end import cycles)
+    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.2"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/.node-version
+
+      - name: Install front-end dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Guard (swc present, modules read)
+        run: scripts/depcruise.sh guard
+
+      - name: Report import cycles (report-only)
+        continue-on-error: true
+        run: scripts/depcruise.sh report
+
+      # Proves the job: a planted cycle shows in the report and the guard stays
+      # green; a 0-module run and a missing swc fail the guard.
+      - name: Prove guard + report behavior (cycle / 0 modules / no swc)
+        run: scripts/depcruise.test.sh
+
   # -- Back-end dead-dependency + complexity report (#332, #338, spec #343,
   #    ADR-0035): `cargo fallow --only deps` and `cargo fallow complexity`
   #    (cyclomatic 20, cognitive 15). REPORT-ONLY, beside cargo-udeps (#341

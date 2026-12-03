@@ -30,6 +30,7 @@ caddy = { command = "./scripts/caddy.sh run", info = "Run only the HTTPS edge (p
 "caddy:trust" = { command = "./scripts/caddy.sh trust", info = "Add the edge's local CA to the system trust stores (edge must be running)" }
 check = { command = "(cd frontend && cgs check) && (cd backend && cgs check)", info = "Format + lint + type-check both. Front-end: vp check --fix; back-end: cargo fmt + clippy" }
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "Run both test suites with coverage" }
+depcruise = { command = "./scripts/depcruise.sh guard && ./scripts/depcruise.sh report", info = "Front-end import-cycle check (dependency-cruiser, no-circular; guard fails on 0 modules or missing swc)" }
 dev = { command = "(cd frontend && vpx concurrently -k -n backend,frontend,edge -c blue,green,magenta '(cd ../backend && cgs dev)' 'cgs dev' '(cd .. && cgs caddy)')", info = "Start both dev servers + the HTTPS edge at https://localhost:3443 (concurrently, kill-all)" }
 "fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "Front-end dead code + complexity report (fallow; report-only; needs fallow:install + bun install)" }
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "Back-end unused deps + complexity report (cargo-fallow; report-only; needs fallow:install)" }
