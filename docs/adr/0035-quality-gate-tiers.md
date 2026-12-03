@@ -1,0 +1,65 @@
+# Quality gates sit in tiers by trigger, each blocking or report-only
+
+Origin: #318 (map #317)
+
+The repo adds code-quality tools to its existing security gates. Each tool needs
+one place: when it runs, and if it can stop work. The first proposal mixed both
+properties in one list, but CI already uses them together (cargo-udeps runs on
+each PR and is report-only).
+
+## Decisions
+
+**Two axes.** A tier is a trigger. Each tool in a tier is blocking or report-only.
+
+| Tier       | Trigger                   | Time limit (this repo)            |
+| ---------- | ------------------------- | --------------------------------- |
+| Local edit | `cgs check`               | per tool ≤ 5 s; total ≤ 30 s      |
+| Pre-commit | `vp staged`               | ≤ 10 s                            |
+| Pre-push   | git pre-push hook         | ≤ 60 s                            |
+| PR CI      | `pull_request`, push main | per job ≤ 10 min                  |
+| Scheduled  | daily CI cron             | per job ≤ 60 min                  |
+| Vendor app | the vendor's PR check     | none (the vendor controls it)     |
+
+A tool over its tier's limit moves to a later tier.
+
+**Blocking in PR CI means a required check in the `main` ruleset.** A red job
+that is not required blocks nothing. Each CI job without `continue-on-error`
+becomes a required check.
+
+**Blocking in the scheduled tier means a red run.** The job turns red when it
+falls below its baseline, and GitHub sends its usual failure email. A report-only
+scheduled job stays green and writes a job summary. No issue opens automatically.
+
+**Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
+gates. A gate never runs only at pre-push.
+
+**No agent-time tier.** A tool that runs only inside an agent session is not a
+gate. Agents run `cgs check` before they finish, so a tool reaches them through
+the local edit tier.
+
+**Vendor apps are never required checks.** A vendor outage or a change to a free
+plan must not stop merges.
+
+**New tools start report-only.** A tool becomes blocking by a recorded decision.
+Its findings on `main` must first be 0, or each one must be in a checked-in
+baseline file with a reason, as `vex.openvex.json` does. Mutation tools have no
+promotion path; they stay report-only (#331).
+
+## Existing gates
+
+| Gate                                     | Tier                    | Enforcement |
+| ---------------------------------------- | ----------------------- | ----------- |
+| grype                                    | pre-push, PR CI, daily  | blocking    |
+| cargo-audit                              | PR CI, daily            | blocking    |
+| cargo-deny, cargo-auditable              | PR CI                   | blocking    |
+| front-end, back-end jobs                 | PR CI                   | blocking    |
+| bindings, ADR index, SBOM drift guards   | PR CI                   | blocking    |
+| cargo-udeps, cargo-geiger, e2e           | PR CI                   | report-only |
+| CodeQL                                   | vendor (PR + weekly)    | report-only |
+| GitGuardian, Greptile, HeyDeer           | vendor (PR)             | report-only |
+
+## Considered options
+
+- **One list of five tiers** (the first proposal): rejected, because it mixed
+  the trigger and the enforcement.
+- **An agent-time tier**: rejected, because its tools cannot stop a merge.

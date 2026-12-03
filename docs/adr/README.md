@@ -38,3 +38,4 @@ An ADR without a `_Status: Proposed_` line is Accepted.
 | [0032](0032-delete-cascades-to-every-row-under-it.md) | A Post or Caption delete cascades to every row under it, other Users' rows too | Accepted |
 | [0033](0033-saved-theme-in-an-httponly-cookie.md) | The saved theme lives in an HttpOnly cookie that the server renders | Accepted |
 | [0034](0034-one-https-edge-for-dev-and-e2e.md) | One HTTPS edge serves dev and e2e, as in production | Accepted |
+| [0035](0035-quality-gate-tiers.md) | Quality gates sit in tiers by trigger, each blocking or report-only | Accepted |
