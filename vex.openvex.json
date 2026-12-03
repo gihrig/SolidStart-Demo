@@ -3,7 +3,7 @@
   "@id": "https://github.com/gihrig/SolidStart-Demo/security/vex/openvex",
   "author": "SolidStart-Demo maintainers",
   "role": "Project maintainers",
-  "version": 10,
+  "version": 11,
   "statements": [
     {
       "vulnerability": {
@@ -36,8 +36,22 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "minimatch 10.2.6 is a build-time transitive dependency: nitropack -\u003e archiver -\u003e readdir-glob, which requires ^10.2.2. The advisory needs optimizationLevel \u003e= 2. readdir-glob never sets optimizationLevel, so minimatch uses its default of 1. The only caller is the nitro azure preset zip step with the fixed pattern '**/*'; this project uses the default node-server preset. No fix is reachable by upgrade: readdir-glob 3.0.0 (latest) requires minimatch ^10, and the fix is 11.0.1.",
       "timestamp": "2026-11-29T04:20:27.310601Z"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-25mm-r35j-6hgm"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/tar@7.5.24"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "tar 7.5.24 is a build-time transitive dependency: vinxi/nitropack -\u003e @vercel/nft -\u003e @mapbox/node-pre-gyp, which requires ^7.4.0. The advisory affects only UnpackSync (sync extraction). The only importers of tar are node-pre-gyp lib/install.js, lib/testpackage.js and lib/package.js; they call the async tar.extract and tar.create and never pass sync: true. @vercel/nft loads node-pre-gyp only as a module map for static analysis and never runs install. No fix is reachable by upgrade: node-pre-gyp 2.0.3 (latest) requires tar ^7.4.0, and the fix is 8.0.0.",
+      "timestamp": "2026-12-03T08:13:36.214587Z"
     }
   ],
   "timestamp": "2026-11-01T10:23:57Z",
-  "last_updated": "2026-11-29T04:20:27Z"
+  "last_updated": "2026-12-03T08:13:36Z"
 }

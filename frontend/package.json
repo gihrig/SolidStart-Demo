@@ -42,8 +42,8 @@
     "@types/bun": "1.4.2",
     "@types/node": "26.6.2",
     "@vinxi/plugin-mdx": "3.7.2",
-    "@vitest/coverage-v8": "5.0.5",
-    "@vitest/ui": "5.0.5",
+    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/ui": "5.1.0",
     "concurrently": "10.0.5",
     "dependency-cruiser": "18.9.0",
     "eslint-plugin-playwright": "2.12.2",
@@ -54,9 +54,9 @@
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2",
     "vinxi": "0.5.11",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.3.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1",
     "vite-plugin-solid": "2.11.14",
-    "vite-plus": "1.3.0"
+    "vite-plus": "1.5.1"
   },
   "overrides": {
     "h3": "1.15.11",
