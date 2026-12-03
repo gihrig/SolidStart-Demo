@@ -8,7 +8,7 @@ bindings = { command = "cargo test export_bindings", info = "Regenerate ts-rs Ty
 build = { command = "cargo build", info = "Build w/ debug symbols", env = { RUST_LOG = "info" } }
 check = { command = "cargo fmt --all && cargo clippy --all-targets -- -D warnings", info = "Back-end format + lint + type-check (cargo fmt; clippy -D warnings)" }
 cover = { command = "cargo llvm-cov --open", info = "Run tests with coverage and open the HTML report" }
-db = { command = "docker run --rm --name pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=welcome postgres:17;", info = "Start Postgres DB Docker container" }
+db = { command = "docker run --rm --name pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=welcome postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9;", info = "Start Postgres DB Docker container" }
 deny = { command = "cargo deny check licenses bans sources", info = "Dependency-policy gate (licenses/bans/sources; policy: deny.toml). RustSec is in `audit`" }
 dev = { command = "cargo run -p web-server", info = "Start a dev server" }
 dev-watch = { command = "cargo watch -q -c -w crates/services/web-server/src/ -w crates/libs/ -w .cargo/ -x 'run -p web-server'", info = "Start dev server in watch mode" }

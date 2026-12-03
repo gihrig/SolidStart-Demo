@@ -85,7 +85,7 @@ jobs:
         working-directory: backend
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_PASSWORD: welcome
         ports:
@@ -307,7 +307,7 @@ jobs:
 
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cargo-audit
+          tool: cargo-audit@0.23.0
 
       # Mirrors `cgs audit` (backend/Scripts.toml). Fetches the advisory DB, then
       # fails on any advisory not accepted in backend/.cargo/audit.toml.
@@ -547,7 +547,7 @@ jobs:
       # cargo-auditable is PINNED for reproducibility.
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cargo-auditable@0.7.6,cargo-audit
+          tool: cargo-auditable@0.7.6,cargo-audit@0.23.0
 
       # Mirrors the build in `cgs auditable`: build the shipped web-server
       # binary with its dependency list embedded (`cgs release` embeds the same
@@ -639,7 +639,7 @@ jobs:
     continue-on-error: true
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_PASSWORD: welcome
         ports:
