@@ -307,7 +307,64 @@
       ]
     },
     {
-      "bom-ref": "b7ceed91a44c6a82",
+      "bom-ref": "c3bcf5b6f817295e",
+      "type": "library",
+      "name": "web-server",
+      "version": "0.1.0",
+      "cpe": "cpe:2.3:a:web-server_project:web-server:0.1.0:*:*:*:*:rust:*:*",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "rust-cargo-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "rust"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "rust-crate"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "rust-cargo-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web-server_project:web_server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web-server:web-server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web-server:web_server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web_server:web-server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web_server:web_server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web:web-server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:web:web_server:0.1.0:*:*:*:*:rust:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/backend/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "db1b4b22f317ecbc",
       "type": "library",
       "name": "lib-rpc-core",
       "version": "0.1.0",
@@ -372,63 +429,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:lib:lib_rpc_core:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/backend/Cargo.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "fd1104a5f462139e",
-      "type": "library",
-      "name": "web-server",
-      "version": "0.1.0",
-      "cpe": "cpe:2.3:a:web-server_project:web-server:0.1.0:*:*:*:*:rust:*:*",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "rust-cargo-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "rust"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "rust-crate"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "rust-cargo-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web-server_project:web_server:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web-server:web-server:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web-server:web_server:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web_server:web-server:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web_server:web_server:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web:web-server:0.1.0:*:*:*:*:rust:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web:web_server:0.1.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -79688,7 +79688,7 @@
         "4847ade1200173af",
         "4d14da15cc58e67f",
         "8ab007ff31f3bb1c",
-        "b7ceed91a44c6a82",
+        "db1b4b22f317ecbc",
         "pkg:cargo/axum@0.8.9?package-id=a2255e3a755ba956",
         "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
         "pkg:cargo/futures@0.3.34?package-id=5b33f0dcf8b1c8b6",
@@ -79721,45 +79721,38 @@
       ]
     },
     {
-      "ref": "b7ceed91a44c6a82",
+      "ref": "c3bcf5b6f817295e",
+      "dependsOn": [
+        "4847ade1200173af",
+        "54085103c90bedd2",
+        "8ab007ff31f3bb1c",
+        "db1b4b22f317ecbc",
+        "pkg:cargo/axum-test@21.1.0?package-id=23defe831b5b9867",
+        "pkg:cargo/axum@0.8.9?package-id=a2255e3a755ba956",
+        "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
+        "pkg:cargo/httpc-test@0.1.10?package-id=a5782de0457ae855",
+        "pkg:cargo/rpc-router@0.2.0?package-id=c91e0adf4b72e12d",
+        "pkg:cargo/serde_json@1.0.154?package-id=73c560b33814e47c",
+        "pkg:cargo/serial_test@4.0.1?package-id=d909f75c200b4f47",
+        "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
+        "pkg:cargo/tower-cookies@0.11.0?package-id=622c6094f7a71060",
+        "pkg:cargo/tracing-subscriber@0.3.23?package-id=dba5ac01188a7d4a",
+        "pkg:cargo/tracing@0.1.44?package-id=786dd48d017b508c",
+        "pkg:cargo/ts-rs@12.0.1?package-id=95a1516912b50c0a"
+      ]
+    },
+    {
+      "ref": "db1b4b22f317ecbc",
       "dependsOn": [
         "4847ade1200173af",
         "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
-        "pkg:cargo/futures@0.3.34?package-id=5b33f0dcf8b1c8b6",
         "pkg:cargo/modql@0.4.1?package-id=eb66ebac3b0278b2",
         "pkg:cargo/pastey@0.2.3?package-id=e6c8097070000bce",
         "pkg:cargo/rpc-router@0.2.0?package-id=c91e0adf4b72e12d",
         "pkg:cargo/serde@1.0.229?package-id=5aca60f1fff7abda",
         "pkg:cargo/serde_json@1.0.154?package-id=73c560b33814e47c",
         "pkg:cargo/serde_with@3.25.0?package-id=d594825bc6e8b0c3",
-        "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
         "pkg:cargo/ts-rs@12.0.1?package-id=95a1516912b50c0a"
-      ]
-    },
-    {
-      "ref": "fd1104a5f462139e",
-      "dependsOn": [
-        "4847ade1200173af",
-        "4d14da15cc58e67f",
-        "54085103c90bedd2",
-        "8ab007ff31f3bb1c",
-        "b7ceed91a44c6a82",
-        "pkg:cargo/axum-test@21.1.0?package-id=23defe831b5b9867",
-        "pkg:cargo/axum@0.8.9?package-id=a2255e3a755ba956",
-        "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
-        "pkg:cargo/httpc-test@0.1.10?package-id=a5782de0457ae855",
-        "pkg:cargo/rpc-router@0.2.0?package-id=c91e0adf4b72e12d",
-        "pkg:cargo/serde@1.0.229?package-id=5aca60f1fff7abda",
-        "pkg:cargo/serde_json@1.0.154?package-id=73c560b33814e47c",
-        "pkg:cargo/serde_with@3.25.0?package-id=d594825bc6e8b0c3",
-        "pkg:cargo/serial_test@4.0.1?package-id=d909f75c200b4f47",
-        "pkg:cargo/strum_macros@0.28.0?package-id=5188411daba7485a",
-        "pkg:cargo/tokio@1.54.1?package-id=be66a380bfd2dd3e",
-        "pkg:cargo/tower-cookies@0.11.0?package-id=622c6094f7a71060",
-        "pkg:cargo/tracing-subscriber@0.3.23?package-id=dba5ac01188a7d4a",
-        "pkg:cargo/tracing@0.1.44?package-id=786dd48d017b508c",
-        "pkg:cargo/ts-rs@12.0.1?package-id=95a1516912b50c0a",
-        "pkg:cargo/uuid@1.29.3?package-id=16413104b475bbab"
       ]
     },
     {

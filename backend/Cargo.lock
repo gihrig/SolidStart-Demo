@@ -1735,7 +1735,6 @@ name = "lib-rpc-core"
 version = "0.1.0"
 dependencies = [
  "derive_more",
- "futures",
  "lib-core",
  "modql",
  "pastey",
@@ -1743,7 +1742,6 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_with",
- "tokio",
  "ts-rs",
 ]
 
@@ -4063,23 +4061,18 @@ dependencies = [
  "axum-test",
  "derive_more",
  "httpc-test",
- "lib-auth",
  "lib-core",
  "lib-rpc-core",
  "lib-utils",
  "lib-web",
  "rpc-router",
- "serde",
  "serde_json",
- "serde_with",
  "serial_test",
- "strum_macros",
  "tokio",
  "tower-cookies",
  "tracing",
  "tracing-subscriber",
  "ts-rs",
- "uuid",
 ]
 
 [[package]]
