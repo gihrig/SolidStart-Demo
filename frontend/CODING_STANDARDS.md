@@ -1,48 +1,56 @@
 # Coding standards - Frontend
 
-## Fail with a thrown response, not a return value
+## Fail with a thrown error, not a return value
 
-A loader or an action that cannot continue throws. It does not return an
-error shape for the component to unpack.
+A call that cannot continue throws. It does not return an error shape for the
+component to unpack. `src/lib/backend-rpc.ts` throws on an HTTP or RPC error,
+and `src/lib/jedi/jedi-api.ts` throws on a bad wire value:
 
 ```ts
-if (!course) throw data("Course not found", { status: 404 });
+if (Number.isNaN(Date.parse(time))) throw new Error(`Invalid Comment time: ${time}`);
 ```
 
-The route then has one success path. A returned error shape gives every
-component a second path to forget about.
+The caller then has one success path. One place catches the error and turns it
+into UI state: `createRpcAction` (`src/lib/createRpcAction.ts`) for a
+mutation, the resource's error state for a read. A returned error shape gives
+every component a second path to forget about.
 
-## Parse untrusted input with a schema, at the edge
+## Parse untrusted input at the edge
 
-Form data, search parameters and request bodies get a zod schema before the
-values reach any query. Parse once, at the boundary; after that the value has
-a type and you do not check it again. Coerce numbers through the schema, not
-`Number()`: `Number("")` is `0`, and an empty `lessonId` once opened lesson 0
-for every learner.
+Back-end responses, cookies, URL fields and route parameters are parsed once,
+at the boundary, before any component reads them. After that the value has a
+type and you do not check it again.
 
-## A route does not query data a module owns
+- `src/lib/jedi/jedi-api.ts` is the one seam from the back-end bindings
+  (`~/types/backend`, the `…Wire` types) to the domain types (`~/types/jedi`).
+- Every URL field passes `sanitizeUrl` there (ADR-0019).
+- `themeFromCookies` (`src/lib/theme.ts`) accepts only a value in `THEMES`.
 
-Once a module owns a feature's data, the route asks the module for it and
-does not import `~/db` or `drizzle-orm` itself. The instructor analytics
-route gets everything from `instructorAnalytics`. A query in the loader
-splits the feature's rules across two files, and the module's tests stop
-covering what the page shows. `npm run lint:boundaries` enforces this for
-every route except the old ones in `ROUTES_THAT_QUERY_THE_DB`
-(`.dependency-cruiser.cjs`); apply it to those by hand. See
-[app/modules/README.md](./app/modules/README.md).
+Coerce a number with a check, not a bare `Number()`: `Number("")` is `0`, so an
+empty parameter becomes a real-looking id.
+
+## A route does not call the back-end
+
+A route asks a module for its data. It does not import `~/lib/backend-rpc` or
+`~/lib/jedi/jedi-api` itself. The Home route (`src/routes/index.tsx`) gets
+everything from `createJediPage`. A call in the route splits the feature's
+rules across two files, and the module's tests stop covering what the page
+shows. No lint rule enforces this yet (`.dependency-cruiser.cjs` holds only
+`no-circular`), so apply it by hand.
 
 ## Arrange tests through the module under test
 
-Test setup calls the module's own functions. When the function you need does
-not exist, add it to the module rather than inserting rows directly, so a
-change to how the module stores its data leaves its tests alone.
+Test setup uses the module's own seam. A component that talks to the back-end
+takes the seam as a prop, and the test passes a fake of that seam:
+`PostDialog` takes `api` (a `JediApi`) and uses `jediApi` only when the prop is
+missing. Do not mock `fetch` or the module's internals, so a change to how the
+module talks to the back-end leaves its tests alone.
 
-One exception: when no module has a function that writes the rows a test
-needs, the test may insert them. Put the inserts in named helpers at the top
-of the test file, such as `addUsers`, with a comment that names the missing
-writer. The change that adds that writer replaces the inserts in every test.
+One exception: when no seam exists yet, the test may `vi.mock` the module.
+Put the mock at the top of the test file, with a comment that names the
+missing seam. The change that adds the seam replaces the mock in every test.
 
-The rule applies to every test. Any direct inserts in exiting tests are old
+The rule applies to every test. Any module mocks in existing tests are old
 breaches. A change that edits one of those files does not have to fix them.
 
 ## A move carries its old breaches
@@ -66,11 +74,6 @@ A PR that changes what a user can do has a `## behavior changes` heading.
 Each change is one bullet that says what happened before and what happens
 now.
 
-These factory files override this rule:
-`.agents/skills/pr/SKILL.md:15`
-`.sandcastle/agent-workflows/implement/prompt.md:27`
-These will be updated later.
-
 ## Reuse a block before you copy its look
 
 If a change makes one block look like another, share the block. A block is
@@ -84,47 +87,52 @@ is not a breach until a change edits that block.
 
 Keep every file under 5000 tokens.
 
-## Wrap related writes in a transaction
+## Make related writes one back-end call
 
-Two writes that must both land, or neither, go in a transaction. If the second
-one fails and the first stayed, you have invented a state nothing knows how to
-read. (The refund bug: the refund was approved, the enrollment was never
-ended, and the learner kept the course.)
+Two writes that must both land, or neither, are one RPC. The back-end runs
+them in one transaction. Two RPC calls from the browser can fail between
+them, and then you have invented a state nothing knows how to read.
 
-## Do not read from the database in a loop
+## Do not call the back-end in a loop
 
-One query per item is N+1 queries. Use a join, or one query with an `IN`.
+One RPC per item is N requests. Ask for the list in one call, or add a
+back-end call that returns it.
 
-## Paginate anything that can grow
+## Limit anything that can grow
 
-A query with no limit is fine on a seeded database and fatal on a real one.
-If the row count is a function of how long the product has been alive, add a
-limit.
+A list with no limit is fine on a seeded database and fatal on a real one.
+If the row count is a function of how long the product has been alive, the
+request asks for a limit.
 
-## Soft-delete anything a person can point at
+## A delete follows ADR-0032
 
-If another row references it, or a person has a link to it, do not delete it.
-Mark it deleted and filter it out on read.
+A delete is a hard delete, and the database cascades it to every row under it
+(ADR-0032). After a delete succeeds, the UI drops the row and everything that
+hangs under it. It does not keep a deleted row and filter it on read.
 
-## Enumerations live in the schema file
+## A fixed set of values lives in one place
 
-A status string that the code compares against is an enum in `app/db/schema.ts`,
-not a literal repeated in six places.
+A string set that the code compares against comes from one source, not a
+literal repeated in six places. A set the back-end owns comes from its
+bindings (`~/types/backend`). A set the front-end owns is one `as const` array
+with a type derived from it, as `THEMES` and `Theme` are in `src/lib/theme.ts`.
 
 ## Inject the clock
 
-A function that calls `Date.now()` cannot be tested at a fixed moment. Take
-the time as an argument.
+A function that calls `Date.now()` or `new Date()` cannot be tested at a fixed
+moment. Take the time as an argument.
 
 ## Keep secrets on the server
 
-Anything the browser can read is public. A secret is read only in a
-`.server` file.
+Anything the browser can read is public, and a `VITE_` variable ships to the
+browser. A secret is read only in server code: a `"use server"` function, as in
+`src/lib/theme.ts`, or the back-end.
 
 ## Do not put a side effect in the render path
 
 Rendering is for working out what the output is, not for doing something.
-Anything that touches the outside world belongs in an effect or an action.
+Anything that touches the outside world belongs in `onMount`, `createEffect`,
+an event handler, or an action.
 
 ## Derive, do not store
 
@@ -133,19 +141,19 @@ Storing it gives you two things that must agree, and one day they will not.
 
 ```ts
 // Bad
-const [items, setItems] = useState(rows);
-const [count, setCount] = useState(rows.length);
+const [items, setItems] = createSignal(rows);
+const [count, setCount] = createSignal(rows.length);
 
 // Good
-const [items, setItems] = useState(rows);
-const count = items.length;
+const [items, setItems] = createSignal(rows);
+const count = () => items().length;
 ```
 
 ## A screen reader hears each thing once, and every control has a name
 
 A screen reader reads each piece of text once. Every button, link and input
 has an accessible name. If a change edits markup, check the page with
-`agent-browser snapshot`, not only the diff.
+`agent-browser snapshot` (`docs/agents/agent-browser.md`), not only the diff.
 
 ## Design the empty state
 
@@ -157,9 +165,9 @@ code, and test it with no rows.
 ## Write UI text in sentence case
 
 Buttons, links, headings and page titles capitalize only the first word and
-proper names: "Browse courses", not "Browse Courses". A term from
-`GLOSSARY.md` keeps its capitals: "Refund Requests". Old title-case text is
-not a breach until a change edits that line.
+proper names: "Keep editing", not "Keep Editing". A term from `GLOSSARY.md`
+keeps its capitals: "Add Caption". Old title-case text is not a breach until a
+change edits that line.
 
 ## A comment explains why
 
@@ -175,12 +183,3 @@ screenshot goes in the issue, because the issue describes the page as it is
 now. The PR body holds the after screenshot and links to the issue for the
 before. A later step, such as a review, adds a screenshot only when the page
 changed after the previous one.
-
-This rule will be overridden by factory system files:
-`.sandcastle/agent-workflows/implement/prompt.md:24`
-`.sandcastle/agent-workflows/implement-spec/build-prompt.md:29`
-`.sandcastle/agent-workflows/review/prompt.md:39`
-`.agents/skills/pr/SKILL.md:21`
-`.sandcastle/agent-workflows/explore/prompt.md:28`
-`docs/agents/agent-browser.md:55`
-These can be updated in later projects.

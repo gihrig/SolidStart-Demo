@@ -12,30 +12,38 @@ vp install -g agent-browser
 agent-browser install
 ```
 
-The factory workflows in `.github/workflows/` install it before the agent
-starts.
+No CI workflow installs it; it is a local tool.
+
+The app runs behind the HTTPS edge (ADR-0034). Trust the edge's local CA once,
+so the browser accepts `https://localhost:3443`. The edge must be running:
+
+```bash
+cgs dev            # from the repo root, in another terminal
+cgs caddy:trust
+```
 
 ## Asking your own question
 
-Start the app with `cgs dev` first. The examples below use
-`http://localhost:5173`, the dev server's default address — if `cgs dev`
-printed a different one, use that.
+Start the app with `cgs dev` from the repo root first. It starts the back-end,
+the front-end and the HTTPS edge. Open the app at `https://localhost:3443`, not
+at the front-end's own port: login and the live feed need the edge, which
+routes `/api` and `/ws` to the back-end.
 
 A screenshot is pixels. To verify a fix you need a yes or a no, so read the
 DOM:
 
 ```bash
-agent-browser open http://localhost:5173/courses
-agent-browser find placeholder "Search courses..." fill "typescript"
-agent-browser find role button click --name "Search"
+agent-browser open https://localhost:3443/
+agent-browser find role link click --name "About"
 
-# Did the search reach the URL?
+# Did the click reach the URL?
 agent-browser get url
 
-# How many course cards came back?
-agent-browser get count 'a[href^="/courses/"]'
+# How many Posts does the Home page show? Each Post is one <article>.
+agent-browser open https://localhost:3443/
+agent-browser get count article
 
-# What does the empty state say, if there is one?
+# What does the page say?
 agent-browser get text main
 
 # Did anything break?
@@ -52,21 +60,41 @@ the rest.
 **Ask the page, do not ask the person.** A change you have not looked at is a
 change you are reporting on trust.
 
-Screenshots are PR evidence: a before and an after for a change that shows in
-the UI.
+Screenshots follow "Show each screenshot once" in
+`frontend/CODING_STANDARDS.md`.
 
 ## Signing in
 
-The app has no login form in development. Sign in by posting to
-`/api/switch-user` from the page, then open the page you want:
+Log in through the Nav, as `frontend/e2e/login.ts` does: open the Profile menu, click
+Log In, and fill the dialog. A seeded User's name is its username: `demo1` /
+`welcome`, or a User from `SEED_USER_PWDS` in
+`backend/crates/libs/lib-core/src/_dev_utils/dev_db.rs`.
 
 ```bash
-agent-browser open http://localhost:5173/
-agent-browser eval "fetch('/api/switch-user', {method: 'POST', body: new URLSearchParams({userId: '5'})}).then(r => r.status)"
-agent-browser open http://localhost:5173/courses/introduction-to-typescript/lessons/18
+agent-browser open https://localhost:3443/
+agent-browser find role button click --name "Profile menu"
+agent-browser find role button click --name "Log In"
+agent-browser find label "Username" fill "demo1"
+agent-browser find label "Password" fill "welcome"
+# The dialog's submit button is also named "Log In", so submit with Enter.
+agent-browser press Enter
+
+# Did it work? The User's name shows in the Nav.
+agent-browser get text header
 ```
 
+The login lives in the page. Stay in the app after it: a new `open` loads a
+fresh page and starts logged out.
+
 ## Things that will bite you
+
+**Wait for hydration.** The server sends HTML before the page's code runs, and
+a click before hydration does nothing. `frontend/src/app.tsx` sets `data-hydrated` on
+`<html>` once the app runs; wait for it before the first click:
+
+```bash
+agent-browser wait --fn "document.documentElement.hasAttribute('data-hydrated')"
+```
 
 **Vite re-optimizes on the first load.** On a fresh checkout, the first page
 load discovers dependencies Vite has not pre-bundled, and pushes a full-page
