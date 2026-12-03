@@ -1,0 +1,6 @@
+// Planted: `assert!` on a Result state hides the error on failure.
+#[test]
+fn planted() {
+	let r: Result<u8, String> = Ok(1);
+	assert!(r.is_ok());
+}

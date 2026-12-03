@@ -29,6 +29,41 @@ features test-first; use `mattpocock-skills:tdd` for that.
    and real front-end ↔ back-end paths can stay long.
 6. **No style-only rewrites.** Change a test only when a principle above improves.
 
+## Smells to look for
+
+Lint already blocks the hygiene defects (#335, ADR-0035). These are a test
+with no assertion, a skipped or focused test, a duplicate title, and an
+`expect` in a condition. In e2e, lint also blocks `waitForTimeout` and
+`networkidle`. In Rust, clippy blocks `assert!(r.is_ok())` and `#[ignore]`
+with no reason. Do not re-check these. No rule finds the smells below, so look
+for each one in the inventory:
+
+- **Mocks inside the boundary.** A mock that the table below does not allow
+  (principle 4).
+- **Implementation-detail assertions.** Call counts or call order on a mock
+  (`toHaveBeenCalled*`), `container.querySelector`, node walks (`.parentElement`,
+  `.children`), `data-testid` queries, CSS classes as state. Prefer role, label
+  and text queries, and the visible result.
+- **Duplicate behavior.** Two tests at any layer that protect the same behavior
+  with the same setup and actions (principle 2). Near-duplicate setup alone is
+  not duplicate behavior.
+- **Data-only copies.** Tests that differ only in data: use `it.each` /
+  `test.each` or a Rust table.
+- **Logic in tests.** `if`, `switch`, `try/catch` or a loop that decides what
+  to assert. A loop over a fixed table with a message per case is fine.
+- **Too many assertions.** A test that checks several unrelated behaviors. Split
+  it, so a failure names the broken behavior.
+- **Snapshot overuse.** A large snapshot that nobody reads. Assert the few
+  values that matter. (No snapshots exist today.)
+- **Brittle e2e selectors.** `nth()`, raw CSS locators where a role query
+  works. A raw locator that scopes a role query, or that measures style on
+  purpose, is fine.
+- **Weak tests.** Code with surviving mutants in the daily Stryker or
+  cargo-mutants report. Add or sharpen an assertion; do not add a reasonless
+  skip.
+- **Slow tests.** A test much slower than its neighbors. Find the wait or
+  setup that costs the time; do not change the runner thresholds.
+
 ## Mock policy per layer
 
 | Layer                       | Runs against                      | Allowed seam                                      |

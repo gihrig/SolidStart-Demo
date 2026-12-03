@@ -227,31 +227,31 @@ mod tests {
 	#[test]
 	fn subscription_request_deserialize_enforces_arity() {
 		// An id-bearing kind deserializes with its id.
-		assert!(serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"post_comment","id":5}"#
+		serde_json::from_str::<SubscriptionRequest>(
+			r#"{"action":"subscribe","kind":"post_comment","id":5}"#,
 		)
-		.is_ok());
+		.unwrap();
 		// The id-less feed deserializes with no id.
-		assert!(serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"posts"}"#
+		serde_json::from_str::<SubscriptionRequest>(
+			r#"{"action":"subscribe","kind":"posts"}"#,
 		)
-		.is_ok());
+		.unwrap();
 		// An id-bearing kind needs an id.
-		assert!(serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"post_like"}"#
+		serde_json::from_str::<SubscriptionRequest>(
+			r#"{"action":"subscribe","kind":"post_like"}"#,
 		)
-		.is_err());
+		.unwrap_err();
 		// A stray id on an id-less kind is rejected: adjacent tagging requires the
 		// content (`id`) to be absent for a unit variant.
-		assert!(serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"posts","id":7}"#
+		serde_json::from_str::<SubscriptionRequest>(
+			r#"{"action":"subscribe","kind":"posts","id":7}"#,
 		)
-		.is_err());
+		.unwrap_err();
 		// An unknown kind is rejected.
-		assert!(serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"nope","id":1}"#
+		serde_json::from_str::<SubscriptionRequest>(
+			r#"{"action":"subscribe","kind":"nope","id":1}"#,
 		)
-		.is_err());
+		.unwrap_err();
 	}
 
 	/// A deserialized request resolves to its variant's `key()`.

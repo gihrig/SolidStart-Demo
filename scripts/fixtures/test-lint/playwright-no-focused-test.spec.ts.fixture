@@ -1,0 +1,5 @@
+import { expect, test } from "@playwright/test";
+
+test.only("focused", async ({ page }) => {
+  await expect(page).toHaveURL("/");
+});

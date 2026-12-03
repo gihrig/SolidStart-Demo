@@ -62,6 +62,11 @@ jobs:
       - name: Format + lint + type-check (no --fix)
         run: vp check
 
+      # Proves the test-hygiene lint rules (#335, ADR-0035): each planted banned
+      # pattern fails with its rule id, and the clean tree passes.
+      - name: Prove test-lint gate behaviour (planted pattern / clean tree)
+        run: ../scripts/test-lint.test.sh
+
       - name: Unit + component tests
         run: vp test
 
@@ -115,6 +120,11 @@ jobs:
       # warning. See the `-D warnings` note in the root Cargo.toml.
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
+
+      # Proves the clippy test-hygiene lints (#335, ADR-0035): each planted
+      # pattern fails with its lint name, and the clean crate passes.
+      - name: Prove clippy test-lint behaviour (planted pattern / clean crate)
+        run: ../scripts/clippy-test-lints.test.sh
 
       # Mirrors `cgs build`.
       - name: Build

@@ -169,7 +169,7 @@ mod tests {
 		assert_eq!(window_bounds(lo(Some(3), None)).unwrap(), (3, 0));
 		// Over the shared max (5000) is rejected, so a paginating caller cannot get
 		// a short page silently and then skip rows on the next offset step.
-		assert!(window_bounds(lo(Some(5001), None)).is_err());
+		window_bounds(lo(Some(5001), None)).unwrap_err();
 	}
 }
 

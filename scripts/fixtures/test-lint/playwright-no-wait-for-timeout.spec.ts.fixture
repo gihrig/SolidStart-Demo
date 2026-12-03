@@ -1,0 +1,6 @@
+import { expect, test } from "@playwright/test";
+
+test("fixed wait", async ({ page }) => {
+  await page.waitForTimeout(100);
+  await expect(page).toHaveURL("/");
+});

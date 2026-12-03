@@ -90,5 +90,15 @@ test.describe("Readme Page", () => {
 
   test("should render text with proper styling classes", async ({ page }) => {
     await page.goto("/readme");
+
+    // The `.demo` rules in src/app.css style the headings and paragraphs.
+    const main = page.locator("main");
+    const h1 = main.locator("h1");
+    await expect(h1).toHaveCSS("text-transform", "uppercase");
+    await expect(h1).toHaveCSS("font-weight", "100");
+    const firstH2 = main.locator("h2").first();
+    await expect(firstH2).toHaveCSS("text-transform", "uppercase");
+    await expect(firstH2).toHaveCSS("text-align", "left");
+    await expect(main.locator("p").first()).toHaveCSS("text-align", "justify");
   });
 });

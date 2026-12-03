@@ -1,0 +1,6 @@
+import { expect, test } from "@playwright/test";
+
+test("network idle", async ({ page }) => {
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL("/");
+});

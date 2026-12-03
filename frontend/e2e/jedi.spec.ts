@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page, type Response } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 import { loginAs } from "./login";
 
 // Jedi is the home page now (#62): it renders at `/` under the global Jedi nav.
@@ -208,7 +209,7 @@ test.describe("Home Page - Profile menu (popup disclosure, #55 C5)", () => {
   // An action row's click area is its highlighted area (#241). jsdom has no
   // layout, so only a browser can prove it.
   async function openProfileMenu(page: Page) {
-    await page.waitForLoadState("networkidle");
+    await waitForHydration(page);
     await page.getByRole("banner").getByRole("button", { name: "Profile menu" }).click();
     const menu = page.locator("#profile-menu");
     // The panel opens with a scale transition; measure it at full size.
@@ -308,7 +309,7 @@ test.describe("Home Page - Footer (preserved from existing tests)", () => {
 test.describe("Home Page - Theme", () => {
   // Open the Profile menu after hydration, so the clicks reach live handlers.
   async function openThemeGroup(page: Page) {
-    await page.waitForLoadState("networkidle");
+    await waitForHydration(page);
     const topNav = page.getByRole("banner");
     await topNav.getByRole("button", { name: "Profile menu" }).click();
     const group = topNav.getByRole("group", { name: "Theme" });
@@ -742,7 +743,7 @@ test.describe("Jedi Page - the keyboard in the inline forms and the question (#2
 test.describe("Jedi Page - Tab stays in the dialogs (#210)", () => {
   test("the Login dialog", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await waitForHydration(page);
     const topNav = page.getByRole("banner");
     await topNav.getByRole("button", { name: "Profile menu" }).click();
     await topNav.getByRole("button", { name: "Log In" }).click();
