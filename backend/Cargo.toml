@@ -29,6 +29,9 @@ all = { level = "warn", priority = -1 } # Enable `all` lint group at warning lev
 # Clippy overrides
 result_large_err = "allow"
 uninlined_format_args = "allow"
+# Test-hygiene lints (#335, ADR-0035); CI denies warnings.
+assertions_on_result_states = "warn"
+ignore_without_reason = "warn"
 #
 # Individual files or lines
 # #[allow(clippy::result_large_err)]

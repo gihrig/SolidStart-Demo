@@ -1,0 +1,7 @@
+import { describe, expect, it } from "vite-plus/test";
+
+it("conditional", () => {
+  if (Date.now() > 0) {
+    expect(1).toBe(1);
+  }
+});

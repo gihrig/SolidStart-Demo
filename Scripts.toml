@@ -30,8 +30,13 @@ caddy = { command = "./scripts/caddy.sh run", info = "Run only the HTTPS edge (p
 "caddy:trust" = { command = "./scripts/caddy.sh trust", info = "Add the edge's local CA to the system trust stores (edge must be running)" }
 check = { command = "(cd frontend && cgs check) && (cd backend && cgs check)", info = "Format + lint + type-check both. Front-end: vp check --fix; back-end: cargo fmt + clippy" }
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "Run both test suites with coverage" }
+depcruise = { command = "./scripts/depcruise.sh guard && ./scripts/depcruise.sh report", info = "Front-end import-cycle check (dependency-cruiser, no-circular; guard fails on 0 modules, or swc missing or unused)" }
 dev = { command = "(cd frontend && vpx concurrently -k -n backend,frontend,edge -c blue,green,magenta '(cd ../backend && cgs dev)' 'cgs dev' '(cd .. && cgs caddy)')", info = "Start both dev servers + the HTTPS edge at https://localhost:3443 (concurrently, kill-all)" }
+"fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "Front-end dead code + complexity report (fallow; report-only; needs fallow:install + bun install)" }
+"fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "Back-end unused deps + complexity report (cargo-fallow; report-only; needs fallow:install)" }
+"fallow:install" = { command = "./scripts/fallow-install.sh fallow && ./scripts/fallow-install.sh cargo-fallow", info = "Install pinned, checksum-verified fallow + cargo-fallow to ~/.local/bin (must be on PATH)" }
 grype = { command = "./scripts/grype-show.sh", info = "Show all vulnerabilities listed and not listed in /vex.openvex.json" }
+"mutation:queue-wait" = { command = "./scripts/mutation-queue-wait.sh", info = "Queue wait of other CI jobs that started during a Mutation run (gh api; -e MUTATION_RUN=<run-id>, default: latest)" }
 sbom = { command = "./scripts/sbom.sh write", info = "Regenerate the project-wide CycloneDX SBOM at /sbom.cdx.json (syft + normalize)" }
 "sbom:check" = { command = "./scripts/sbom.sh check", info = "Verify /sbom.cdx.json is current (CI drift guard)" }
 scan = { command = "./scripts/grype-scan.sh", info = "Grype scan /sbom; Show vulnerabilities new to vex; fail on high/critical vulnerabilities" }

@@ -3,12 +3,12 @@ import { authenticatedRpc, publicRpc } from "~/lib/backend-rpc";
 import { ICON_NAMES, type IconName } from "~/components/Icon";
 import type {
   CategoryPublic,
-  PostView as PostViewWire,
-  LikeView as LikeViewWire,
-  CaptionView as CaptionViewWire,
-  AuthorRef as AuthorRefWire,
-  HeroView as HeroViewWire,
-  CommentView as CommentViewWire,
+  PostViewWire,
+  LikeView,
+  CaptionViewWire,
+  AuthorRefWire,
+  HeroViewWire,
+  CommentViewWire,
   PostForUpdate,
 } from "~/types/backend";
 import type {
@@ -79,7 +79,7 @@ const toPostForUpdate = (changes: PostChanges): PostForUpdate => ({
   ...(changes.categoryIds !== undefined && { category_ids: changes.categoryIds }),
 });
 
-const toLike = (l: LikeViewWire): Like => ({
+const toLike = (l: LikeView): Like => ({
   id: l.id,
   likeCount: l.like_count,
   liked: l.liked,

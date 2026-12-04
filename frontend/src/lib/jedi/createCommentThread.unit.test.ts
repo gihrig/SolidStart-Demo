@@ -4,7 +4,7 @@ import { Channel } from "~/lib/channel";
 import { createMemoryFeed, type MemoryFeed } from "~/lib/feed.memory";
 import type { CommentApi } from "~/lib/jedi/jedi-api";
 import { trustedUrl } from "~/lib/sanitizeUrl";
-import type { CommentView as CommentViewWire } from "~/types/backend";
+import type { CommentViewWire } from "~/types/backend";
 import type { CommentView } from "~/types/jedi";
 import {
   CAPTION_COMMENT_TARGET,

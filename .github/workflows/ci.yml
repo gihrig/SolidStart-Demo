@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: "17 6 * * *"
 
+# No job writes to the repo or calls the GitHub API with the token: read-only
+# for every job (CodeQL actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
 # One in-flight run per ref, per event; newer pushes cancel older runs.
 # `github.event_name` is in the key so a scheduled run and a push to main (both
 # on refs/heads/main) do not share a group and cancel each other (#139).
@@ -62,6 +67,11 @@ jobs:
       - name: Format + lint + type-check (no --fix)
         run: vp check
 
+      # Proves the test-hygiene lint rules (#335, ADR-0035): each planted banned
+      # pattern fails with its rule id, and the clean tree passes.
+      - name: Prove test-lint gate behavior (planted pattern / clean tree)
+        run: ../scripts/test-lint.test.sh
+
       - name: Unit + component tests
         run: vp test
 
@@ -80,7 +90,7 @@ jobs:
         working-directory: backend
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_PASSWORD: welcome
         ports:
@@ -104,7 +114,7 @@ jobs:
 
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: nextest
+          tool: nextest@0.9.152
 
       # Mirrors `cgs check` (fmt) but in check-mode: CI must not mutate.
       - name: Format check
@@ -115,6 +125,11 @@ jobs:
       # warning. See the `-D warnings` note in the root Cargo.toml.
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
+
+      # Proves the clippy test-hygiene lints (#335, ADR-0035): each planted
+      # pattern fails with its lint name, and the clean crate passes.
+      - name: Prove clippy test-lint behavior (planted pattern / clean crate)
+        run: ../scripts/clippy-test-lints.test.sh
 
       # Mirrors `cgs build`.
       - name: Build
@@ -297,7 +312,7 @@ jobs:
 
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cargo-audit
+          tool: cargo-audit@0.23.0
 
       # Mirrors `cgs audit` (backend/Scripts.toml). Fetches the advisory DB, then
       # fails on any advisory not accepted in backend/.cargo/audit.toml.
@@ -402,6 +417,115 @@ jobs:
             exit 1
           fi
 
+  # -- Front-end dead-code + complexity report (#332, #338, spec #343, ADR-0035):
+  #    `fallow dead-code` (unused files, exports, dependencies) and `fallow
+  #    health --complexity` (cyclomatic 20, cognitive 15). REPORT-ONLY: a
+  #    finding goes to the job summary and never gates; a tool error fails the
+  #    step, and `continue-on-error` keeps even that from blocking merge.
+  #    Config: frontend/.fallowrc.jsonc. Pin: scripts/fallow-install.sh.
+  #    Mirrors `cgs fallow:fe`.
+  fallow:
+    name: fallow (front-end dead code + complexity — report-only)
+    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.2"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/.node-version
+
+      # fallow reads node_modules: plugins activate only on installed packages.
+      - name: Install front-end dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Install fallow (pinned release, checksum-verified)
+        run: |
+          scripts/fallow-install.sh fallow "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Report dead code + complexity (job summary)
+        run: scripts/fallow-report.sh frontend
+
+      # Proves the report: a planted unused export shows and the run stays
+      # green; the clean tree passes; a broken config fails.
+      - name: Prove report behavior (planted export / clean / tool error)
+        run: scripts/fallow-report.test.sh frontend
+
+  # -- Front-end import cycles (#334, spec #343, ADR-0035): dependency-cruiser,
+  #    `no-circular` only (frontend/.dependency-cruiser.cjs). The JOB is
+  #    blocking (a required check): its guard fails if @swc/core is missing,
+  #    the loaded config does not use swc, or 0 modules are read. Under
+  #    typescript@7.0.2 each one would pass in silence. The report is
+  #    report-only: a cycle never fails it; a tool error does. Mirrors
+  #    `cgs depcruise`.
+  depcruise:
+    name: dependency-cruiser (front-end import cycles)
+    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.2"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/.node-version
+
+      - name: Install front-end dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Guard (swc present and in use, modules read)
+        run: scripts/depcruise.sh guard
+
+      - name: Report import cycles (report-only)
+        run: scripts/depcruise.sh report
+
+      # Proves the job: a planted cycle shows in the report and the guard stays
+      # green; a 0-module run, a missing or unused swc, and a tool error fail
+      # the guard.
+      - name: Prove guard + report behavior (cycle / 0 modules / no swc / swc unused)
+        run: scripts/depcruise.test.sh
+
+  # -- Back-end dead-dependency + complexity report (#332, #338, spec #343,
+  #    ADR-0035): `cargo fallow --only deps` and `cargo fallow complexity`
+  #    (cyclomatic 20, cognitive 15). REPORT-ONLY, beside cargo-udeps (#341
+  #    decides if one replaces the other). Same pass/fail rule as the fallow
+  #    job. cargo-fallow needs Rust 1.98+. Mirrors `cgs fallow:be`.
+  cargo-fallow:
+    name: cargo-fallow (back-end unused deps + complexity — report-only)
+    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # stable
+        with:
+          toolchain: stable
+
+      - name: Install cargo-fallow (pinned release, checksum-verified)
+        run: |
+          scripts/fallow-install.sh cargo-fallow "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Report unused dependencies + complexity (job summary)
+        run: scripts/fallow-report.sh backend
+
+      # Proves the report: a planted unused crate dependency shows and the run
+      # stays green; the clean tree passes.
+      - name: Prove report behavior (planted dependency / clean)
+        run: scripts/fallow-report.test.sh backend
+
   # -- Back-end release-binary embedding (#141, ADR-0022): cargo-auditable builds
   #    the release binary with its dependency list embedded, so a shipped binary
   #    can be audited after the fact (`cargo audit bin`). This is a BUILD
@@ -429,7 +553,7 @@ jobs:
       # cargo-auditable is PINNED for reproducibility.
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cargo-auditable@0.7.6,cargo-audit
+          tool: cargo-auditable@0.7.6,cargo-audit@0.23.0
 
       # Mirrors the build in `cgs auditable`: build the shipped web-server
       # binary with its dependency list embedded (`cgs release` embeds the same
@@ -521,7 +645,7 @@ jobs:
     continue-on-error: true
     services:
       postgres:
-        image: postgres:17
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_PASSWORD: welcome
         ports:

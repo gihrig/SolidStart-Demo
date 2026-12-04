@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js";
-import type { Channel as ChannelType } from "~/types/backend";
+import type { ChannelWire } from "~/types/backend";
 
 /**
  * A realtime **Channel** (`GLOSSARY.md`): the front-end mirror of the back-end
@@ -9,7 +9,7 @@ import type { Channel as ChannelType } from "~/types/backend";
  * `subscribe` / `unsubscribe` take one, so a channel is a typed variant — a typo
  * is a compile error, and `post_comment` cannot be named without its id.
  */
-export type Channel = ChannelType;
+export type Channel = ChannelWire;
 
 /**
  * The channel constructors, built on the ts-rs-generated `Channel`. When the

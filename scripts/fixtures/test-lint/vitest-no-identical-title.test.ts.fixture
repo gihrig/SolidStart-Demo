@@ -1,0 +1,10 @@
+import { describe, expect, it } from "vite-plus/test";
+
+describe("plant", () => {
+  it("same title", () => {
+    expect(1).toBe(1);
+  });
+  it("same title", () => {
+    expect(2).toBe(2);
+  });
+});

@@ -1,16 +1,18 @@
 // The ts-rs bindings, re-exported unchanged. Consumers import them from this
 // barrel, never from raw `bindings/` files (ADR-0010). A binding that needs a
 // different type is fixed at its Rust source, not re-typed here (ADR-0027).
-export type { AuthorRef } from "~backend-bindings/AuthorRef.d";
+// A binding whose name a front-end type also uses (`~/types/jedi`,
+// `~/lib/channel`) takes a `Wire` suffix here, so each name has one meaning.
+export type { AuthorRef as AuthorRefWire } from "~backend-bindings/AuthorRef.d";
 export type { CaptionForCreate } from "~backend-bindings/CaptionForCreate.d";
 export type { CaptionForUpdate } from "~backend-bindings/CaptionForUpdate.d";
-export type { CaptionView } from "~backend-bindings/CaptionView.d";
+export type { CaptionView as CaptionViewWire } from "~backend-bindings/CaptionView.d";
 export type { CategoryPublic } from "~backend-bindings/CategoryPublic.d";
-export type { Channel } from "~backend-bindings/Channel.d";
+export type { Channel as ChannelWire } from "~backend-bindings/Channel.d";
 export { COMMENT_HTML_POLICY } from "~backend-bindings/CommentHtmlPolicy";
 export type { CommentRemoval } from "~backend-bindings/CommentRemoval.d";
-export type { CommentView } from "~backend-bindings/CommentView.d";
-export type { HeroView } from "~backend-bindings/HeroView.d";
+export type { CommentView as CommentViewWire } from "~backend-bindings/CommentView.d";
+export type { HeroView as HeroViewWire } from "~backend-bindings/HeroView.d";
 export type { HygieneCaps } from "~backend-bindings/HygieneCaps";
 export type { LikeForToggle } from "~backend-bindings/LikeForToggle.d";
 export type { LikeView } from "~backend-bindings/LikeView.d";
@@ -20,7 +22,7 @@ export type { PostCommentForCreate } from "~backend-bindings/PostCommentForCreat
 export type { PostCommentForUpdate } from "~backend-bindings/PostCommentForUpdate.d";
 export type { PostForCreate } from "~backend-bindings/PostForCreate.d";
 export type { PostForUpdate } from "~backend-bindings/PostForUpdate.d";
-export type { PostView } from "~backend-bindings/PostView.d";
+export type { PostView as PostViewWire } from "~backend-bindings/PostView.d";
 export type { AuthenticatedRpc, PublicRpc } from "~backend-bindings/RpcContract";
 export type { User } from "~backend-bindings/User.d";
 export type { UserTyp } from "~backend-bindings/UserTyp.d";

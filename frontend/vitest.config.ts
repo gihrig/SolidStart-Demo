@@ -31,6 +31,9 @@ export default defineConfig({
       "**/dist/**",
       "**/.{idea,git,cache,output,temp}/**",
       "**/{e2e,tests-e2e}/**",
+      // Stryker's inPlace backups: copies of src/ whose tests would run against
+      // a second copy of each module and break Solid context (#345).
+      "**/.stryker-tmp/**",
     ],
     server: {
       deps: {

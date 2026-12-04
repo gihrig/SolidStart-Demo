@@ -1,0 +1,34 @@
+// fallow config (#332, #338, spec #343, ADR-0035). PR CI runs `fallow
+// dead-code` and `fallow health --complexity`, report-only. Local recipes:
+// `cgs fallow:fe` from the repo root.
+{
+  // `planning/` holds plans and an archived copy of the old Jedi source, not
+  // app code. Archive notes cite those files by line, so they stay whole.
+  "ignorePatterns": ["planning/**"],
+  // Each entry is a false positive that fallow cannot see:
+  // - `~backend-bindings`: a tsconfig `paths` alias to the back-end ts-rs
+  //   bindings (`tsconfig.json`), not a package. Ignored, not mapped (#345):
+  //   fallow has no alias setting and resolves a path only inside
+  //   `frontend/`. fallow does not read the back-end; cargo-fallow does.
+  //   TypeScript (`vp check`) still checks imports through the alias.
+  // - `solid-mdx`: `app.config.ts` loads it as the MDX plugin.
+  // - `concurrently`: the root `cgs dev` and `cgs start` recipes run
+  //   `vpx concurrently` from `frontend/`, which uses this pinned copy.
+  "ignoreDependencies": ["~backend-bindings", "solid-mdx", "concurrently"],
+  "rules": {
+    // The repo exports `<Component>Props` types by convention
+    // (frontend/.claude/CLAUDE.md), so unused type exports are expected.
+    "unused-types": "off",
+    // On, as the spec says (#343). The default is also "warn"; explicit so a
+    // fallow upgrade cannot turn it off (#345).
+    "dev-dependencies-in-production": "warn",
+  },
+  "health": {
+    // Default limits, explicit so a fallow upgrade cannot move them (#338).
+    "maxCyclomatic": 20,
+    "maxCognitive": 15,
+    // Size reports stay off (#338). fallow has no off switch for them, and 0
+    // flags every function, so the limit is set above any real function.
+    "maxUnitSize": 100000,
+  },
+}

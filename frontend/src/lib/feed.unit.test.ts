@@ -2,10 +2,10 @@ import { describe, it, expect, vi } from "vite-plus/test";
 import { createRoot, createSignal } from "solid-js";
 import { createMemoryFeed } from "./feed.memory";
 import { Channel } from "./channel";
-import type { CommentView } from "~/types/backend";
+import type { CommentViewWire } from "~/types/backend";
 
 const postComment = (id: number, postId: number) =>
-  ({ id, parent_id: postId, content: `c${id}` }) as unknown as CommentView;
+  ({ id, parent_id: postId, content: `c${id}` }) as unknown as CommentViewWire;
 
 describe("Feed — routing by Channel key", () => {
   it("delivers a poke only to the Subscription held on its Channel", () => {

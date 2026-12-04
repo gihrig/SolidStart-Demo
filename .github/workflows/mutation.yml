@@ -1,0 +1,142 @@
+# Mutation testing (#331, spec #343, ADR-0035): the Scheduled tier. It runs
+# daily and on demand, never on a PR. REPORT-ONLY for good: a surviving mutant
+# never fails a job. A tool error does (scripts/mutation-report.sh).
+#
+# - stryker: the front-end, all of `src` (#345), in one job. It must finish in
+#   60 min; frontend/stryker.config.json records the Stryker x Solid settings.
+# - cargo-mutants: the back-end, SHARDS round-robin shards. Each shard has its
+#   own Postgres service. A shard must finish in 60 min (the tier limit). If a
+#   shard times out, raise SHARDS: the only place the shard count is set.
+# - cargo-mutants-report: the summed score of all shards.
+#
+# Each score goes to its job summary; the full reports are artifacts. Queue
+# wait that this run causes for other jobs: `cgs mutation:queue-wait`.
+name: Mutation
+
+on:
+  schedule:
+    - cron: "43 7 * * *"   # daily, 07:43 UTC (after the 06:17 CI security scan)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SHARDS: 20
+
+jobs:
+  # The shard list [0 .. SHARDS-1] for the cargo-mutants matrix.
+  plan:
+    name: Plan cargo-mutants shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.shards.outputs.list }}
+    steps:
+      - id: shards
+        run: echo "list=$(jq -nc --argjson n "$SHARDS" '[range($n)]')" >> "$GITHUB_OUTPUT"
+
+  stryker:
+    name: Stryker (front-end src)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.2"
+
+      # The `vp` launcher runs on Node; frontend/.node-version is the single pin.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/.node-version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Stryker (report-only)
+        run: ../scripts/mutation-report.sh stryker
+
+      - name: Upload the Stryker report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stryker-report
+          path: frontend/reports/mutation/
+          if-no-files-found: ignore
+
+  cargo-mutants:
+    name: cargo-mutants shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    services:
+      postgres:
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env:
+          POSTGRES_PASSWORD: welcome
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      RUST_LOG: warn
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # stable
+        with:
+          toolchain: stable
+
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: nextest@0.9.152
+
+      - name: Install cargo-mutants (pinned, sha256-verified)
+        run: |
+          scripts/cargo-mutants-install.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: cargo-mutants (report-only)
+        run: scripts/mutation-report.sh cargo-mutants "${{ matrix.shard }}/$SHARDS"
+
+      - name: Upload the shard outcomes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cargo-mutants-shard-${{ matrix.shard }}
+          path: backend/mutants.out/
+          if-no-files-found: ignore
+
+  cargo-mutants-report:
+    name: cargo-mutants score (all shards)
+    needs: cargo-mutants
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: cargo-mutants-shard-*
+          path: shards
+
+      - name: Total score
+        run: scripts/mutation-report.sh cargo-mutants-total shards

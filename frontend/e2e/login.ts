@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 /**
  * Log in as a seeded User through the Nav login dialog (#128, #129): open the
@@ -9,8 +10,7 @@ import { expect, type Page } from "@playwright/test";
  * must stay in-app.
  */
 export async function loginAs(page: Page, username: string, password: string) {
-  // Wait for hydration, so the clicks reach live handlers.
-  await page.waitForLoadState("networkidle");
+  await waitForHydration(page);
   const topNav = page.getByRole("banner");
   await topNav.getByRole("button", { name: "Profile menu" }).click();
   await topNav.getByRole("button", { name: "Log In" }).click();

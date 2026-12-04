@@ -39,3 +39,7 @@ app.config.timestamp_*.js
 # System files
 .DS_Store
 Thumbs.db
+
+# Stryker (in-place mode): temp backups and stray setup files
+/.stryker-tmp/
+/stryker-setup-*.js

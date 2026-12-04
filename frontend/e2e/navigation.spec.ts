@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 // The Top Nav renders on every route: the Brand link "Awesome" → / plus the Nav
 // links Home / About / Readme (#247). Jedi is the home page (#62), so there is no
@@ -171,7 +172,7 @@ test.describe("Footer Navigation Integration", () => {
 // 7. Nav login dialog (#128)
 test("logs in through the Nav login dialog", async ({ page }) => {
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
+  await waitForHydration(page);
   const topNav = page.getByRole("banner");
   const profileMenu = topNav.getByRole("button", { name: "Profile menu" });
 
@@ -300,7 +301,7 @@ test.describe("Top Nav current page and hover", () => {
   test("in Light Theme, the focus ring of a Theme item is still sky-700", async ({ page }) => {
     await setTheme(page, "light");
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await waitForHydration(page);
     const sky500 = await resolveColor(page, "var(--color-sky-500)");
     const sky700 = await resolveColor(page, "var(--color-sky-700)");
 
@@ -363,7 +364,7 @@ test.describe("Profile menu focus (#248)", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await waitForHydration(page);
     const trigger = page.getByRole("banner").getByRole("button", { name: "Profile menu" });
     const menu = page.locator("#profile-menu");
     const myProfile = menu.getByRole("button", { name: "My Profile" });
@@ -397,7 +398,7 @@ test.describe("Site menu link choice (#248)", () => {
   });
 
   async function chooseLink(page: Page, name: string) {
-    await page.waitForLoadState("networkidle");
+    await waitForHydration(page);
     const toggle = page.getByRole("button", { name: "Site menu" });
     await toggle.click();
     const menu = page.getByRole("navigation", { name: "Site menu" });

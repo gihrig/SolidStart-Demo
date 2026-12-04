@@ -1,0 +1,5 @@
+import { describe, expect, it } from "vite-plus/test";
+
+it("has no assertion", () => {
+  void 1;
+});

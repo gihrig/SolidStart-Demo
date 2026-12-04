@@ -423,7 +423,9 @@ _Avoid_: DTO, hand-kept schema: there is one generated source of truth.
 **`~/types/backend` barrel**:
 The one place where the front-end imports bindings. It re-exports each binding
 unchanged and layers its locally-defined types. Consumers never import raw
-`bindings/` files directly.
+`bindings/` files directly. A binding whose name a front-end type also uses
+takes a `Wire` suffix at the barrel (`PostView` → `PostViewWire`), so each name
+has one meaning.
 
 _See_: [ADR-0010][0010], [ADR-0027][0027].
 _Avoid_: re-typing a binding at the barrel; fix the type at its Rust source.

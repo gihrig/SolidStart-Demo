@@ -34,6 +34,13 @@ console.warn = (...args: unknown[]) => {
 
 afterEach(() => {
   cleanup();
+  // Under Stryker each mutant is a ternary, and Solid compiles a ternary JSX
+  // prop as a getter that creates a memo on every read. Those memos come from
+  // the instrumentation, not the app, so the check is skipped there (#345).
+  if ("__stryker__" in globalThis) {
+    ownerlessWarnings.length = 0;
+    return;
+  }
   expect(
     ownerlessWarnings.splice(0),
     "Solid reactive code was created with no owner, so it will never be disposed",

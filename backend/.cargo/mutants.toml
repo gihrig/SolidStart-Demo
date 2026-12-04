@@ -1,0 +1,10 @@
+# cargo-mutants config (#331, spec #343, ADR-0035): daily scheduled CI,
+# report-only, sharded with --shard k/n (one Postgres service per shard).
+
+# The same runner as `cgs test`. `-j1`: every DB test drops and recreates
+# `app_db`, so tests must not run in parallel.
+test_tool = "nextest"
+additional_cargo_test_args = ["-j1"]
+
+# Test only the package that holds the mutated code, not the whole workspace.
+test_workspace = false
