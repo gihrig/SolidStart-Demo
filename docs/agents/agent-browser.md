@@ -8,7 +8,7 @@ built for exactly this — one command per action, an answer on stdout.
 ## Once, per machine
 
 ```bash
-vp install -g agent-browser
+vp install -g agent-browser@0.45.0
 agent-browser install
 ```
 
@@ -22,6 +22,10 @@ cgs dev            # from the repo root, in another terminal
 cgs caddy:trust
 ```
 
+`cgs caddy:trust` runs `sudo` to write the macOS System keychain, so run it in
+your own terminal: a `!` command in a Claude Code session cannot ask for the
+password, and the step fails with `failed to execute sudo`.
+
 ## Asking your own question
 
 Start the app with `cgs dev` from the repo root first. It starts the back-end,
@@ -34,14 +38,17 @@ DOM:
 
 ```bash
 agent-browser open https://localhost:3443/
+agent-browser wait --fn "document.documentElement.hasAttribute('data-hydrated')"
 agent-browser find role link click --name "About"
 
 # Did the click reach the URL?
 agent-browser get url
 
-# How many Posts does the Home page show? Each Post is one <article>.
+# How many Posts does the Home page list? Each Post is one option in the
+# Top Photos listbox; the main column shows only the selected Post.
 agent-browser open https://localhost:3443/
-agent-browser get count article
+agent-browser wait --fn "document.documentElement.hasAttribute('data-hydrated')"
+agent-browser get count '[role="listbox"][aria-label="Top Photos"] [role="option"]'
 
 # What does the page say?
 agent-browser get text main
@@ -72,6 +79,8 @@ Log In, and fill the dialog. A seeded User's name is its username: `demo1` /
 
 ```bash
 agent-browser open https://localhost:3443/
+# A click before hydration does nothing (see "Wait for hydration" below).
+agent-browser wait --fn "document.documentElement.hasAttribute('data-hydrated')"
 agent-browser find role button click --name "Profile menu"
 agent-browser find role button click --name "Log In"
 agent-browser find label "Username" fill "demo1"
@@ -79,7 +88,8 @@ agent-browser find label "Password" fill "welcome"
 # The dialog's submit button is also named "Log In", so submit with Enter.
 agent-browser press Enter
 
-# Did it work? The User's name shows in the Nav.
+# Did it work? Wait for the User's name in the Nav; it is not there at once.
+agent-browser wait --fn "document.querySelector('header').innerText.includes('demo1')"
 agent-browser get text header
 ```
 
