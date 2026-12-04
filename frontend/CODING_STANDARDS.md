@@ -102,7 +102,8 @@ back-end call that returns it.
 
 A list with no limit is fine on a seeded database and fatal on a real one.
 If the row count is a function of how long the product has been alive, the
-request asks for a limit.
+list has a bound: the request sends a limit, or the back-end applies its
+default cap. Paging, so that a user can reach every row, is #176.
 
 ## A delete follows ADR-0032
 
