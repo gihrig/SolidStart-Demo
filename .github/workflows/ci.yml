@@ -460,10 +460,11 @@ jobs:
 
   # -- Front-end import cycles (#334, spec #343, ADR-0035): dependency-cruiser,
   #    `no-circular` only (frontend/.dependency-cruiser.cjs). The JOB is
-  #    blocking (a required check): its guard fails if @swc/core is missing or
-  #    0 modules are read, because under typescript@7.0.2 a broken parser reads
-  #    0 modules and passes in silence. The report is report-only: a cycle
-  #    never fails it; a tool error does. Mirrors `cgs depcruise`.
+  #    blocking (a required check): its guard fails if @swc/core is missing,
+  #    the loaded config does not use swc, or 0 modules are read. Under
+  #    typescript@7.0.2 each one would pass in silence. The report is
+  #    report-only: a cycle never fails it; a tool error does. Mirrors
+  #    `cgs depcruise`.
   depcruise:
     name: dependency-cruiser (front-end import cycles)
     if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
@@ -483,15 +484,15 @@ jobs:
         working-directory: frontend
         run: bun install --frozen-lockfile
 
-      - name: Guard (swc present, modules read)
+      - name: Guard (swc present and in use, modules read)
         run: scripts/depcruise.sh guard
 
       - name: Report import cycles (report-only)
         run: scripts/depcruise.sh report
 
       # Proves the job: a planted cycle shows in the report and the guard stays
-      # green; a 0-module run and a missing swc fail the guard.
-      - name: Prove guard + report behavior (cycle / 0 modules / no swc)
+      # green; a 0-module run, a missing swc and an unused swc fail the guard.
+      - name: Prove guard + report behavior (cycle / 0 modules / no swc / swc unused)
         run: scripts/depcruise.test.sh
 
   # -- Back-end dead-dependency + complexity report (#332, #338, spec #343,

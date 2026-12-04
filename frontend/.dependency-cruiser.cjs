@@ -16,8 +16,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    // typescript@7.0.2 is outside dependency-cruiser's supported range, and
-    // without a parser it cruises 0 modules and passes. swc parses TS + TSX.
+    // typescript@7.0.2 is outside dependency-cruiser's supported range. swc
+    // parses TS + TSX. scripts/depcruise.sh guard fails without this line.
     // Revisit when TypeScript 7.1 is stable (#334).
     parser: "swc",
     tsConfig: { fileName: "tsconfig.json" },

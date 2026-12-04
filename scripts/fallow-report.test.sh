@@ -3,9 +3,10 @@
 # Test for the report-only dead-code jobs (#332, spec #343, ADR-0035). Proves
 # the properties the CI `fallow` and `cargo-fallow` jobs depend on:
 #   frontend:
-#     1. Planted export — an unused export added to a real module shows in the
+#     1. Planted export and complex function — an unused export and a function
+#        over `maxCyclomatic` (20) added to a real module both show in the
 #        summary, and the run passes.
-#     2. Clean          — the real tree passes, and the planted name is gone.
+#     2. Clean          — the real tree passes, and the planted names are gone.
 #     3. Tool error     — a broken fallow config fails the run.
 #   backend:
 #     1. Planted dep    — an unused crate dependency added to lib-utils shows
@@ -47,18 +48,29 @@ fail() { echo "FAIL: $1 (rc=$RC)." >&2; echo "$SUMMARY" >&2; cat "$SAVE/log" >&2
 
 case "$side" in
   frontend)
-    echo "1/3 planted export: must show in the summary; the run passes"
+    # The summary row's cyclomatic cell is bold when it is over the limit.
+    complex_plant() { grep -qE '`zzComplexPlant` \| [a-z]+ \| \*\*[0-9]+\*\*' <<<"$SUMMARY"; }
+
+    echo "1/3 planted export and complex function: must show in the summary; the run passes"
     printf '\nexport const zzFallowPlant = 1;\n' >>"$FE_MODULE"
+    # 21 branches: cyclomatic 22, over maxCyclomatic 20. `void` keeps it used.
+    {
+      printf '\nfunction zzComplexPlant(n: number): number {\n'
+      for i in $(seq 0 20); do printf '  if (n === %d) return %d;\n' "$i" "$i"; done
+      printf '  return -1;\n}\nvoid zzComplexPlant;\n'
+    } >>"$FE_MODULE"
     run_report frontend
     restore
     [[ "$RC" -eq 0 ]] || fail "the report failed on a finding"
     grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export is not in the summary"
-    echo "  ok — zzFallowPlant reported, run green"
+    complex_plant || fail "the planted complex function is not in the summary"
+    echo "  ok — zzFallowPlant and zzComplexPlant reported, run green"
 
-    echo "2/3 clean: the real tree passes; the planted export is gone"
+    echo "2/3 clean: the real tree passes; the planted names are gone"
     run_report frontend
     [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
     ! grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export leaked into the clean run"
+    ! complex_plant || fail "the planted complex function leaked into the clean run"
     echo "  ok — clean tree passes"
 
     echo "3/3 tool error: a broken fallow config must fail the run"

@@ -3,12 +3,13 @@
 # Front-end import-cycle check with dependency-cruiser (#334, spec #343,
 # ADR-0035). Config: frontend/.dependency-cruiser.cjs (`no-circular` only).
 #
-#   scripts/depcruise.sh guard    # BLOCKING: fails if swc is missing or 0 modules are read
+#   scripts/depcruise.sh guard    # BLOCKING: fails if swc is missing or unused, or 0 modules are read
 #   scripts/depcruise.sh report   # REPORT-ONLY: a cycle never fails it; a tool error does
 #
 # Why the guard: typescript@7.0.2 is outside dependency-cruiser's supported
-# range. Without the swc parser it reads 0 modules and exits 0, so a broken
-# parser would pass in silence (#334). The guard makes that a failure.
+# range. A broken parser can read 0 modules and exit 0 (#334), and a config
+# without `parser: "swc"` still reads modules (#345), so both would pass in
+# silence. The guard makes each one a failure.
 #
 # DEPCRUISE_CONFIG overrides the config path (relative to frontend/); the
 # test (scripts/depcruise.test.sh) uses it. In CI ($GITHUB_STEP_SUMMARY set)
@@ -31,12 +32,19 @@ case "${1:-}" in
       exit 1
     fi
     json="$(depcruise --output-type json)" || true
+    # Installed is not used: without `parser: "swc"` dependency-cruiser still
+    # reads modules, so check the parser the run used (#345).
+    parser="$(jq -r '.summary.optionsUsed.parser // "none"' <<<"$json" 2>/dev/null || echo none)"
+    if [[ "$parser" != "swc" ]]; then
+      echo "::error::depcruise guard: the loaded config uses parser '$parser', not swc." >&2
+      exit 1
+    fi
     modules="$(jq -r '.summary.totalCruised // 0' <<<"$json" 2>/dev/null || echo 0)"
     if [[ "$modules" -eq 0 ]]; then
       echo "::error::depcruise guard: 0 modules read; the parser is not working." >&2
       exit 1
     fi
-    echo "depcruise guard: swc present, $modules modules read."
+    echo "depcruise guard: swc in use, $modules modules read."
     ;;
   report)
     if text="$(depcruise --output-type err-long 2>&1)"; then rc=0; else rc=$?; fi

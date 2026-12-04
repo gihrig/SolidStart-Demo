@@ -7,7 +7,10 @@
   "ignorePatterns": ["planning/**"],
   // Each entry is a false positive that fallow cannot see:
   // - `~backend-bindings`: a tsconfig `paths` alias to the back-end ts-rs
-  //   bindings (`tsconfig.json`), not a package.
+  //   bindings (`tsconfig.json`), not a package. Ignored, not mapped (#345):
+  //   fallow has no alias setting and resolves a path only inside
+  //   `frontend/`. fallow does not read the back-end; cargo-fallow does.
+  //   TypeScript (`vp check`) still checks imports through the alias.
   // - `solid-mdx`: `app.config.ts` loads it as the MDX plugin.
   // - `concurrently`: the root `cgs dev` and `cgs start` recipes run
   //   `vpx concurrently` from `frontend/`, which uses this pinned copy.
@@ -16,6 +19,9 @@
     // The repo exports `<Component>Props` types by convention
     // (frontend/.claude/CLAUDE.md), so unused type exports are expected.
     "unused-types": "off",
+    // On, as the spec says (#343). The default is also "warn"; explicit so a
+    // fallow upgrade cannot turn it off (#345).
+    "dev-dependencies-in-production": "warn",
   },
   "health": {
     // Default limits, explicit so a fallow upgrade cannot move them (#338).
