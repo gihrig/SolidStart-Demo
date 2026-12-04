@@ -4,7 +4,7 @@ import { ICON_NAMES, type IconName } from "~/components/Icon";
 import type {
   CategoryPublic,
   PostViewWire,
-  LikeView as LikeViewWire,
+  LikeView,
   CaptionViewWire,
   AuthorRefWire,
   HeroViewWire,
@@ -79,7 +79,7 @@ const toPostForUpdate = (changes: PostChanges): PostForUpdate => ({
   ...(changes.categoryIds !== undefined && { category_ids: changes.categoryIds }),
 });
 
-const toLike = (l: LikeViewWire): Like => ({
+const toLike = (l: LikeView): Like => ({
   id: l.id,
   likeCount: l.like_count,
   liked: l.liked,

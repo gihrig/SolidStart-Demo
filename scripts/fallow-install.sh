@@ -29,6 +29,15 @@ CARGO_FALLOW_SHA256_DARWIN_ARM64="e8a8253ac93788e9d90dc90615d38cb194ff9d7a0e0d32
 tool="${1:-}"
 dest="${2:-$HOME/.local/bin}"
 
+# Check the tool name first, so a bad name is a usage error (2) on any platform.
+case "$tool" in
+  fallow | cargo-fallow) ;;
+  *)
+    echo "usage: scripts/fallow-install.sh <fallow|cargo-fallow> [dest-dir]" >&2
+    exit 2
+    ;;
+esac
+
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) platform="linux-x64" ;;
   Darwin-arm64) platform="darwin-arm64" ;;
@@ -49,10 +58,6 @@ case "$tool-$platform" in
   cargo-fallow-darwin-arm64)
     asset="cargo-fallow-${CARGO_FALLOW_VERSION#v}-aarch64-apple-darwin.tar.gz"
     sha="$CARGO_FALLOW_SHA256_DARWIN_ARM64" ;;
-  *)
-    echo "usage: scripts/fallow-install.sh <fallow|cargo-fallow> [dest-dir]" >&2
-    exit 2
-    ;;
 esac
 
 if [[ "$tool" == "fallow" ]]; then

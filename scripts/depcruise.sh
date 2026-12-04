@@ -13,7 +13,8 @@
 #
 # DEPCRUISE_CONFIG overrides the config path (relative to frontend/); the
 # test (scripts/depcruise.test.sh) uses it. In CI ($GITHUB_STEP_SUMMARY set)
-# the report also goes to the job summary. Needs `bun install` in frontend/.
+# the report also goes to the job summary. Needs `bun install` in frontend/;
+# the guard also needs jq.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,6 +28,11 @@ depcruise() { bun --bun node_modules/.bin/depcruise "${PATHS[@]}" --config "$CON
 
 case "${1:-}" in
   guard)
+    # Without jq the checks below read "none" and fail with a wrong cause.
+    if ! command -v jq >/dev/null 2>&1; then
+      echo "::error::depcruise guard: jq not found. Install it: brew install jq (macOS 15+ ships /usr/bin/jq)." >&2
+      exit 1
+    fi
     if ! bun --bun -e 'require.resolve("@swc/core")' >/dev/null 2>&1; then
       echo "::error::depcruise guard: @swc/core is missing; dependency-cruiser cannot parse TypeScript 7." >&2
       exit 1
