@@ -3,7 +3,7 @@
   "@id": "https://github.com/gihrig/SolidStart-Demo/security/vex/openvex",
   "author": "SolidStart-Demo maintainers",
   "role": "Project maintainers",
-  "version": 29,
+  "version": 30,
   "statements": [
     {
       "vulnerability": {
@@ -302,8 +302,22 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "tar 7.5.24 is a build-time transitive dependency: vinxi/nitropack -\u003e @vercel/nft -\u003e @mapbox/node-pre-gyp, which requires ^7.4.0. No tar code runs. Only node-pre-gyp lib/install.js, lib/package.js and lib/testpackage.js load tar, and they load only when a node-pre-gyp command runs. @vercel/nft loads node-pre-gyp only as a module map for static analysis and never runs a command. No other package depends on tar, and the build output (.output) does not ship it. No fix is reachable by upgrade: node-pre-gyp 2.0.3 (latest) requires tar ^7.4.0, and the fixes are in tar 8.x.",
       "timestamp": "2026-12-03T10:53:49.977764Z"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-c859-jr93-m5j4"
+      },
+      "products": [
+        {
+          "@id": "pkg:npm/minimatch@10.2.6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The advisory affects only minimatch.escape(). minimatch 10.2.6 is a transitive dependency of @stryker-mutator/core (dev, mutation testing) and of readdir-glob via archiver via nitropack (build). Both call only the minimatch()/Minimatch matchers; minimatch itself only re-exports escape(), never calls it. There is no fix reachable by upgrade: @stryker-mutator/core 10.1.1 (latest) pins ~10.2.4 and archiver 8.0.0 (latest) pins readdir-glob ^3.0.0, which pins ^10.2.2. Re-resolve when a parent allows minimatch 11.0.8 or later (#345).",
+      "timestamp": "2026-12-04T03:24:41.893674Z"
     }
   ],
   "timestamp": "2026-11-01T10:23:57Z",
-  "last_updated": "2026-12-03T10:53:49Z"
+  "last_updated": "2026-12-04T03:24:41Z"
 }

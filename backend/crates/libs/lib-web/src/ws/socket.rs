@@ -188,14 +188,12 @@ async fn handle_socket(
 						}
 					}
 				}
-				Message::Ping(data) => {
-					debug!("Received ping: {:?}", data);
-					// Axum handles pong automatically
-				}
 				Message::Close(_) => {
 					debug!("WebSocket connection closed by client");
 					break;
 				}
+				// Ping, Pong, Binary: nothing to do. Axum answers a Ping with a
+				// Pong itself (#345).
 				_ => {}
 			}
 		}
