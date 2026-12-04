@@ -3,7 +3,7 @@
 # Front-end import-cycle check with dependency-cruiser (#334, spec #343,
 # ADR-0035). Config: frontend/.dependency-cruiser.cjs (`no-circular` only).
 #
-#   scripts/depcruise.sh guard    # BLOCKING: fails if swc is missing or unused, or 0 modules are read
+#   scripts/depcruise.sh guard    # BLOCKING: fails on a tool error, swc missing or unused, or 0 modules read
 #   scripts/depcruise.sh report   # REPORT-ONLY: a cycle never fails it; a tool error does
 #
 # Why the guard: typescript@7.0.2 is outside dependency-cruiser's supported
@@ -37,7 +37,13 @@ case "${1:-}" in
       echo "::error::depcruise guard: @swc/core is missing; dependency-cruiser cannot parse TypeScript 7." >&2
       exit 1
     fi
-    json="$(depcruise --output-type json)" || true
+    if json="$(depcruise --output-type json)"; then rc=0; else rc=$?; fi
+    # A crash (bad config, unreadable file) prints no JSON summary. Report it
+    # as a tool failure, not as a parser or module-count problem (#345).
+    if ! jq -e '.summary' >/dev/null 2>&1 <<<"$json"; then
+      echo "::error::depcruise guard: dependency-cruiser failed (exit $rc) and printed no summary." >&2
+      exit 1
+    fi
     # Installed is not used: without `parser: "swc"` dependency-cruiser still
     # reads modules, so check the parser the run used (#345).
     parser="$(jq -r '.summary.optionsUsed.parser // "none"' <<<"$json" 2>/dev/null || echo none)"

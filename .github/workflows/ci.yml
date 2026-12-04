@@ -491,7 +491,8 @@ jobs:
         run: scripts/depcruise.sh report
 
       # Proves the job: a planted cycle shows in the report and the guard stays
-      # green; a 0-module run, a missing swc and an unused swc fail the guard.
+      # green; a 0-module run, a missing or unused swc, and a tool error fail
+      # the guard.
       - name: Prove guard + report behavior (cycle / 0 modules / no swc / swc unused)
         run: scripts/depcruise.test.sh
 
