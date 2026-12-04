@@ -4,7 +4,7 @@
 # REPORT-ONLY for good: a surviving mutant never fails the run. A tool error
 # does, so a crash shows red.
 #
-#   scripts/mutation-report.sh stryker              # front-end, src/lib (#343)
+#   scripts/mutation-report.sh stryker              # front-end, src (#343, #345)
 #   scripts/mutation-report.sh cargo-mutants <k/n>  # back-end, one shard
 #   scripts/mutation-report.sh cargo-mutants-total <dir>
 #                                                   # sum the shard outcomes in <dir>
@@ -52,7 +52,7 @@ stryker() {
   nocov="$(grep -oE '^NoCoverage=[0-9]+' <<<"$counts" | cut -d= -f2 || true)"
   killed="${killed:-0}" timeout="${timeout:-0}" survived="${survived:-0}" nocov="${nocov:-0}"
   {
-    echo "## Stryker mutation score (front-end, \`src/lib\`)"
+    echo "## Stryker mutation score (front-end, \`src\`)"
     echo
     echo "**Score: $(score $((killed + timeout)) $((survived + nocov)))** — report-only (ADR-0035)."
     echo

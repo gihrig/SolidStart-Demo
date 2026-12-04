@@ -1,14 +1,16 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-  "_comment": "Mutation testing (#331, spec #343, ADR-0035): daily scheduled CI, report-only. inPlace is required: TypeScript 7 breaks Stryker's sandbox copy (#319). Run only on a clean checkout. Scope is src/lib (the spec's fallback). The PostCard test cannot be made to pass alone: under Stryker's Vitest instance the component and route tests fail even when no .tsx file is mutated, and the failing set changes with the config. Only theme.ts mutated: 38 Nav tests fail (useAuth outside AuthProvider) with vitest.related on; with it off, 75 tests in 8 components fail, PostCard included. Full src scope: 115 tests in 10 test groups fail (Solid ownerless-computation check). Plain `vp test` passes with every option Stryker forces (pool, maxWorkers 1, maxConcurrency 1, bail 1, includeTaskLocation, no coverage). Cause not found; Solid context and reactivity break in that instance. vitest.dir limits the run to the src/lib tests.",
+  "_comment": "Mutation testing (#331, spec #343, ADR-0035): daily scheduled CI, report-only. inPlace is required: TypeScript 7 breaks Stryker's sandbox copy (#319). Run only on a clean checkout. Scope is all of src (#345). Two Stryker x Solid facts make that work (#345): (1) inPlace writes backup copies to .stryker-tmp/, which vitest.config.ts excludes; run as tests, they load a second copy of each module and break Solid context. (2) Each mutant is a ternary, and babel-preset-solid compiles a ternary JSX prop as a getter that creates a memo on each read, and drops a ternary `ref` prop on a component. ArrowFunction is excluded so refs and handlers stay plain functions; vitest-setup.ts skips its ownerless check under Stryker, where the remaining memos are instrumentation, not app code.",
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
   "vitest": {
-    "configFile": "vitest.config.ts",
-    "dir": "src/lib"
+    "configFile": "vitest.config.ts"
   },
   "inPlace": true,
-  "mutate": ["src/lib/**/*.ts", "!src/lib/**/*.test.ts"],
+  "mutate": ["src/**/*.{ts,tsx}", "!src/**/*.test.{ts,tsx}"],
+  "mutator": {
+    "excludedMutations": ["ArrowFunction"]
+  },
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": {
     "fileName": "reports/mutation/index.html"

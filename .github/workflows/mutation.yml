@@ -2,8 +2,8 @@
 # daily and on demand, never on a PR. REPORT-ONLY for good: a surviving mutant
 # never fails a job. A tool error does (scripts/mutation-report.sh).
 #
-# - stryker: the front-end, `src/lib` only. Under Stryker's Vitest instance the
-#   component and route tests fail; frontend/stryker.config.json records why.
+# - stryker: the front-end, all of `src` (#345), in one job. It must finish in
+#   60 min; frontend/stryker.config.json records the Stryker x Solid settings.
 # - cargo-mutants: the back-end, SHARDS round-robin shards. Each shard has its
 #   own Postgres service. A shard must finish in 60 min (the tier limit). If a
 #   shard times out, raise SHARDS: the only place the shard count is set.
@@ -41,7 +41,7 @@ jobs:
         run: echo "list=$(jq -nc --argjson n "$SHARDS" '[range($n)]')" >> "$GITHUB_OUTPUT"
 
   stryker:
-    name: Stryker (front-end src/lib)
+    name: Stryker (front-end src)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
