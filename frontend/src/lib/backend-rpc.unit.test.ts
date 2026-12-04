@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import { auth, authenticatedRpc, createRpcClient, publicRpc } from "./backend-rpc";
+import { auth, authenticatedRpc, backendRpc, createRpcClient, publicRpc } from "./backend-rpc";
 
 // Test credentials sourced from .env.test (VITE_-prefixed vars reach import.meta.env).
 const TEST_USERNAME = import.meta.env.VITE_TEST_USERNAME;
@@ -44,7 +44,9 @@ describe("auth.login", () => {
     const fetchMock = vi.fn(() => Promise.resolve(mockResponse({ result: { success: true } })));
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await auth.login(TEST_USERNAME, TEST_PASSWORD);
+    // Through `backendRpc`, as AuthContext calls it: the component tests mock
+    // this module, so only this test reaches the real export.
+    const result = await backendRpc.auth.login(TEST_USERNAME, TEST_PASSWORD);
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/login",
@@ -98,7 +100,7 @@ describe("auth.logoff", () => {
     const fetchMock = vi.fn(() => Promise.resolve(mockResponse({ result: { logged_off: true } })));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(auth.logoff()).resolves.toBeUndefined();
+    await expect(backendRpc.auth.logoff()).resolves.toBeUndefined();
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/logoff",
