@@ -34,4 +34,5 @@ echo "${CARGO_MUTANTS_SHA256}  $tmp/$asset" | sha256sum -c -
 tar -xzf "$tmp/$asset" -C "$tmp" cargo-mutants
 mkdir -p "$dest"
 install -m 0755 "$tmp/cargo-mutants" "$dest/cargo-mutants"
-"$dest/cargo-mutants" --version
+# A cargo subcommand: cargo passes `mutants` first, so a direct call must too.
+"$dest/cargo-mutants" mutants --version
