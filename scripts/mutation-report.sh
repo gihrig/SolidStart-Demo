@@ -36,7 +36,10 @@ stryker() {
   # In-place mode can leave its per-worker setup files behind (#319).
   trap 'rm -f "$ROOT"/frontend/stryker-setup-*.js' EXIT
   local rc=0
-  node_modules/.bin/stryker run || rc=$?
+  # In CI, Vitest adds its github-actions reporter, which appends a "Vitest
+  # Test Report" of failed tests to the job summary on each run. Under Stryker
+  # a failed test is a killed mutant, not a defect: turn that reporter off.
+  GITHUB_ACTIONS=false node_modules/.bin/stryker run || rc=$?
   local json="reports/mutation/mutation.json"
   if [[ "$rc" -ne 0 || ! -s "$json" ]]; then
     echo "::error::Stryker failed (exit $rc) or wrote no report." >&2
