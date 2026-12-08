@@ -63,7 +63,8 @@
   "overrides": {
     "h3": "1.15.11",
     "qs": "6.16.1",
-    "shell-quote": "1.11.0"
+    "shell-quote": "1.11.0",
+    "tar": "8.1.4"
   },
   "engines": {
     "bun": ">=1.4.0"
