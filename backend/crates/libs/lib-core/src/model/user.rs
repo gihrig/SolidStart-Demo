@@ -1,6 +1,7 @@
 use crate::ctx::Ctx;
 use crate::model::base::{self, prep_fields_for_update, DbBmc, PublicProjection};
 use crate::model::modql_utils::time_to_sea_value;
+use crate::model::store::sea_sql;
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use lib_auth::pwd::{self, ContentToHash};
@@ -8,8 +9,8 @@ use modql::field::{Fields, HasSeaFields, SeaField, SeaFields};
 use modql::filter::{
 	FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue,
 };
-use sea_query::{Alias, Expr, Iden, PostgresQueryBuilder, Query};
-use sea_query_binder::SqlxBinder;
+use sea_query::{Alias, Expr, ExprTrait, Iden, PostgresQueryBuilder, Query};
+use sea_query_sqlx::SqlxBinder;
 use serde::{Deserialize, Serialize};
 use sqlx::postgres::PgRow;
 use sqlx::FromRow;
@@ -223,7 +224,7 @@ impl UserBmc {
 		// -- Execute query
 		let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
 
-		let sqlx_query = sqlx::query_as_with::<_, E, _>(&sql, values);
+		let sqlx_query = sqlx::query_as_with::<_, E, _>(sea_sql(sql), values);
 		let entity = mm.dbx().fetch_optional(sqlx_query).await?;
 
 		Ok(entity)
@@ -264,7 +265,8 @@ impl UserBmc {
 
 		// -- Execute query
 		let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-		let sqlx_query = sqlx::query_as_with::<_, AuthorRef, _>(&sql, values);
+		let sqlx_query =
+			sqlx::query_as_with::<_, AuthorRef, _>(sea_sql(sql), values);
 		let refs = mm.dbx().fetch_all(sqlx_query).await?;
 
 		Ok(refs)
@@ -310,7 +312,7 @@ impl UserBmc {
 
 		// -- Exec query
 		let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-		let sqlx_query = sqlx::query_with(&sql, values);
+		let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 		let _count = mm.dbx().execute(sqlx_query).await?;
 
 		Ok(())

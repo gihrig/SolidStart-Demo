@@ -14,7 +14,7 @@ use modql::field::Fields;
 use modql::filter::{
 	FilterNodes, ListOptions, OpValInt64, OpValsInt64, OpValsString, OpValsValue,
 };
-use sea_query::{Alias, Condition, Expr, Query, SimpleExpr};
+use sea_query::{Alias, Condition, Expr, ExprTrait, Query, SimpleExpr};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use std::collections::HashMap;

@@ -3,12 +3,13 @@ use crate::model::base::{
 	apply_hygiene, prep_fields_for_create, prep_fields_for_update, Access,
 	CommonIden, DbBmc, PublicProjection, LIST_LIMIT_DEFAULT, LIST_LIMIT_MAX,
 };
+use crate::model::store::sea_sql;
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use modql::field::HasSeaFields;
 use modql::filter::{FilterGroups, ListOptions};
-use sea_query::{Condition, Expr, PostgresQueryBuilder, Query};
-use sea_query_binder::SqlxBinder;
+use sea_query::{Condition, Expr, ExprTrait, PostgresQueryBuilder, Query};
+use sea_query_sqlx::SqlxBinder;
 use sqlx::postgres::PgRow;
 use sqlx::FromRow;
 use sqlx::Row;
@@ -49,7 +50,7 @@ where
 
 	// -- Exec query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 	// NOTE: For now, we will use the _txn for all create.
 	//       We could have a with_txn as function argument if perf is an issue (it should not be)
 	let (id,) = mm.dbx().fetch_one(sqlx_query).await?;
@@ -89,7 +90,7 @@ where
 
 	// Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 
 	let rows = mm.dbx().fetch_all(sqlx_query).await?;
 
@@ -148,7 +149,7 @@ where
 
 	// -- Exec query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, E, _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, E, _>(sea_sql(sql), values);
 	let entity =
 		mm.dbx()
 			.fetch_optional(sqlx_query)
@@ -231,7 +232,7 @@ where
 	// -- Execute the query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
 
-	let sqlx_query = sqlx::query_as_with::<_, E, _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, E, _>(sea_sql(sql), values);
 	let entities = mm.dbx().fetch_all(sqlx_query).await?;
 
 	Ok(entities)
@@ -283,7 +284,7 @@ where
 	}
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 	if mm.dbx().fetch_optional(sqlx_query).await?.is_none() {
 		return Err(Error::Validation {
 			field: field.to_string(),
@@ -321,9 +322,9 @@ where
 		query.cond_where(scope);
 	}
 
-	let query_str = query.to_string(PostgresQueryBuilder);
+	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
 
-	let result = sqlx::query(&query_str)
+	let result = sqlx::query_with(sea_sql(sql), values)
 		.fetch_one(db)
 		.await
 		.map_err(|_| Error::CountFail)?;
@@ -393,7 +394,7 @@ where
 
 	// -- Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_with(&sql, values);
+	let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 	let count = mm.dbx().execute(sqlx_query).await?;
 
 	// -- Check result
@@ -424,7 +425,7 @@ where
 
 	// -- Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_with(&sql, values);
+	let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 	let count = mm.dbx().execute(sqlx_query).await?;
 
 	// -- Check result
@@ -472,7 +473,7 @@ where
 
 	// -- Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_with(&sql, values);
+	let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 	let result = mm.dbx().execute(sqlx_query).await?;
 
 	// -- Check result

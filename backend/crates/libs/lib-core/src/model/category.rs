@@ -262,6 +262,36 @@ mod tests {
 		Ok(())
 	}
 
+	/// `count` binds its filter values as parameters (#354). A value with a
+	/// quote counts only the rows it names.
+	#[serial]
+	#[tokio::test]
+	async fn test_count_with_filter_ok() -> Result<()> {
+		// -- Setup & Fixtures
+		let mm = _dev_utils::init_test().await;
+		let ctx = Ctx::root_ctx();
+		let fx_names = &["test_count's 01", "test_count's 02"];
+		seed_categories(&ctx, &mm, fx_names, "dog").await?;
+
+		// -- Exec
+		let category_filter: CategoryFilter = serde_json::from_value(json!(
+			{
+				"name": {"$contains": "test_count's"}
+			}
+		))?;
+		let count =
+			CategoryBmc::count(&ctx, &mm, Some(vec![category_filter])).await?;
+
+		// -- Check
+		assert_eq!(count, 2);
+
+		// -- Clean
+		let count = clean_categories(&ctx, &mm, "test_count's").await?;
+		assert_eq!(count, 2, "Should have cleaned 2 categories");
+
+		Ok(())
+	}
+
 	/// Read is unscoped: the seeded taxonomy (ids 1..6) is visible to any User.
 	#[serial]
 	#[tokio::test]

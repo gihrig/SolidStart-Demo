@@ -149,7 +149,7 @@ pub fn apply_hygiene<MC: DbBmc>(fields: SeaFields) -> Result<SeaFields> {
 		if is_url {
 			check_safe_url(&name, &cleaned)?;
 		}
-		field.value = SimpleExpr::Value(Value::String(Some(Box::new(cleaned))));
+		field.value = SimpleExpr::Value(Value::String(Some(cleaned)));
 	}
 
 	Ok(SeaFields::new(list))
