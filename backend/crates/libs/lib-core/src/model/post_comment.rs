@@ -12,7 +12,7 @@ use modql::field::Fields;
 use modql::filter::{
 	FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue,
 };
-use sea_query::{Condition, Expr};
+use sea_query::{Condition, Expr, ExprTrait};
 use serde::Deserialize;
 use sqlx::FromRow;
 use time::OffsetDateTime;

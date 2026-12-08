@@ -10,18 +10,6 @@
 # and why it is accepted. Remove an entry once the advisory is fixed.
 [advisories]
 ignore = [
-  # rsa 0.9.10 — Marvin timing side-channel. Not reachable in this build: rsa is
-  # an optional dep of sqlx-mysql, which sqlx pulls into Cargo.lock but never
-  # compiles here (the back-end is Postgres-only; `cargo tree -i rsa` is empty).
-  # cargo scans the whole lockfile, and cargo cannot prune an unactivated
-  # optional dep, so we accept it. No fixed upgrade is available upstream either.
-  "RUSTSEC-2023-0071",
-  # libsqlite3-sys 0.30.1 — bundled C SQLite CVE-2026-119375. Not reachable in
-  # this build: libsqlite3-sys is a dep of sqlx-sqlite, an optional sqlx backend
-  # that sqlx pulls into Cargo.lock but never compiles here (the back-end is
-  # Postgres-only; `cargo tree -i libsqlite3-sys --target all` is empty). The fix
-  # (>=0.39.0) needs sqlx 0.9, which #170 defers. Remove with the sqlx upgrade.
-  "RUSTSEC-2026-0459",
   # chrono 0.4.45 — unmaintained (no patched version). Test-only transitive
   # dependency: axum-test (dev-dependency of web-server) -> expect-json -> chrono;
   # our code does not use chrono. expect-json 1.11.0 (latest) still requires it.

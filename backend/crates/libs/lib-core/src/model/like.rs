@@ -9,13 +9,14 @@
 
 use crate::ctx::Ctx;
 use crate::model::base::{self, DbBmc};
+use crate::model::store::sea_sql;
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use modql::field::SeaFields;
 use sea_query::{
-	Alias, Asterisk, Expr, Func, OnConflict, PostgresQueryBuilder, Query,
+	Alias, Asterisk, Expr, ExprTrait, Func, OnConflict, PostgresQueryBuilder, Query,
 };
-use sea_query_binder::SqlxBinder;
+use sea_query_sqlx::SqlxBinder;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -113,7 +114,10 @@ impl LikeBmc {
 			query.build_sqlx(PostgresQueryBuilder)
 		};
 		// One row at most: the `(parent, user_id)` key is unique.
-		let changed = mm.dbx().execute(sqlx::query_with(&sql, values)).await?;
+		let changed = mm
+			.dbx()
+			.execute(sqlx::query_with(sea_sql(sql), values))
+			.await?;
 
 		Ok(changed > 0)
 	}
@@ -134,14 +138,16 @@ impl LikeBmc {
 			.from(T::table_ref())
 			.expr(Expr::col(Asterisk).count())
 			.expr(Func::coalesce([
-				Func::cust(Alias::new("BOOL_OR"))
-					.arg(Expr::col(Alias::new(USER_ID)).eq(ctx.user_id()))
-					.into(),
-				Expr::val(false).into(),
+				Expr::from(
+					Func::cust(Alias::new("BOOL_OR"))
+						.arg(Expr::col(Alias::new(USER_ID)).eq(ctx.user_id())),
+				),
+				Expr::val(false),
 			]))
 			.and_where(Expr::col(Alias::new(T::PARENT_COL)).eq(id));
 		let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-		let sqlx_query = sqlx::query_as_with::<_, (i64, bool), _>(&sql, values);
+		let sqlx_query =
+			sqlx::query_as_with::<_, (i64, bool), _>(sea_sql(sql), values);
 
 		let ((), (like_count, liked)) =
 			tokio::try_join!(require_parent::<T>(ctx, mm, id), async {

@@ -7,6 +7,7 @@ use crate::model::category::{CategoryBmc, CategoryFilter, CategoryPublic};
 use crate::model::like::LikeTarget;
 use crate::model::modql_utils::time_to_sea_value;
 use crate::model::post_comment::PostCommentBmc;
+use crate::model::store::sea_sql;
 use crate::model::user::{AuthorRef, UserBmc};
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
@@ -14,8 +15,10 @@ use modql::field::{Fields, HasSeaFields};
 use modql::filter::{
 	FilterNodes, ListOptions, OpValInt64, OpValsInt64, OpValsString, OpValsValue,
 };
-use sea_query::{Alias, Condition, Expr, Order, PostgresQueryBuilder, Query};
-use sea_query_binder::SqlxBinder;
+use sea_query::{
+	Alias, Condition, Expr, ExprTrait, Order, PostgresQueryBuilder, Query,
+};
+use sea_query_sqlx::SqlxBinder;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use std::collections::HashMap;
@@ -570,7 +573,9 @@ async fn delete_category_links(mm: &ModelManager, post_id: i64) -> Result<()> {
 		.and_where(Expr::col(Alias::new(POST_ID)).eq(post_id));
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	mm.dbx().execute(sqlx::query_with(&sql, values)).await?;
+	mm.dbx()
+		.execute(sqlx::query_with(sea_sql(sql), values))
+		.await?;
 
 	Ok(())
 }
@@ -600,7 +605,8 @@ async fn post_category_links(
 		.order_by(Alias::new("category_id"), Order::Asc);
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, PostCategoryLink, _>(&sql, values);
+	let sqlx_query =
+		sqlx::query_as_with::<_, PostCategoryLink, _>(sea_sql(sql), values);
 	let links = mm.dbx().fetch_all(sqlx_query).await?;
 
 	Ok(links)
@@ -1037,7 +1043,11 @@ mod tests {
 	/// The number of rows `sql` counts for `id` (test-only). The cascade test
 	/// reads the child tables directly: no model read reaches the rows of a
 	/// deleted parent.
-	async fn count_rows(mm: &ModelManager, sql: &str, id: i64) -> Result<i64> {
+	async fn count_rows(
+		mm: &ModelManager,
+		sql: &'static str,
+		id: i64,
+	) -> Result<i64> {
 		let (count,): (i64,) = sqlx::query_as(sql)
 			.bind(id)
 			.fetch_one(mm.dbx().db())

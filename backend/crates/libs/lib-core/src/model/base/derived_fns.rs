@@ -8,14 +8,15 @@
 //! holds (ADR-0012).
 
 use crate::model::base::{self, CommonIden, DbBmc};
+use crate::model::store::sea_sql;
 use crate::model::ModelManager;
 use crate::model::Result;
 use modql::filter::{FilterGroups, ListOptions};
 use sea_query::{
-	Alias, Asterisk, Condition, Expr, Order, PostgresQueryBuilder, Query,
+	Alias, Asterisk, Condition, Expr, ExprTrait, Order, PostgresQueryBuilder, Query,
 	SimpleExpr, SubQueryStatement,
 };
-use sea_query_binder::SqlxBinder;
+use sea_query_sqlx::SqlxBinder;
 use sqlx::FromRow;
 use std::collections::HashMap;
 
@@ -90,7 +91,7 @@ where
 	}
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 	let rows = mm.dbx().fetch_all(sqlx_query).await?;
 
 	Ok(rows.into_iter().map(|(id,)| id).collect())
@@ -106,8 +107,8 @@ where
 /// offset clamps to 0.
 fn window_bounds(list_options: Option<ListOptions>) -> Result<(u64, u64)> {
 	let lo = base::compute_list_options(list_options)?;
-	let limit = lo.limit.unwrap_or(0).max(0) as u64;
-	let offset = lo.offset.unwrap_or(0).max(0) as u64;
+	let limit = Ord::max(lo.limit.unwrap_or(0), 0) as u64;
+	let offset = Ord::max(lo.offset.unwrap_or(0), 0) as u64;
 	Ok((limit, offset))
 }
 
@@ -133,10 +134,10 @@ pub async fn counts_by_parent<MC: DbBmc>(
 		.and_where(
 			Expr::col(Alias::new(parent_col)).is_in(parent_ids.iter().copied()),
 		)
-		.add_group_by([Expr::col(Alias::new(parent_col)).into()]);
+		.add_group_by([Expr::col(Alias::new(parent_col))]);
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, CountRow, _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, CountRow, _>(sea_sql(sql), values);
 	let rows = mm.dbx().fetch_all(sqlx_query).await?;
 
 	Ok(rows.into_iter().map(|r| (r.parent_id, r.cnt)).collect())
