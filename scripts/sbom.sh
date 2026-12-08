@@ -47,7 +47,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SBOM="$ROOT/sbom.cdx.json"
 
-SYFT_VERSION="1.54.1"
+SYFT_VERSION="1.57.2"
 
 # Printed on any syft install failure: how to move the pin to another release.
 syft_help() {
@@ -66,10 +66,10 @@ EOF
 # sha256 of syft_<SYFT_VERSION>_<platform>.tar.gz. Bump with SYFT_VERSION.
 syft_sha256() {
   case "$1" in
-    darwin_amd64) echo 2956322838b2f64e470eea474495f0cd96be4f222b1ac037258cdc47d965064e ;;
-    darwin_arm64) echo b4319c3abaa87a0170ab76ee83ea2260ca34b53aecfa3ab0dd5428d2319d744f ;;
-    linux_amd64)  echo c069905b391cc4c20a5ba65ad5c10be2a7ba074f8ea6ad203e24d14e303dad47 ;;
-    linux_arm64)  echo dfdf0537610113edbefe1f1fc6548bc957b2d77439636ec824fcf0e10d46d054 ;;
+    darwin_amd64) echo 73c6100bc43fbcc1c99aed3428d859c6289c4076be7e296dde7e427324c15908 ;;
+    darwin_arm64) echo 38afbcc03a9d9afac2d7572432fd2c435e051e03930582ea90f4710ffb515224 ;;
+    linux_amd64)  echo ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b ;;
+    linux_arm64)  echo 8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6 ;;
     *) echo "sbom.sh: no pinned syft checksum for platform '$1'." >&2; return 1 ;;
   esac
 }
