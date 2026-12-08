@@ -57,6 +57,19 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   for a transitive that a parent pins to an exact vulnerable version. bun
   overrides are global by name, so a broad override can force a version below a
   consumer's range.
+
+  One exception is permitted. An override can go above a parent's declared
+  range when all of these are true:
+  1. The finding is High or Critical.
+  2. No release of any parent permits a fixed version.
+  3. The fixed version does not break the code paths that the project runs.
+     The full gate set (`cgs check`, `test`, `test:e2e`, `build`) must pass.
+
+  The commit that adds the override must name the advisory, the parent and its
+  range, and why the out-of-range version is safe. Example: `tar` 8 under
+  `@mapbox/node-pre-gyp` 2.0.3 (`"tar": "^7.4.0"`), for GHSA-9239-v992-p74f
+  (#351). node-pre-gyp loads `tar` only in commands that the build never runs.
+  Remove the override when a parent release permits the fixed version.
 - **Each tool is pinned with a checksum.** `scripts/sbom.sh` downloads its
   pinned syft and checks the sha256 before it runs it. It ignores any `syft` on
   `PATH`, because a new syft changes the catalog output. `scripts/grype-install.sh`
