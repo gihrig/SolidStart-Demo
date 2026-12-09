@@ -77,7 +77,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Expose local bins (vp, vinxi) on PATH
+      - name: Expose local bins (vp) on PATH
         run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Format + lint + type-check (no --fix)
@@ -92,7 +92,7 @@ jobs:
         run: vp test
 
       - name: Production build
-        run: vinxi build
+        run: vp build
 
   # -- Back-end: fmt/clippy/build/nextest against a Postgres 17 service. The
   #    tests seed the DB via _dev_utils::init_dev_db (SERVICE_DB_URL and the
@@ -698,7 +698,7 @@ jobs:
         working-directory: frontend
         run: bun install --frozen-lockfile
 
-      - name: Expose local bins (vinxi, playwright) on PATH
+      - name: Expose local bins (vp, playwright) on PATH
         working-directory: frontend
         run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
@@ -727,11 +727,11 @@ jobs:
 
       - name: Build front-end
         working-directory: frontend
-        run: vinxi build
+        run: vp build
 
       - name: Start front-end
         working-directory: frontend
-        run: nohup vinxi start > "$RUNNER_TEMP/frontend.log" 2>&1 &
+        run: nohup node .output/server/index.mjs > "$RUNNER_TEMP/frontend.log" 2>&1 &
 
       - name: Wait for front-end (port 3000)
         run: |
