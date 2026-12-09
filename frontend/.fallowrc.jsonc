@@ -11,10 +11,9 @@
   //   fallow has no alias setting and resolves a path only inside
   //   `frontend/`. fallow does not read the back-end; cargo-fallow does.
   //   TypeScript (`vp check`) still checks imports through the alias.
-  // - `solid-mdx`: `app.config.ts` loads it as the MDX plugin.
   // - `concurrently`: the root `cgs dev` and `cgs start` recipes run
   //   `vpx concurrently` from `frontend/`, which uses this pinned copy.
-  "ignoreDependencies": ["~backend-bindings", "solid-mdx", "concurrently"],
+  "ignoreDependencies": ["~backend-bindings", "concurrently"],
   "rules": {
     // The repo exports `<Component>Props` types by convention
     // (frontend/.claude/CLAUDE.md), so unused type exports are expected.

@@ -104,7 +104,7 @@ Some parts still need the back-end:
 
 Solid apps are built with _presets_, which optimize your project for deployment to different environments.
 
-By default, `vpr build` will generate an app that you can run with `vpr start`. To use a different preset, add it to `devDependencies` in `package.json` and specify in your `app.config.js`. Search e.g. Grok for "where can I find a list of Solid JS presets"
+By default, `vpr build` will generate an app that you can run with `vpr start`. To use a different Nitro preset, set `nitro.preset` in `vite.config.ts`. Search e.g. Grok for "where can I find a list of Solid JS presets"
 
 ## Testing
 

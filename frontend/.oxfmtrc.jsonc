@@ -22,6 +22,5 @@
     "coverage",
     ".bun",
     ".turbo",
-    "app.config.timestamp_*.js",
   ],
 }
