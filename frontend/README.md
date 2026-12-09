@@ -15,7 +15,7 @@ git init && git add . && git commit -m "initial(project): vp create test"
 
 vp i
 
-vpx vinxi dev
+cgs dev
 
 # At this point app will start but can not be served
 # Copy this project's custom configuration
