@@ -1,6 +1,37 @@
+import mdx from "@mdx-js/rollup";
+import { solidStart } from "@solidjs/start/config";
+import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
+import { nitro } from "nitro/vite";
 import { defineConfig } from "vite-plus";
 
+// The ts-rs bindings (ADR-0010). Most are types only; `CommentHtmlPolicy.ts`
+// is a runtime value (#126), so the bundler resolves the alias too.
+const bindings = fileURLToPath(
+  new URL("../backend/crates/services/web-server/bindings", import.meta.url),
+);
+
 export default defineConfig({
+  resolve: { alias: { "~backend-bindings": bindings } },
+  plugins: [
+    // MDX compiles to JSX first; SolidStart's Solid plugin then compiles that
+    // JSX, so this plugin must run before it. The provider maps Markdown tags to
+    // elements Solid can render (src/lib/mdxComponents.tsx).
+    {
+      enforce: "pre",
+      ...mdx({
+        jsx: true,
+        jsxImportSource: "solid-js",
+        providerImportSource: "~/lib/mdxComponents",
+      }),
+    },
+    tailwindcss(),
+    solidStart({ extensions: ["mdx", "md"] }),
+    nitro(),
+  ],
+  // Nitro's Node preset: `vite build` writes a standalone server to
+  // .output/server/index.mjs, run with `node` (the `start` script).
+  nitro: { preset: "node-server" },
   staged: {
     "*": "vp check --fix",
   },

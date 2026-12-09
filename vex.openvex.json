@@ -3,26 +3,8 @@
   "@id": "https://github.com/gihrig/SolidStart-Demo/security/vex/openvex",
   "author": "SolidStart-Demo maintainers",
   "role": "Project maintainers",
-  "version": 49,
+  "version": 50,
   "statements": [
-    {
-      "vulnerability": {
-        "name": "GHSA-67mh-4wv8-2f99",
-        "description": "esbuild enables any website to send any requests to the development server and read the response"
-      },
-      "products": [
-        {
-          "@id": "pkg:npm/esbuild@0.18.7",
-          "identifiers": {
-            "purl": "pkg:npm/esbuild@0.18.7"
-          }
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "esbuild 0.18.7 is a build-time-only transitive dependency of @vinxi/plugin-mdx, used solely for MDX-to-JS transform during the build. The advisory affects esbuild's development server (`esbuild serve`), which this project never starts. The vulnerable code is therefore never in the execution path. There is no fix reachable by upgrade: @vinxi/plugin-mdx 3.7.2 (the latest release) pins esbuild to exactly 0.18.7, and a bun override would downgrade vite's own newer esbuild copies.",
-      "timestamp": "2026-09-19T00:00:00Z"
-    },
     {
       "vulnerability": {
         "name": "GHSA-g3hv-75wg-m249"
@@ -34,8 +16,8 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "minimatch 10.2.6 is a build-time transitive dependency: nitropack -> archiver -> readdir-glob, which requires ^10.2.2. The advisory needs optimizationLevel >= 2. readdir-glob never sets optimizationLevel, so minimatch uses its default of 1. The only caller is the nitro azure preset zip step with the fixed pattern '**/*'; this project uses the default node-server preset. No fix is reachable by upgrade: readdir-glob 3.0.0 (latest) requires minimatch ^10, and the fix is 11.0.1.",
-      "timestamp": "2026-11-29T04:20:27.310601Z"
+      "impact_statement": "minimatch 10.2.6 is a dev-only transitive dependency of @stryker-mutator/core (mutation testing), which pins ~10.2.4. The advisory needs optimizationLevel >= 2. Stryker never sets optimizationLevel (its calls pass only dot, flipNegate and nocase), so minimatch uses its default of 1. No fix is reachable by upgrade: @stryker-mutator/core 10.1.1 (latest) pins ~10.2.4, and the fix is 11.0.1. The nitropack path left the tree with vinxi (#355).",
+      "timestamp": "2026-12-09T07:37:56.158347Z"
     },
     {
       "vulnerability": {
@@ -48,10 +30,10 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The advisory affects only minimatch.escape(). minimatch 10.2.6 is a transitive dependency of @stryker-mutator/core (dev, mutation testing) and of readdir-glob via archiver via nitropack (build). Both call only the minimatch()/Minimatch matchers; minimatch itself only re-exports escape(), never calls it. There is no fix reachable by upgrade: @stryker-mutator/core 10.1.1 (latest) pins ~10.2.4 and archiver 8.0.0 (latest) pins readdir-glob ^3.0.0, which pins ^10.2.2. Re-resolve when a parent allows minimatch 11.0.8 or later (#345).",
-      "timestamp": "2026-12-04T03:24:41.893674Z"
+      "impact_statement": "The advisory affects only minimatch.escape(). minimatch 10.2.6 is a dev-only transitive dependency of @stryker-mutator/core (mutation testing). Stryker calls only the minimatch()/Minimatch matchers; minimatch itself only re-exports escape(), never calls it. There is no fix reachable by upgrade: @stryker-mutator/core 10.1.1 (latest) pins ~10.2.4. Re-resolve when Stryker allows minimatch 11.0.8 or later (#345). The nitropack path left the tree with vinxi (#355).",
+      "timestamp": "2026-12-09T07:37:56.158347Z"
     }
   ],
-  "timestamp": "2026-12-08T07:28:15Z",
+  "timestamp": "2026-12-09T07:37:28Z",
   "last_updated": "2026-12-04T03:24:41Z"
 }

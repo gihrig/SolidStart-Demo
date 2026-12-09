@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "types": [
       "@types/bun",
-      "vinxi/types/client",
+      "@solidjs/start/env",
       "vitest/globals",
       "@testing-library/jest-dom/vitest"
     ],

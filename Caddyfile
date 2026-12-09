@@ -19,14 +19,6 @@ https://localhost:3443 {
 	# Serve only this machine.
 	bind 127.0.0.1 [::1]
 
-	# Dev only: Vite HMR's socket for the client router (frontend/app.config.ts).
-	@hmr {
-		path /_build/
-		header Upgrade websocket
-	}
-	handle @hmr {
-		reverse_proxy localhost:24678
-	}
 	handle /api/* {
 		reverse_proxy localhost:8080
 	}

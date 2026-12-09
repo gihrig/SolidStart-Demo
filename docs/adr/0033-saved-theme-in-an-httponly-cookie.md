@@ -53,7 +53,7 @@ alert shows. Saves run in click order, so the last choice becomes the saved them
   saved theme too.
 - **`SameSite` from an env file.** Rejected: only `Lax` is right for this cookie.
   With `Strict`, a page that a link on another site opens shows System Theme. Vite
-  loads `.env.test` only in Vitest, and `vinxi start` loads no env file.
+  loads `.env.test` only in Vitest, and the production server loads no env file.
 - **Accept `Sec-Fetch-Site: same-site`.** Rejected: a form on another port of the
   same host sends `same-site`, and the browser sends the `Lax` cookies with it.
 - **No `Secure` on `http://localhost`.** Rejected: the cookie has the same attributes

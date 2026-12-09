@@ -104,10 +104,10 @@ done
 echo "Back-End server OK"
 
 echo "Creating project release build..."
-vinxi build
+vp build
 
 echo "Starting Front-End server..."
-vinxi start &
+node .output/server/index.mjs &
 FE_PID=$!
 
 EDGE_ERR_LOG="reports/lighthouse-edge.stderr.log"

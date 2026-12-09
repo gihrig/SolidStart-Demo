@@ -81,7 +81,7 @@ jobs:
         working-directory: frontend
         run: bun update
 
-      - name: Expose local bins (vp, vinxi) on PATH
+      - name: Expose local bins (vp) on PATH
         working-directory: frontend
         run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
@@ -138,7 +138,7 @@ jobs:
 
       - name: Front-end build
         working-directory: frontend
-        run: vinxi build
+        run: vp build
 
       # `bun update` above runs frontend/package.json's `prepare` (`vp config`),
       # which points core.hooksPath at the Vite+ hooks (pre-commit, pre-push).
