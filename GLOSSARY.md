@@ -2,7 +2,7 @@
 
 Jedi is a photo-and-caption site: Users share Flickr photos as Posts, compete to
 caption them, and talk in real-time Comment threads. It is one domain with two
-surfaces, a SolidStart front-end and a Rust/Axum back-end, that share one User
+surfaces, a Solid front-end and a Rust/Axum back-end, that share one User
 and one generated contract ([ADR-0010][0010]).
 
 **Labels.** A definition is the same for both surfaces. These labels follow it:

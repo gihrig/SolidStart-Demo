@@ -1,6 +1,5 @@
-import { onCleanup } from "solid-js";
-import { isServer } from "solid-js/web";
-import type { Accessor } from "solid-js";
+import { onCleanup, type Accessor } from "solid-js";
+import { isServer } from "@solidjs/web";
 
 /** What closed the panel: Escape, a click outside, or focus that moved outside. */
 export type DismissReason = "escape" | "click" | "focus";

@@ -1,10 +1,8 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vite-plus/test";
 import { render, screen, within, waitFor, fireEvent } from "@solidjs/testing-library";
-import { MetaProvider } from "@solidjs/meta";
-import { Suspense } from "solid-js";
-import { MemoryRouter, Route } from "@solidjs/router";
+import { flush, Loading } from "solid-js";
 import userEvent from "@testing-library/user-event";
-import { stubDialogModal } from "~/lib/test-utils";
+import { memoryRouter, stubDialogModal } from "~/lib/test-utils";
 import { AuthProvider, useAuth } from "~/components/AuthContext";
 import { DraftGuardProvider } from "~/components/DraftGuardContext";
 import { NewPostProvider } from "~/components/NewPostContext";
@@ -133,13 +131,14 @@ function setupMatchMedia(mobile: boolean) {
   window.matchMedia = vi.fn().mockReturnValue(mql) as unknown as typeof window.matchMedia;
 }
 
+// The route sits in a <Loading>, as in App.tsx.
 const renderHome = () =>
   render(() => (
-    <MetaProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <Loading>
         <Home />
-      </AuthProvider>
-    </MetaProvider>
+      </Loading>
+    </AuthProvider>
   ));
 
 describe("Home route (Jedi page, data-driven from jedi-api)", () => {
@@ -250,25 +249,24 @@ describe("Home route (Jedi page, data-driven from jedi-api)", () => {
 
   // #35 regression: selecting a category that changes both the Top Photos list
   // and the <main> post (Landscape) re-keys the caption resource. Reading it via
-  // a suspending call re-triggered Suspense, reconciling the route subtree and
+  // a suspending call re-triggered Loading, reconciling the route subtree and
   // blurring the focused listbox <ul> to <body> — a keyboard user was dumped to
-  // the page top. The route is wrapped in <Suspense> here to mirror SolidStart's
+  // the page top. The route is wrapped in <Loading> here to mirror the app's
   // route boundary, where that reconcile happened. Focus must stay on the list.
   it("keeps keyboard focus on the listbox when a category re-keys the captions (#35)", async () => {
     render(() => (
-      <MetaProvider>
-        <AuthProvider>
-          <Suspense>
-            <Home />
-          </Suspense>
-        </AuthProvider>
-      </MetaProvider>
+      <AuthProvider>
+        <Loading>
+          <Home />
+        </Loading>
+      </AuthProvider>
     ));
 
     const categories = await screen.findByRole("listbox", { name: "Categories" });
     await screen.findByRole("heading", { name: /little jedi/i }); // fully loaded
 
     categories.focus();
+    flush();
     expect(document.activeElement).toBe(categories);
 
     // ArrowDown: All (0) → Landscape (1); Enter actions it. Landscape drops the
@@ -285,13 +283,11 @@ describe("Home route (Jedi page, data-driven from jedi-api)", () => {
     expect(categories.getAttribute("aria-activedescendant")).toBe("category-option-1");
   });
 
-  // #37 regression: `useListbox` owns the highlight, returning it as a `classList`
-  // via `getOptionProps` that each card spreads onto its option `<li>`, alongside a
-  // static `class`. `class` writes the whole className, so it must be applied before
-  // the spread — the card lists it first. If it were ordered after, its write would
-  // wipe the freshly-toggled highlight on a row's first paint; only a later classList
-  // update would re-apply it, so a default (winning/top-ranked) selection that never
-  // gets a follow-up update would render with no highlight.
+  // #37 regression: `useListbox` owns the highlight. `getOptionProps` returns the
+  // option's one `class`: the card's own classes joined with the highlight. A
+  // second class write on the `<li>` would wipe the highlight on a row's first
+  // paint, so a default (winning/top-ranked) selection that never gets a
+  // follow-up update would render with no highlight.
   const isHighlighted = (el: Element) => el.className.includes("bg-(--theme-highlight)");
 
   it("highlights the default selection on all three cards at load (#37)", async () => {
@@ -411,29 +407,29 @@ describe("Home route — the Draft guard (ADR-0030)", () => {
     );
   }
 
-  // The app shell, as in app.tsx: the guard sits inside the Router, around the
+  // The app shell, as in App.tsx: the guard sits inside the Router, around the
   // New Post dialog, the Nav and the routes.
-  const renderApp = () =>
-    render(() => (
-      <MemoryRouter
-        root={(props) => (
-          <MetaProvider>
-            <AuthProvider>
-              <DraftGuardProvider>
-                <NewPostProvider>
-                  <Nav />
-                  <LoginTrigger />
-                  {props.children}
-                </NewPostProvider>
-              </DraftGuardProvider>
-            </AuthProvider>
-          </MetaProvider>
+  const renderApp = () => {
+    const { Router } = memoryRouter([
+      { path: "/", component: Home },
+      { path: "/about", component: () => <h1>About page</h1> },
+    ]);
+    return render(() => (
+      <Router>
+        {(props) => (
+          <AuthProvider>
+            <DraftGuardProvider>
+              <NewPostProvider>
+                <Nav />
+                <LoginTrigger />
+                <Loading>{props.children}</Loading>
+              </NewPostProvider>
+            </DraftGuardProvider>
+          </AuthProvider>
         )}
-      >
-        <Route path="/" component={Home} />
-        <Route path="/about" component={() => <h1>About page</h1>} />
-      </MemoryRouter>
+      </Router>
     ));
+  };
 
   const confirmDialog = () =>
     screen.queryByRole("dialog", { name: "You have unsaved changes. Discard them?" });
@@ -529,7 +525,7 @@ describe("Home route — the Draft guard (ADR-0030)", () => {
     // Whether a Draft still asks the browser to confirm a page unload.
     const unloadBlocked = () => {
       const e = new Event("beforeunload", { cancelable: true });
-      window.dispatchEvent(e);
+      fireEvent(window, e);
       return e.defaultPrevented;
     };
     const notice = () => screen.queryByRole("dialog", { name: /were discarded/ });

@@ -1,3 +1,4 @@
+import { createRouter, memoryHistory, type RouteDefinition } from "@solidjs/router";
 import { vi } from "vite-plus/test";
 
 /**
@@ -34,4 +35,16 @@ export function silenceWarn(prefix: string) {
   return vi.spyOn(console, "warn").mockImplementation((...args: unknown[]) => {
     if (!(typeof args[0] === "string" && args[0].startsWith(prefix))) original(...args);
   });
+}
+
+/**
+ * A router on an in-memory history at `path`, for a component test (Router 2:
+ * `createRouter` with `memoryHistory`). Render it as `<Router />`, or pass a
+ * root layout as its child: `<Router>{(props) => <Shell>{props.children}</Shell>}</Router>`.
+ * The history moves with `history.set({ value: "/next" })`. Only imported by
+ * test files.
+ */
+export function memoryRouter(routes: RouteDefinition[], path = "/") {
+  const history = memoryHistory(path);
+  return { Router: createRouter({ routes, history }), history };
 }

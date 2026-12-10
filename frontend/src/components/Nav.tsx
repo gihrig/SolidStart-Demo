@@ -1,5 +1,5 @@
-import { createEffect, createSignal, For, on, Show } from "solid-js";
-import { A, useIsRouting, useLocation } from "@solidjs/router";
+import { createEffect, createSignal, flush, For, Show } from "solid-js";
+import { useIsRouting, useLocation } from "@solidjs/router";
 import { keepDialogFocus } from "~/lib/keepDialogFocus";
 import { focusRouteContent } from "~/lib/routeContent";
 import { useDisclosure } from "~/lib/useDisclosure";
@@ -55,7 +55,7 @@ export default function Nav() {
 
   // A Site menu link choice closes the menu, and focus goes to the new page's
   // route content, else to the toggle button (#248). The Nav is outside the
-  // route <Suspense>, so the new page is in place only when routing ends. The
+  // route <Loading>, so the new page is in place only when routing ends. The
   // router routes in its own click listener, so the check runs after the click.
   // A choice of the current page starts no routing. A move that the Draft guard
   // holds back starts none either, and moves no focus.
@@ -63,15 +63,13 @@ export default function Nav() {
   const location = useLocation();
   let focusAfterRoute = false;
   createEffect(
-    on(
-      isRouting,
-      (routing) => {
-        if (routing || !focusAfterRoute) return;
-        focusAfterRoute = false;
-        focusRouteContent(siteToggleRef);
-      },
-      { defer: true },
-    ),
+    isRouting,
+    (routing) => {
+      if (routing || !focusAfterRoute) return;
+      focusAfterRoute = false;
+      focusRouteContent(siteToggleRef);
+    },
+    { defer: true },
   );
   const chooseLink = (href: string) => {
     siteMenu.close();
@@ -89,8 +87,11 @@ export default function Nav() {
     profileMenu.toggle();
     setLoginOpen(true);
   };
+  // The flush removes the modal dialog first: while it is open, the page
+  // outside it is inert and takes no focus.
   const closeLogin = () => {
     setLoginOpen(false);
+    flush();
     profileTriggerRef?.focus();
   };
   // Log Out closes the menu (#248). Focus goes to the Profile menu button first:
@@ -105,7 +106,10 @@ export default function Nav() {
   return (
     <header class="top-nav">
       <div class="flex items-center justify-between h-20 px-8">
-        <a class="brand-link" href="/">
+        {/* The router marks each link to the current page. The brand never
+            marks it: the Home Nav link does, so a screen reader hears it
+            once. The router leaves an authored value in place. */}
+        <a class="brand-link" href="/" aria-current="false">
           <Icon name="fire-heart" class="w-8 h-8 -mt-1" />
           <span class="text-lg font-bold">Awesome</span>
         </a>
@@ -117,9 +121,10 @@ export default function Nav() {
               <For each={NAV_LINKS}>
                 {(link) => (
                   <li>
-                    <A class="nav-link" href={link.href} end>
+                    {/* The router sets aria-current="page" on an exact match */}
+                    <a class="nav-link" href={link.href}>
                       {link.label}
-                    </A>
+                    </a>
                   </li>
                 )}
               </For>
@@ -236,14 +241,13 @@ export default function Nav() {
           <For each={NAV_LINKS}>
             {(link) => (
               <li>
-                <A
+                <a
                   class="nav-link justify-center mx-4"
                   href={link.href}
-                  end
                   onClick={() => chooseLink(link.href)}
                 >
                   {link.label}
-                </A>
+                </a>
               </li>
             )}
           </For>

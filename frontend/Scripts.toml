@@ -15,7 +15,7 @@ check = { command = "vpr check", info = "Front-end format + lint + type-check (v
 "check:type" = { command = "vpr check:type", info = "Front-end type-check only (tsc --noEmit)" }
 dev = { command = "vpr dev", info = "Start the dev server (vp dev)" }
 lighthouse = { command = "vpr lighthouse", info = "Build, serve, and run a Lighthouse report" }
-start = { command = "vpr start", info = "Serve the production build (node .output/server/index.mjs)" }
+start = { command = "vpr start", info = "Serve the production build (node dist/server/node.js)" }
 test = { command = "vpr test", info = "Run all front-end unit + component tests (vp test)" }
 "test:comp" = { command = "vpr test:comp", info = "Run component tests (src/components)" }
 "test:comp:watch" = { command = "vpr test:comp:watch", info = "Run component tests in watch mode" }

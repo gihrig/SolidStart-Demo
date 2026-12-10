@@ -36,8 +36,10 @@ export default function TopPhotosCard(props: TopPhotosCardProps) {
           <For each={props.posts() ?? []}>
             {(p, index) => (
               <li
-                class="flex items-center cursor-pointer w-full p-2 rounded outline-none hover:bg-(--theme-hover-bg) transition-colors duration-150"
-                {...getOptionProps(index())}
+                {...getOptionProps(
+                  index(),
+                  "flex items-center cursor-pointer w-full p-2 rounded outline-none hover:bg-(--theme-hover-bg) transition-colors duration-150",
+                )}
               >
                 <img
                   class="w-10 h-10 rounded-lg object-cover mr-3"

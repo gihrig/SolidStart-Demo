@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { Channel } from "~/lib/channel";
 import { createMemoryFeed, type MemoryFeed } from "~/lib/feed.memory";
 import type { CommentApi } from "~/lib/jedi/jedi-api";
@@ -116,9 +116,12 @@ interface Harness {
 
 // Drop the wire and connect it again: the Feed core replays each held Channel,
 // then calls each holder's resync.
+// A drop and a reconnect are two events, each with its own flush.
 const reconnect = (mem: MemoryFeed) => {
   mem.setConnected(false);
+  flush();
   mem.setConnected(true);
+  flush();
 };
 
 // The panel starts open, unless a test asks for it closed. The wire connects
@@ -134,34 +137,53 @@ async function withThread(
 ) {
   const mem = createMemoryFeed();
   mem.setConnected(true);
-  await createRoot(async (dispose) => {
-    const [postId, select] = createSignal<number | undefined>(1);
+  flush();
+  // The thread is made under an owner, as in a component. The test drives it
+  // from outside, as event handlers do.
+  const [postId, select] = createSignal<number | undefined>(1);
+  const { thread, dispose } = createRoot((dispose) => {
     const { thread, connectFeed } = createCommentThread({ parentId: postId, api, target });
     if (feed) connectFeed(mem.feed);
-    thread.setOpen(open);
-    try {
-      await run({ thread, mem, select });
-    } finally {
-      dispose();
-    }
+    return { thread, dispose };
   });
+  thread.setOpen(open);
+  flush();
+  try {
+    await run({ thread, mem, select });
+  } finally {
+    dispose();
+  }
 }
 
-const contents = (thread: CommentThreadState) => thread.comments()?.map((c) => c.contentHtml);
+// Each read helper flushes first: a read sees the writes before it only after
+// the flush, as the view does on its next update.
+const rows = (thread: CommentThreadState) => {
+  flush();
+  return thread.comments();
+};
+const held = (mem: MemoryFeed) => {
+  flush();
+  return mem.held();
+};
+const isOpen = (thread: CommentThreadState) => {
+  flush();
+  return thread.open();
+};
+const contents = (thread: CommentThreadState) => rows(thread)?.map((c) => c.contentHtml);
 
 describe("createCommentThread — the open state (lazy thread)", () => {
   it("makes no read and merges no Event while the panel is closed", () =>
     withThread(
       async ({ thread, mem }) => {
         await tick();
-        expect(thread.open()).toBe(false);
+        expect(isOpen(thread)).toBe(false);
         expect(listMock).not.toHaveBeenCalled();
 
         mem.emit({ event_type: "post_comment", payload: wire(comment(12, 1, "third")) });
         reconnect(mem); // the resync call after a (re)connect
         await tick();
         expect(listMock).not.toHaveBeenCalled();
-        expect(thread.comments()).toBeUndefined();
+        expect(rows(thread)).toBeUndefined();
       },
       { open: false },
     ));
@@ -174,9 +196,9 @@ describe("createCommentThread — the open state (lazy thread)", () => {
         expect(contents(thread)).toEqual(["second", "first"]);
 
         thread.setOpen(false);
-        expect(thread.comments()).toBeUndefined();
+        expect(rows(thread)).toBeUndefined();
         thread.setOpen(true);
-        expect(thread.comments(), "no stale rows while it reloads").toBeUndefined();
+        expect(rows(thread), "no stale rows while it reloads").toBeUndefined();
         await tick();
         expect(listMock).toHaveBeenCalledTimes(2);
         expect(contents(thread)).toEqual(["second", "first"]);
@@ -188,10 +210,10 @@ describe("createCommentThread — the open state (lazy thread)", () => {
     withThread(async ({ thread, select }) => {
       await tick();
       select(2);
-      expect(thread.open()).toBe(false);
+      expect(isOpen(thread)).toBe(false);
       select(1);
       await tick();
-      expect(thread.open()).toBe(false);
+      expect(isOpen(thread)).toBe(false);
       expect(listMock).toHaveBeenCalledTimes(1);
     }));
 });
@@ -201,11 +223,11 @@ describe("createCommentThread — the Subscription (#120, ADR-0028)", () => {
     withThread(
       async ({ thread, mem }) => {
         await tick();
-        expect(mem.held()).toEqual([]);
+        expect(held(mem)).toEqual([]);
         thread.setOpen(true);
-        expect(mem.held()).toEqual([Channel.postComment(1)]);
+        expect(held(mem)).toEqual([Channel.postComment(1)]);
         thread.setOpen(false);
-        expect(mem.held()).toEqual([]);
+        expect(held(mem)).toEqual([]);
       },
       { open: false },
     ));
@@ -213,12 +235,12 @@ describe("createCommentThread — the Subscription (#120, ADR-0028)", () => {
   it("a change of the parent shown releases the Channel", () =>
     withThread(async ({ thread, mem, select }) => {
       await tick();
-      expect(mem.held()).toEqual([Channel.postComment(1)]);
+      expect(held(mem)).toEqual([Channel.postComment(1)]);
       select(2);
-      expect(thread.open()).toBe(false);
-      expect(mem.held()).toEqual([]);
+      expect(isOpen(thread)).toBe(false);
+      expect(held(mem)).toEqual([]);
       thread.setOpen(true);
-      expect(mem.held()).toEqual([Channel.postComment(2)]);
+      expect(held(mem)).toEqual([Channel.postComment(2)]);
     }));
 
   it("with no Feed, the thread still loads and adds a Comment (the anonymous landing)", () =>
@@ -236,13 +258,15 @@ describe("createCommentThread — the Subscription (#120, ADR-0028)", () => {
 describe("createCommentThread — the thread read", () => {
   it("loads the shown Post's thread, and re-keys with the selection", () =>
     withThread(async ({ thread, select }) => {
-      expect(thread.comments()).toBeUndefined();
+      expect(rows(thread)).toBeUndefined();
       await tick();
       expect(contents(thread)).toEqual(["second", "first"]);
 
+      // The selection and the open are two events, each with its own flush.
       select(2);
+      flush();
       thread.setOpen(true);
-      expect(thread.comments(), "no previous Post's thread while loading").toBeUndefined();
+      expect(rows(thread), "no previous Post's thread while loading").toBeUndefined();
       await tick();
       expect(contents(thread)).toEqual(["other post"]);
     }));
@@ -251,7 +275,7 @@ describe("createCommentThread — the thread read", () => {
     withThread(async ({ thread, select }) => {
       select(undefined);
       await tick();
-      expect(thread.comments()).toBeUndefined();
+      expect(rows(thread)).toBeUndefined();
     }));
 
   it("keeps each row on a reload: rows reconcile by id, never recreate", () =>
@@ -264,8 +288,8 @@ describe("createCommentThread — the thread read", () => {
       await tick();
 
       expect(listMock).toHaveBeenCalledTimes(2);
-      expect(thread.comments()![0]).toBe(second);
-      expect(thread.comments()![1]).toBe(first);
+      expect(rows(thread)![0]).toBe(second);
+      expect(rows(thread)![1]).toBe(first);
       expect(second.contentHtml).toBe("second, edited elsewhere");
     }));
 
@@ -284,7 +308,7 @@ describe("createCommentThread — the live Events", () => {
     withThread(
       async ({ thread, mem }) => {
         await tick();
-        expect(mem.held()).toEqual([Channel.captionComment(1)]);
+        expect(held(mem)).toEqual([Channel.captionComment(1)]);
         // Post 1 and Caption 1 share the id 1: a Post Comment Event is not this
         // thread's.
         mem.emit({ event_type: "post_comment", payload: wire(comment(12, 1, "on the Post")) });
@@ -310,7 +334,7 @@ describe("createCommentThread — the live Events", () => {
       });
 
       expect(contents(thread)).toEqual(["third", "second", "first, edited"]);
-      expect(thread.comments()![2]).toBe(first);
+      expect(rows(thread)![2]).toBe(first);
     }));
 
   it("a late push of an older Comment goes below a newer one", () =>
@@ -366,9 +390,11 @@ describe("createCommentThread — the live Events", () => {
       expect(thread.deleted(10)).toBe(false);
 
       mem.emit({ event_type: "post_comment_removal", payload: { id: 10, parent_id: 1 } });
+      flush();
       expect(thread.deleted(10)).toBe(true);
 
       thread.setOpen(false);
+      flush();
       expect(thread.deleted(10), "no thread shows").toBe(false);
     }));
 

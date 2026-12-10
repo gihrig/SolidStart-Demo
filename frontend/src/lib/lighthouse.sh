@@ -107,7 +107,7 @@ echo "Creating project release build..."
 vp build
 
 echo "Starting Front-End server..."
-node .output/server/index.mjs &
+node dist/server/node.js &
 FE_PID=$!
 
 EDGE_ERR_LOG="reports/lighthouse-edge.stderr.log"

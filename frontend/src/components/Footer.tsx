@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import { useLocation } from "@solidjs/router";
 
 export default function Footer() {
@@ -19,26 +18,26 @@ export default function Footer() {
         to learn how to build SolidStart apps.
       </p>
       <p class="my-4 text-center!">
-        <A
+        <a
           href="/"
           class={`border-b-2 ${active("/")} focus-visible:rounded-md text-(--theme-accent) hover:underline`}
         >
           Home
-        </A>{" "}
+        </a>{" "}
         {" - "}
-        <A
+        <a
           href="/about"
           class={`border-b-2 ${active("/about")} focus-visible:rounded-md text-(--theme-accent) hover:underline`}
         >
           About
-        </A>{" "}
+        </a>{" "}
         {" - "}
-        <A
+        <a
           href="/readme"
           class={`border-b-2 ${active("/readme")} focus-visible:rounded-md text-(--theme-accent) hover:underline`}
         >
           ReadMe
-        </A>{" "}
+        </a>{" "}
       </p>
     </footer>
   );

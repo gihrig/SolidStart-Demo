@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 // Mirror of the sprite symbol ids in public/icon-sprite.svg (bare, without the
 // `icon-` prefix). Kept in sync by the drift test in Icon.test.tsx.

@@ -1,22 +1,13 @@
 import { describe, it, expect } from "vite-plus/test";
 import { render, screen } from "@solidjs/testing-library";
-import { MemoryRouter, Route, createMemoryHistory } from "@solidjs/router";
+import { memoryRouter } from "~/lib/test-utils";
 import Footer from "./Footer";
 
-// createMemoryHistory() - Creates an in-memory navigation history for testing
-// history.set() - Sets the initial path before the router mounts
-// MemoryRouter with custom history - Provides the router context
-// Route with component={Footer} - Establishes the Route context that useLocation() requires
-
+// A router on an in-memory history at `path`, with Footer as the page for
+// every path, so `useLocation()` has its route context.
 const renderWithRouter = (path: string = "/") => {
-  const history = createMemoryHistory();
-  history.set({ value: path, scroll: false, replace: true });
-
-  return render(() => (
-    <MemoryRouter history={history}>
-      <Route path="*" component={Footer} />
-    </MemoryRouter>
-  ));
+  const { Router } = memoryRouter([{ path: "*", component: Footer }], path);
+  return render(() => <Router />);
 };
 
 describe("<Footer />", () => {

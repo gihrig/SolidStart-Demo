@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { createComponent, createRoot, createSignal, Suspense, type JSX } from "solid-js";
+import { createComponent, createRoot, createSignal, flush, Loading } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { render, screen } from "@solidjs/testing-library";
 import { Channel } from "~/lib/channel";
 import { createMemoryFeed, type MemoryFeed } from "~/lib/feed.memory";
@@ -59,36 +60,45 @@ interface Harness {
 // The wire connects before the Like state is made, so the first connect calls
 // no resync. The login runs `connectFeed` in its own root, so `logout` can end
 // it alone. With `feed: false`, no `connectFeed` runs: the anonymous landing
-// page.
+// page. The state is made under an owner, as in a component; the test drives
+// it from outside, as event handlers do.
 async function withLikeState(
   run: (h: Harness) => Promise<void>,
   { feed = true }: { feed?: boolean } = {},
 ) {
   const mem = createMemoryFeed();
   mem.setConnected(true);
-  await createRoot(async (dispose) => {
-    const [selectedId, select] = createSignal<number | undefined>(1);
-    const { state, connectFeed } = createLikeState({
+  flush();
+  const [selectedId, select] = createSignal<number | undefined>(1);
+  const { state, connectFeed, dispose } = createRoot((dispose) => ({
+    ...createLikeState({
       selectedId,
       channel: Channel.postLike,
       getLike: getLikeMock,
       toggleLike: toggleLikeMock,
-    });
-    let logout = () => {};
-    if (feed)
-      createRoot((end) => {
+    }),
+    dispose,
+  }));
+  const logout = feed
+    ? createRoot((end) => {
         connectFeed(mem.feed);
-        logout = end;
-      });
-    await tick();
-    await tick();
-    try {
-      await run({ state, select, mem, logout });
-    } finally {
-      logout();
-      dispose();
-    }
-  });
+        flush();
+        return end;
+      })
+    : () => {};
+  flush();
+  await tick();
+  flush();
+  await tick();
+  flush();
+  try {
+    await run({ state, select, mem, logout });
+    flush();
+  } finally {
+    logout();
+    flush();
+    dispose();
+  }
 }
 
 describe("createLikeState — the server read", () => {
@@ -145,6 +155,7 @@ describe("createLikeState — the Subscription", () => {
   it("releases the Channel at logout", () =>
     withLikeState(async ({ state, mem, logout }) => {
       logout();
+      flush();
       expect(mem.held()).toEqual([]);
       expect(state.like()).toBeUndefined();
     }));
@@ -152,7 +163,9 @@ describe("createLikeState — the Subscription", () => {
   it("rereads the like state after the wire drops and connects again", () =>
     withLikeState(async ({ state, mem }) => {
       getLikeMock.mockResolvedValue(like(1, 12, false)); // Likes made while down
+      // A drop and a reconnect are two events, each with its own flush.
       mem.setConnected(false);
+      flush();
       mem.setConnected(true);
       await tick();
       await tick();
@@ -197,6 +210,7 @@ describe("createLikeState — toggle", () => {
       toggleLikeMock.mockReturnValueOnce(answer.promise);
 
       const done = state.toggle();
+      flush();
       expect(state.like()).toEqual(like(1, 11, true));
 
       answer.resolve(like(1, 11, true));
@@ -226,13 +240,38 @@ describe("createLikeState — toggle", () => {
       expect(state.like()).toEqual(like(1, 11, true));
     }));
 
+  // The answer of a send shows until its reread lands. It belongs to its own
+  // target: a move to another target shows that target's read at once.
+  it("shows another target's like state while a send's reread is in flight (#362 review)", () =>
+    withLikeState(async ({ state, select }) => {
+      const reread = deferred<Like>();
+      getLikeMock.mockReturnValueOnce(reread.promise); // the reread of target 1
+      const liking = state.toggle();
+      await tick();
+      await tick();
+      flush();
+      expect(state.like()).toEqual(like(1, 11, true));
+
+      select(2);
+      await tick();
+      await tick();
+      flush();
+      expect(state.like(), "target 2's read, not target 1's answer").toEqual(like(2, 20, false));
+
+      reread.resolve(like(1, 11, true));
+      await liking;
+    }));
+
   it("keeps fast clicks: the last wanted state wins, sent in order", () =>
     withLikeState(async ({ state }) => {
       const first = deferred<Like>();
       toggleLikeMock.mockReturnValueOnce(first.promise);
 
+      // Each click is its own event, with its own flush.
       const likeIt = state.toggle();
+      flush();
       const unlikeIt = state.toggle(); // while the like is in flight
+      flush();
       expect(state.like()).toEqual(like(1, 10, false));
 
       first.resolve(like(1, 11, true));
@@ -251,11 +290,13 @@ describe("createLikeState — toggle", () => {
       toggleLikeMock.mockReturnValueOnce(first.promise);
 
       const t1Like = state.toggle();
+      flush();
       const t1Unlike = state.toggle();
       select(2);
       await tick();
       await tick();
       const t2Like = state.toggle();
+      flush();
       expect(state.like()).toEqual(like(2, 21, true));
 
       first.resolve(like(1, 11, true));
@@ -273,6 +314,7 @@ describe("createLikeState — toggle", () => {
       toggleLikeMock.mockReturnValueOnce(first.promise);
 
       const done = state.toggle(); // like, in flight
+      flush();
       void state.toggle(); // unlike, queued
       logout();
 
@@ -283,17 +325,18 @@ describe("createLikeState — toggle", () => {
     }));
 });
 
-describe("createLikeState — under the route's <Suspense>", () => {
+describe("createLikeState — under the route's <Loading>", () => {
   it("does not suspend while the first like state loads after login", async () => {
-    // The Jedi route renders under the app's <Suspense>. A suspending read here
+    // The Jedi route renders under the app's <Loading>. A suspending read here
     // would swap the whole route for the fallback at login, like a page reload.
     const mem = createMemoryFeed();
     mem.setConnected(true);
+    flush();
     let connectFeed!: (feed: typeof mem.feed) => void;
     const answer = deferred<Like>();
     getLikeMock.mockReturnValueOnce(answer.promise);
     render(() =>
-      createComponent(Suspense, {
+      createComponent(Loading, {
         fallback: "Loading",
         get children() {
           const likeState = createLikeState({
@@ -312,6 +355,7 @@ describe("createLikeState — under the route's <Suspense>", () => {
     expect(screen.getByText("none")).toBeInTheDocument();
 
     createRoot(() => connectFeed(mem.feed));
+    flush();
     await tick();
     expect(screen.queryByText("Loading")).toBeNull();
 

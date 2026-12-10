@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onCleanup, onSettled } from "solid-js";
 import { createFeed, type Feed, type FeedTransport } from "~/lib/feed";
 import type { WsEvent } from "~/types/backend";
 
@@ -24,7 +24,7 @@ const RECONNECT_MAX_MS = 30000;
 const RECONNECT_MAX_RETRIES = 6;
 
 /**
- * The WebSocket transport (ADR-0028). Connects on mount (client only — `onMount`
+ * The WebSocket transport (ADR-0028). Connects on mount (client only — `onSettled`
  * is the SSR guard, so no socket is opened during server render) and reconnects
  * with exponential back-off after an unintended drop, pausing after
  * {@link RECONNECT_MAX_RETRIES} consecutive failures. The core replays the held
@@ -34,15 +34,11 @@ const webSocketTransport: FeedTransport = (sink) => {
   const [connected, setConnected] = createSignal(false);
   let ws: WebSocket | null = null;
   let reconnectTimeout: number | null = null;
-  // Set while we close on purpose (cleanup) so the resulting `onclose` does not
-  // schedule a reconnect after the consumers are gone.
-  let intentionalClose = false;
   // Consecutive failed reconnects; drives the back-off and the give-up cap. A
   // successful open resets it to 0.
   let retryCount = 0;
 
   const connect = () => {
-    intentionalClose = false;
     try {
       ws = new WebSocket(webSocketUrl(location));
 
@@ -54,7 +50,6 @@ const webSocketTransport: FeedTransport = (sink) => {
 
       ws.onclose = () => {
         setConnected(false);
-        if (intentionalClose) return;
         if (retryCount >= RECONNECT_MAX_RETRIES) {
           // Give up rather than retry a doomed upgrade forever (e.g. an expired
           // session that keeps 401ing). A new login remounts this Feed with a
@@ -85,14 +80,19 @@ const webSocketTransport: FeedTransport = (sink) => {
     }
   };
 
+  // A close on purpose (cleanup) detaches the handlers first. So its `close`
+  // event schedules no reconnect after the consumers are gone, and writes no
+  // state while the owner is disposed.
   const disconnect = () => {
-    intentionalClose = true;
     if (reconnectTimeout) clearTimeout(reconnectTimeout);
-    ws?.close();
+    if (ws) {
+      ws.onopen = ws.onclose = ws.onerror = ws.onmessage = null;
+      ws.close();
+    }
     ws = null;
   };
 
-  onMount(connect);
+  onSettled(connect);
   onCleanup(disconnect);
 
   return {

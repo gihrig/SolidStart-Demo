@@ -278,15 +278,15 @@ describe("authenticatedRpc / publicRpc", () => {
 // the back-end. SSR has no page origin, so it calls the back-end directly.
 describe("on the server (SSR)", () => {
   afterEach(() => {
-    vi.doUnmock("solid-js/web");
+    vi.doUnmock("@solidjs/web");
     vi.resetModules();
   });
 
   it("posts to the back-end at http://localhost:8080", async () => {
     vi.resetModules();
-    // `isServer` is the only import backend-rpc.ts takes from solid-js/web. Not
+    // `isServer` is the only import backend-rpc.ts takes from @solidjs/web. Not
     // loading the original keeps a second copy of Solid out of the reset registry.
-    vi.doMock("solid-js/web", () => ({ isServer: true }));
+    vi.doMock("@solidjs/web", () => ({ isServer: true }));
     const server = await import("./backend-rpc");
     const fetchMock = vi.fn(() => Promise.resolve(mockResponse(rpcSuccess([]))));
     vi.stubGlobal("fetch", fetchMock);

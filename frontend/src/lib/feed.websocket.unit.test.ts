@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { renderHook } from "@solidjs/testing-library";
 import { createWebSocketFeed, webSocketUrl } from "./feed.websocket";
 import { Channel } from "./channel";
 
-// Mock WebSocket. The Feed connects from onMount, which renderHook fires by
+// Mock WebSocket. The Feed connects from onSettled, which renderHook fires by
 // mounting the hook — so the socket appears at instances[0] with no public
 // bootstrap, and reconnect/disconnect stay private.
 class MockWebSocket {
@@ -107,6 +107,7 @@ describe("createWebSocketFeed", () => {
     expect(result.connected()).toBe(false);
 
     MockWebSocket.instances[0].open();
+    flush();
 
     expect(result.connected()).toBe(true);
   });
@@ -115,9 +116,11 @@ describe("createWebSocketFeed", () => {
     const { result } = renderHook(() => createWebSocketFeed());
     const ws = MockWebSocket.instances[0];
     ws.open();
+    flush();
     expect(result.connected()).toBe(true);
 
     ws.close();
+    flush();
 
     expect(result.connected()).toBe(false);
   });
@@ -127,10 +130,12 @@ describe("createWebSocketFeed", () => {
     renderHook(() => createWebSocketFeed().subscribe(() => Channel.postComment(7), handler));
     const ws = MockWebSocket.instances[0];
     ws.open();
+    flush();
     handler.mockClear(); // drop the connect resync
 
     const fakeComment = { id: 42, parent_id: 7, content: "Hello" };
     ws.simulateMessage({ event_type: "post_comment", payload: fakeComment });
+    flush();
 
     expect(handler).toHaveBeenCalledWith({ event_type: "post_comment", payload: fakeComment });
   });
@@ -139,8 +144,10 @@ describe("createWebSocketFeed", () => {
     renderHook(() => createWebSocketFeed());
     const ws = MockWebSocket.instances[0];
     ws.open();
+    flush();
 
     ws.simulateRawMessage("not json");
+    flush();
 
     expect(errorSpy).toHaveBeenCalledWith("Failed to parse WebSocket message:", expect.anything());
   });
@@ -149,6 +156,7 @@ describe("createWebSocketFeed", () => {
     renderHook(() => createWebSocketFeed().subscribe(() => Channel.postComment(5), vi.fn()));
     const ws = MockWebSocket.instances[0];
     ws.open();
+    flush();
 
     expect(ws.send).toHaveBeenCalledWith(
       JSON.stringify({ action: "subscribe", kind: "post_comment", id: 5 }),
@@ -165,8 +173,10 @@ describe("createWebSocketFeed", () => {
     );
     const ws = MockWebSocket.instances[0];
     ws.open();
+    flush();
 
     setPostId(undefined);
+    flush();
 
     expect(ws.send).toHaveBeenCalledWith(
       JSON.stringify({ action: "unsubscribe", kind: "post_comment", id: 5 }),
@@ -181,6 +191,7 @@ describe("createWebSocketFeed", () => {
     });
     const ws = MockWebSocket.instances[0];
     ws.open();
+    flush();
 
     expect(ws.send).toHaveBeenCalledTimes(1);
     expect(ws.send).toHaveBeenCalledWith(wire("subscribe", Channel.postComment(5)));
@@ -191,6 +202,7 @@ describe("createWebSocketFeed", () => {
     renderHook(() => createWebSocketFeed().onError(onError));
 
     MockWebSocket.instances[0].simulateError();
+    flush();
 
     expect(onError).toHaveBeenCalledWith("WebSocket connection error");
     expect(errorSpy).toHaveBeenCalledWith("WebSocket connection error");
@@ -213,6 +225,7 @@ describe("createWebSocketFeed", () => {
       MockWebSocket.instances[0].close(); // the socket drops
 
       vi.advanceTimersByTime(3000);
+      flush();
 
       expect(MockWebSocket.instances).toHaveLength(2);
       expect(MockWebSocket.instances[1].url).toBe(`ws://${location.host}/ws`);
@@ -228,6 +241,7 @@ describe("createWebSocketFeed", () => {
     expect(ws.send).not.toHaveBeenCalled();
 
     ws.open();
+    flush();
 
     expect(ws.send).toHaveBeenCalledWith(wire("subscribe", Channel.postComment(5)));
   });
@@ -238,13 +252,17 @@ describe("createWebSocketFeed", () => {
       renderHook(() => createWebSocketFeed().subscribe(() => Channel.postComment(5), vi.fn()));
       const first = MockWebSocket.instances[0];
       first.open();
+      flush();
       expect(first.send).toHaveBeenCalledWith(wire("subscribe", Channel.postComment(5)));
 
       first.close(); // unintended drop
+      flush();
       vi.advanceTimersByTime(3000);
+      flush();
 
       const second = MockWebSocket.instances[1];
       second.open();
+      flush();
 
       expect(second.send).toHaveBeenCalledWith(wire("subscribe", Channel.postComment(5)));
     } finally {
@@ -260,7 +278,9 @@ describe("createWebSocketFeed", () => {
     const ws = MockWebSocket.instances[0];
 
     setHeld(false);
+    flush();
     ws.open();
+    flush();
 
     expect(ws.send).not.toHaveBeenCalledWith(wire("subscribe", Channel.postComment(5)));
   });
@@ -273,14 +293,18 @@ describe("createWebSocketFeed", () => {
       MockWebSocket.instances[0].close(); // drop #1 → 3000
 
       vi.advanceTimersByTime(2999);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(1);
       vi.advanceTimersByTime(1);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(2); // reconnect at 3000
 
       MockWebSocket.instances[1].close(); // drop #2 → 6000 (doubled)
       vi.advanceTimersByTime(5999);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(2);
       vi.advanceTimersByTime(1);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(3); // reconnect at 6000
     } finally {
       vi.useRealTimers();
@@ -295,13 +319,16 @@ describe("createWebSocketFeed", () => {
       MockWebSocket.instances[0].close(); // drop → 3000
 
       vi.advanceTimersByTime(3000);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(2);
       MockWebSocket.instances[1].open(); // success resets the back-off
 
       MockWebSocket.instances[1].close(); // next delay is 3000 again, not 6000
       vi.advanceTimersByTime(2999);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(2);
       vi.advanceTimersByTime(1);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(3);
     } finally {
       vi.useRealTimers();
@@ -326,6 +353,7 @@ describe("createWebSocketFeed", () => {
 
       // The 7th close hits the cap: no new socket, and a paused error surfaces.
       vi.advanceTimersByTime(60000);
+      flush();
       expect(MockWebSocket.instances).toHaveLength(7); // 1 initial + 6 retries
       expect(onError).toHaveBeenCalledWith("WebSocket reconnect paused after 6 attempts");
     } finally {

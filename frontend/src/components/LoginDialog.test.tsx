@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vite-plus/test";
-import { createSignal, Show } from "solid-js";
-import { render, screen, within, waitFor } from "@solidjs/testing-library";
+import { createSignal, flush, Show } from "solid-js";
+import { fireEvent, render, screen, within, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { stubDialogModal } from "~/lib/test-utils";
 import { AuthProvider } from "./AuthContext";
@@ -113,7 +113,7 @@ describe("<LoginDialog />", () => {
     const { dialog } = await openLogin();
 
     // A browser fires `cancel` on Escape.
-    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
 
     expect(shown()).toBeNull();
     expect(open()).toBe(false);
@@ -134,6 +134,7 @@ describe("<LoginDialog />", () => {
 
     // A browser closes the dialog after repeated Escape, while the login waits.
     dialog.close();
+    flush();
     expect(dialog.open, "the dialog opens again").toBe(true);
     expect(open()).toBe(true);
 

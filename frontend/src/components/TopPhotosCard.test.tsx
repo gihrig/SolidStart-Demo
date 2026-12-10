@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vite-plus/test";
-import { render, screen, within } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { fireEvent, render, screen, within } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import type { PostView } from "~/types/jedi";
 import TopPhotosCard from "./TopPhotosCard";
@@ -86,8 +86,9 @@ describe("<TopPhotosCard />", () => {
     ));
     const listbox = screen.getByRole("listbox", { name: "Top Photos" });
     listbox.focus();
-    listbox.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    listbox.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    flush();
+    fireEvent.keyDown(listbox, { key: "ArrowDown" });
+    fireEvent.keyDown(listbox, { key: "Enter" });
     expect(selectedId()).toBe(2);
   });
 

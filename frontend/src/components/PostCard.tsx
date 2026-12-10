@@ -1,8 +1,10 @@
-import { createEffect, createMemo, createSignal, For, on, Show, type JSX } from "solid-js";
+import { createMemo, createSignal, flush, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createRpcAction } from "~/lib/createRpcAction";
 import type { CommentThreadState } from "~/lib/jedi/createCommentThread";
 import type { OwnerWrites, PostCardScopes } from "~/lib/jedi/createJediPage";
 import { trustedUrl } from "~/lib/sanitizeUrl";
+import { onValueChange } from "~/lib/onValueChange";
 import type { PostChanges, PostView, CaptionView, Like } from "~/types/jedi";
 import Image from "~/components/Image";
 import Author from "~/components/Author";
@@ -149,7 +151,7 @@ function ActionsLine(props: ActionsLineProps) {
           type="button"
           class="flex items-center font-bold hover:underline rounded p-2 -m-2 disabled:opacity-50 disabled:no-underline"
           aria-label={`${props.label}, ${commentCountText(props.count)}`}
-          aria-expanded={props.open}
+          aria-expanded={props.open ? "true" : "false"}
           aria-controls={props.panelId}
           disabled={props.toggleDisabled}
           onClick={() => props.onToggle()}
@@ -203,12 +205,15 @@ export default function PostCard(props: PostCardProps) {
   let captionEditRef: HTMLButtonElement | undefined;
   const postEditOpen = () => props.postOwner?.edit.open() ?? false;
   const captionEditOpen = () => props.captionOwner?.edit.open() ?? false;
+  // Each close shows its button again at the flush, so the focus waits for it.
   const closePostEdit = () => {
     props.postOwner?.edit.setOpen(false);
+    flush();
     postEditRef?.focus();
   };
   const closeCaptionEdit = () => {
     props.captionOwner?.edit.setOpen(false);
+    flush();
     captionEditRef?.focus();
   };
   // A Caption locks at its first Like or Comment, the Owner's own Like too. The
@@ -225,6 +230,7 @@ export default function PostCard(props: PostCardProps) {
   };
   const closeLockedNotice = () => {
     setLockedNotice(false);
+    flush();
     captionEditRef?.focus();
   };
   // A `posts` poke refetches the Post as a new object with the same id. The memo
@@ -236,10 +242,11 @@ export default function PostCard(props: PostCardProps) {
   // that arrives does not close it.
   const [addingCaption, setAddingCaption] = createSignal(false);
   let addCaptionRef: HTMLButtonElement | undefined;
-  createEffect(on(postId, () => setAddingCaption(false), { defer: true }));
+  onValueChange(postId, () => setAddingCaption(false));
   // Return focus to the button the form was opened from.
   const closeCaptionForm = () => {
     setAddingCaption(false);
+    flush();
     addCaptionRef?.focus();
   };
   // The Post's thread in the Comments panel (#124). Its open state lives in the
@@ -270,7 +277,7 @@ export default function PostCard(props: PostCardProps) {
   };
 
   return (
-    <DraftScopeContext.Provider value={props.draftScopes.post}>
+    <DraftScopeContext value={props.draftScopes.post}>
       <article class="card-style">
         {/* Title bar */}
         {/* The photographer stays on one line, so its focus ring stays whole; the
@@ -482,11 +489,13 @@ export default function PostCard(props: PostCardProps) {
             hidden={!commentsOpen()}
             class="mt-4 space-y-2 border-t border-(--theme-muted) px-2 pt-4 text-sm"
           >
-            <Show when={commentsOpen() && props.postComments}>
+            {/* Keyed: the thread object is stable, and the thread reads it once,
+                as its scope. */}
+            <Show when={commentsOpen() && props.postComments} keyed>
               {(postComments) => (
                 <CommentThread
                   id={commentsPanelId()}
-                  thread={postComments()}
+                  thread={postComments}
                   composeLabel="Post Comment"
                   onClosePanel={closePostComments}
                   loggedIn={props.loggedIn}
@@ -501,11 +510,11 @@ export default function PostCard(props: PostCardProps) {
             hidden={!captionCommentsOpen()}
             class="mt-4 space-y-2 border-t border-(--theme-muted) px-2 pt-4 text-sm"
           >
-            <Show when={captionCommentsOpen() && props.captionComments}>
+            <Show when={captionCommentsOpen() && props.captionComments} keyed>
               {(captionComments) => (
                 <CommentThread
                   id={captionCommentsPanelId()}
-                  thread={captionComments()}
+                  thread={captionComments}
                   composeLabel="Caption Comment"
                   onClosePanel={closeCaptionComments}
                   loggedIn={props.loggedIn}
@@ -516,6 +525,6 @@ export default function PostCard(props: PostCardProps) {
           </section>
         </div>
       </article>
-    </DraftScopeContext.Provider>
+    </DraftScopeContext>
   );
 }

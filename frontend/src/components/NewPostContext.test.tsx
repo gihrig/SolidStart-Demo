@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vite-plus/test";
 import { render, screen, within, waitFor } from "@solidjs/testing-library";
-import { A, MemoryRouter, Route } from "@solidjs/router";
 import userEvent from "@testing-library/user-event";
-import { createResource, createSignal, Show, Suspense, type ParentProps } from "solid-js";
+import { createMemo, createSignal, flush, Loading, Show } from "solid-js";
 import { trustedUrl } from "~/lib/sanitizeUrl";
-import { stubDialogModal } from "~/lib/test-utils";
+import { memoryRouter, stubDialogModal } from "~/lib/test-utils";
 import type { JediApi } from "~/lib/jedi/jedi-api";
 import type { JediCategory, PostView } from "~/types/jedi";
 import { AuthProvider, useAuth } from "./AuthContext";
@@ -55,9 +54,7 @@ beforeEach(() => {
 // The Slow page loads until a test calls `slowLoaded`.
 let slowLoaded!: () => void;
 function SlowPage() {
-  const [data] = createResource(
-    () => new Promise<string>((r) => (slowLoaded = () => r("Slow page"))),
-  );
+  const data = createMemo(() => new Promise<string>((r) => (slowLoaded = () => r("Slow page"))));
   return <h1>{data()}</h1>;
 }
 
@@ -108,11 +105,16 @@ function renderOpeners() {
       </>
     );
   }
-  // The app shell, as in app.tsx: the provider sits inside the Router, the auth
-  // and the guard, and the routes sit in a <Suspense>.
+  // The app shell, as in App.tsx: the provider sits inside the Router, the auth
+  // and the guard, and the routes sit in a <Loading>.
+  const { Router } = memoryRouter([
+    { path: "/", component: () => <h1>Home page</h1> },
+    { path: "/about", component: () => <h1>About page</h1> },
+    { path: "/slow", component: SlowPage },
+  ]);
   render(() => (
-    <MemoryRouter
-      root={(props: ParentProps) => (
+    <Router>
+      {(props) => (
         <AuthProvider>
           <DraftGuardProvider>
             <NewPostProvider api={api}>
@@ -121,18 +123,14 @@ function renderOpeners() {
               <Show when={listening()}>
                 <Listeners />
               </Show>
-              <A href="/about">About</A>
-              <A href="/slow">Slow</A>
-              <Suspense>{props.children}</Suspense>
+              <a href="/about">About</a>
+              <a href="/slow">Slow</a>
+              <Loading>{props.children}</Loading>
             </NewPostProvider>
           </DraftGuardProvider>
         </AuthProvider>
       )}
-    >
-      <Route path="/" component={() => <h1>Home page</h1>} />
-      <Route path="/about" component={() => <h1>About page</h1>} />
-      <Route path="/slow" component={SlowPage} />
-    </MemoryRouter>
+    </Router>
   ));
   return { user: userEvent.setup(), setAddShown, listeners, setListening };
 }
@@ -231,6 +229,7 @@ describe("<NewPostProvider /> (#214)", () => {
     const { user, setAddShown } = renderOpeners();
     await user.click(screen.getByRole("button", { name: "Add Post" }));
     setAddShown(false);
+    flush();
     await user.click(within(dialog()!).getByRole("button", { name: "Cancel" }));
     expect(document.body).toHaveFocus();
   });
@@ -384,6 +383,7 @@ describe("<NewPostProvider /> — the create listeners (#283)", () => {
     postCreateMock.mockResolvedValue(CREATED);
     const { user, listeners, setListening } = renderOpeners();
     setListening(false);
+    flush();
     await user.click(screen.getByRole("button", { name: "New Post" }));
     await fill(user);
     await user.click(within(dialog()!).getByRole("button", { name: "Post" }));

@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on, type Accessor } from "solid-js";
+import { createEffect, createSignal, type Accessor } from "solid-js";
 import { useIsMobile } from "~/lib/useIsMobile";
 import { useDismiss, type DismissBoundary } from "~/lib/useDismiss";
 
@@ -58,7 +58,7 @@ export interface UseDisclosureOptions {
 export interface Disclosure {
   /** Spread onto the trigger `<button>`. */
   triggerProps: {
-    readonly "aria-expanded": boolean;
+    readonly "aria-expanded": "true" | "false";
     readonly "aria-controls": string;
     onClick: () => void;
   };
@@ -91,13 +91,11 @@ export function useDisclosure(options: UseDisclosureOptions): Disclosure {
   // A user effect runs after the render effects, so a popup is no longer inert
   // when its element takes focus.
   createEffect(
-    on(
-      open,
-      (isOpen) => {
-        if (isOpen) options.initialFocus?.()?.focus();
-      },
-      { defer: true },
-    ),
+    open,
+    (isOpen) => {
+      if (isOpen) options.initialFocus?.()?.focus();
+    },
+    { defer: true },
   );
 
   const toggle = () => setOpen((v) => !v);
@@ -107,8 +105,10 @@ export function useDisclosure(options: UseDisclosureOptions): Disclosure {
   const inert = () => (mode === "popup" ? !open() : isMobile() && !open());
 
   const triggerProps = {
+    // Solid 2 removes an attribute whose value is `false`, so the ARIA state
+    // is the string.
     get "aria-expanded"() {
-      return open();
+      return open() ? "true" : "false";
     },
     "aria-controls": options.id,
     onClick: toggle,

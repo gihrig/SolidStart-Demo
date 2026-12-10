@@ -8,10 +8,10 @@ declare module "*.mdx" {
 declare global {
   namespace JSX {
     // This tells @types/mdx to use SolidJS's JSX types
-    type Element = import("solid-js").JSX.Element;
-    type IntrinsicElements = import("solid-js").JSX.IntrinsicElements;
+    type Element = import("@solidjs/web").JSX.Element;
+    type IntrinsicElements = import("@solidjs/web").JSX.IntrinsicElements;
     interface ElementClass {
-      render(props: any): import("solid-js").JSX.Element;
+      render(props: any): import("@solidjs/web").JSX.Element;
     }
   }
 }

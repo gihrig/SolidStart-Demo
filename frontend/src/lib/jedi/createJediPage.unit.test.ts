@@ -1,5 +1,6 @@
 import { describe, it, expect, expectTypeOf, vi, beforeEach } from "vite-plus/test";
-import { createComponent, createRoot, getOwner, runWithOwner, Suspense, type JSX } from "solid-js";
+import { createComponent, createRoot, flush, getOwner, Loading, runWithOwner } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { render, screen } from "@solidjs/testing-library";
 import { Channel } from "~/lib/channel";
 import { createMemoryFeed } from "~/lib/feed.memory";
@@ -228,11 +229,37 @@ function memoryFeed(connected = true) {
 // A poke Event as the server pushes it on `channel`.
 const pokeOn = (channel: Channel): WsEvent => ({ event_type: "poke", ...channel });
 
+// The view-model is made under an owner, as in a component, and the test drives
+// it from outside, as event handlers do. A read sees a write only after the
+// flush, as the view does on its next update. So each call through the wrapper
+// flushes first: a test reads as the view would. A nested object with methods
+// (a thread) is wrapped too; a plain data object (a Draft scope) is returned as
+// it is, so its identity holds.
+const hasMethods = (value: object) =>
+  Object.values(value).some((member) => typeof member === "function");
+function flushing<T extends object>(target: T): T {
+  return new Proxy(target, {
+    get(obj, key, receiver) {
+      const value: unknown = Reflect.get(obj, key, receiver);
+      if (typeof value === "function") {
+        return (...args: unknown[]) => {
+          flush();
+          return (value as (...a: unknown[]) => unknown).apply(obj, args);
+        };
+      }
+      if (value !== null && typeof value === "object" && hasMethods(value)) {
+        return flushing(value);
+      }
+      return value;
+    },
+  });
+}
+
 async function withAnonymousJedi(run: (jedi: JediPage) => void | Promise<void>) {
   let dispose!: () => void;
   const jedi = createRoot((d) => {
     dispose = d;
-    return createJediPage({ api });
+    return flushing(createJediPage({ api }));
   });
   try {
     await tick();
@@ -364,13 +391,13 @@ describe("createJediPage — the Captions of the Post shown", () => {
 });
 
 describe("createJediPage — the realtime posts poke (#117)", () => {
-  it("keeps the page on screen while a poke refetches the Posts (no Suspense fallback)", async () => {
+  it("keeps the page on screen while a poke refetches the Posts (no Loading fallback)", async () => {
     // A Post Like pokes `posts` (#122). The route renders under the app's
-    // <Suspense>, so a suspending read during the refetch would swap the whole
+    // <Loading>, so a suspending read during the refetch would swap the whole
     // route for the fallback, which looks like a page reload.
     const mem = memoryFeed();
     render(() =>
-      createComponent(Suspense, {
+      createComponent(Loading, {
         fallback: "Loading",
         get children() {
           const jedi = createJediPage({ api });
@@ -396,24 +423,24 @@ describe("createJediPage — the realtime posts poke (#117)", () => {
 
   it("subscribes to the posts channel and refetches on a poke", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
-      const jedi = createJediPage({ api });
-      jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      // The view-model subscribes to the id-less `posts` Channel.
-      expect(mem.held()).toContainEqual(Channel.posts);
-
-      // A `posts` poke refetches the ranked list; the featured Post re-derives.
-      const listCallsBefore = postListMock.mock.calls.length;
-      mem.emit(pokeOn(Channel.posts));
-      await tick();
-      await tick();
-      expect(postListMock.mock.calls.length).toBeGreaterThan(listCallsBefore);
-
-      dispose();
+    const { dispose } = createRoot((dispose) => {
+      createJediPage({ api }).connectFeed(mem.feed);
+      return { dispose };
     });
+    await tick();
+    await tick();
+
+    // The view-model subscribes to the id-less `posts` Channel.
+    expect(mem.held()).toContainEqual(Channel.posts);
+
+    // A `posts` poke refetches the ranked list; the featured Post re-derives.
+    const listCallsBefore = postListMock.mock.calls.length;
+    mem.emit(pokeOn(Channel.posts));
+    await tick();
+    await tick();
+    expect(postListMock.mock.calls.length).toBeGreaterThan(listCallsBefore);
+
+    dispose();
   });
 
   it("connectFeed wires a feed after creation: a poke shows a new Post (#120)", async () => {
@@ -421,26 +448,27 @@ describe("createJediPage — the realtime posts poke (#117)", () => {
     // Feed on login. A Post created elsewhere lands; its poke refetches the list.
     const mem = memoryFeed();
     const created = post(5, "New arrival", HOMER, [CAT[1]], 0);
-    await createRoot(async (dispose) => {
+    // The test runs outside the root's owner. Re-enter it, so its dispose also
+    // ends the Feed wiring.
+    const { jedi, owner, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
-      // After an `await` there is no reactive owner. Re-enter the root's, so its
-      // dispose also ends the Feed wiring.
-      const owner = getOwner();
-      await tick();
-      await tick();
-      expect(mem.held()).toEqual([]);
-
-      runWithOwner(owner, () => jedi.connectFeed(mem.feed));
-      expect(mem.held()).toContainEqual(Channel.posts);
-
-      postListMock.mockResolvedValue([...RANKED_POSTS, created]);
-      mem.emit(pokeOn(Channel.posts));
-      await tick();
-      await tick();
-      expect(jedi.visiblePosts()?.map((p) => p.id)).toEqual([1, 3, 2, 4, 5]);
-
-      dispose();
+      return { jedi: flushing(jedi), owner: getOwner(), dispose };
     });
+    await tick();
+    await tick();
+    expect(mem.held()).toEqual([]);
+
+    runWithOwner(owner, () => jedi.connectFeed(mem.feed));
+    flush();
+    expect(mem.held()).toContainEqual(Channel.posts);
+
+    postListMock.mockResolvedValue([...RANKED_POSTS, created]);
+    mem.emit(pokeOn(Channel.posts));
+    await tick();
+    await tick();
+    expect(jedi.visiblePosts()?.map((p) => p.id)).toEqual([1, 3, 2, 4, 5]);
+
+    dispose();
   });
 
   it("refetches the Posts when the socket (re)connects, so a missed poke is recovered (#120 review)", async () => {
@@ -448,32 +476,34 @@ describe("createJediPage — the realtime posts poke (#117)", () => {
     // view-model reconciles by refetching, so a Post created meanwhile appears.
     const mem = memoryFeed(false);
     const created = post(5, "New arrival", HOMER, [CAT[1]], 0);
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      // The Post lands while the socket is down: its poke never arrives.
-      postListMock.mockResolvedValue([...RANKED_POSTS, created]);
-      mem.setConnected(true);
-      await tick();
-      await tick();
-      expect(jedi.visiblePosts()?.map((p) => p.id)).toEqual([1, 3, 2, 4, 5]);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+
+    // The Post lands while the socket is down: its poke never arrives.
+    postListMock.mockResolvedValue([...RANKED_POSTS, created]);
+    mem.setConnected(true);
+    await tick();
+    await tick();
+    expect(jedi.visiblePosts()?.map((p) => p.id)).toEqual([1, 3, 2, 4, 5]);
+
+    dispose();
   });
 
   it("does not subscribe when no feed is connected (anonymous landing)", async () => {
     // No feed: the view-model still loads Posts, but wires no subscription.
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
-      await tick();
-      await tick();
-      expect(jedi.visiblePosts()?.map((p) => p.id)).toEqual([1, 3, 2, 4]);
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    expect(jedi.visiblePosts()?.map((p) => p.id)).toEqual([1, 3, 2, 4]);
+    dispose();
   });
 });
 
@@ -489,75 +519,78 @@ describe("createJediPage — the realtime post_caption poke (#121)", () => {
 
   it("subscribes to the shown Post's Caption Channel, and moves it with the selection", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      expect(mem.held()).toContainEqual(Channel.postCaption(1));
-
-      jedi.selectPost(2);
-      await tick();
-      expect(mem.held()).not.toContainEqual(Channel.postCaption(1));
-      expect(mem.held()).toContainEqual(Channel.postCaption(2));
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    expect(mem.held()).toContainEqual(Channel.postCaption(1));
+
+    jedi.selectPost(2);
+    await tick();
+    expect(mem.held()).not.toContainEqual(Channel.postCaption(1));
+    expect(mem.held()).toContainEqual(Channel.postCaption(2));
+
+    dispose();
   });
 
   it("a poke for the Post shown refetches its Captions, so a new one appears", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      captionListForPostMock.mockResolvedValue([...captionsFor(1), newCaption(1)]);
-      mem.emit(pokeOn(Channel.postCaption(1)));
-      await tick();
-      await tick();
-      expect(jedi.visibleCaptions()?.map((c) => c.id)).toContain(99);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+
+    captionListForPostMock.mockResolvedValue([...captionsFor(1), newCaption(1)]);
+    mem.emit(pokeOn(Channel.postCaption(1)));
+    await tick();
+    await tick();
+    expect(jedi.visibleCaptions()?.map((c) => c.id)).toContain(99);
+
+    dispose();
   });
 
   it("ignores a poke for a Post that is not selected", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
-      const jedi = createJediPage({ api });
-      jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      const callsBefore = captionListForPostMock.mock.calls.length;
-      mem.emit(pokeOn(Channel.postCaption(2)));
-      await tick();
-      await tick();
-      expect(captionListForPostMock.mock.calls.length).toBe(callsBefore);
-
-      dispose();
+    const { dispose } = createRoot((dispose) => {
+      createJediPage({ api }).connectFeed(mem.feed);
+      return { dispose };
     });
+    await tick();
+    await tick();
+
+    const callsBefore = captionListForPostMock.mock.calls.length;
+    mem.emit(pokeOn(Channel.postCaption(2)));
+    await tick();
+    await tick();
+    expect(captionListForPostMock.mock.calls.length).toBe(callsBefore);
+
+    dispose();
   });
 
   it("refetches the Captions when the socket (re)connects, so a missed poke is recovered", async () => {
     const mem = memoryFeed(false);
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      // The Caption lands while the socket is down: its poke never arrives.
-      captionListForPostMock.mockResolvedValue([...captionsFor(1), newCaption(1)]);
-      mem.setConnected(true);
-      await tick();
-      await tick();
-      expect(jedi.visibleCaptions()?.map((c) => c.id)).toContain(99);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+
+    // The Caption lands while the socket is down: its poke never arrives.
+    captionListForPostMock.mockResolvedValue([...captionsFor(1), newCaption(1)]);
+    mem.setConnected(true);
+    await tick();
+    await tick();
+    expect(jedi.visibleCaptions()?.map((c) => c.id)).toContain(99);
+
+    dispose();
   });
 });
 
@@ -583,78 +616,81 @@ describe("createJediPage — the shown Post's Comment thread (#124)", () => {
 
   it("holds the thread's Subscription only while the panel is open", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      const commentChannels = () => mem.held().filter((c) => c.kind === "post_comment");
-      expect(commentChannels()).toEqual([]);
-
-      jedi.postComments.setOpen(true);
-      await tick();
-      expect(mem.held()).toContainEqual(Channel.postComment(1));
-
-      // Another Post closes the panel, so its Subscription ends too.
-      jedi.selectPost(2);
-      await tick();
-      expect(commentChannels()).toEqual([]);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    const commentChannels = () => mem.held().filter((c) => c.kind === "post_comment");
+    expect(commentChannels()).toEqual([]);
+
+    jedi.postComments.setOpen(true);
+    await tick();
+    expect(mem.held()).toContainEqual(Channel.postComment(1));
+
+    // Another Post closes the panel, so its Subscription ends too.
+    jedi.selectPost(2);
+    await tick();
+    expect(commentChannels()).toEqual([]);
+
+    dispose();
   });
 
   it("a pushed Comment for the Post shown shows in its thread", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      jedi.postComments.setOpen(true);
-      await tick();
-
-      mem.emit({
-        event_type: "post_comment",
-        payload: {
-          id: 1001,
-          parent_id: 1,
-          author: { id: 2, name: "Homer", avatar_url: null },
-          content_html: "<p>live</p>",
-          ctime: "2026-10-10T12:01:00Z",
-          mtime: "2026-10-10T12:01:00Z",
-        },
-      });
-      expect(ids(jedi), "the newer Comment goes on top").toEqual([1001, 1000]);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    jedi.postComments.setOpen(true);
+    await tick();
+
+    mem.emit({
+      event_type: "post_comment",
+      payload: {
+        id: 1001,
+        parent_id: 1,
+        author: { id: 2, name: "Homer", avatar_url: null },
+        content_html: "<p>live</p>",
+        ctime: "2026-10-10T12:01:00Z",
+        mtime: "2026-10-10T12:01:00Z",
+      },
+    });
+    expect(ids(jedi), "the newer Comment goes on top").toEqual([1001, 1000]);
+
+    dispose();
   });
 
   it("a posts poke neither reloads the thread nor recreates its rows", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      jedi.postComments.setOpen(true);
-      await tick();
-      const row = jedi.postComments.comments()![0];
-      const loads = commentListForPostMock.mock.calls.length;
-
-      // A Comment add pokes `posts`: the refetched list holds new Post objects.
-      postListMock.mockResolvedValue(RANKED_POSTS.map((p) => ({ ...p })));
-      mem.emit(pokeOn(Channel.posts));
-      await tick();
-      await tick();
-
-      expect(commentListForPostMock.mock.calls.length).toBe(loads);
-      expect(jedi.postComments.comments()![0]).toBe(row);
-      expect(jedi.postComments.open(), "the panel stays open").toBe(true);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    jedi.postComments.setOpen(true);
+    await tick();
+    const row = jedi.postComments.comments()![0];
+    const loads = commentListForPostMock.mock.calls.length;
+
+    // A Comment add pokes `posts`: the refetched list holds new Post objects.
+    postListMock.mockResolvedValue(RANKED_POSTS.map((p) => ({ ...p })));
+    mem.emit(pokeOn(Channel.posts));
+    await tick();
+    await tick();
+
+    expect(commentListForPostMock.mock.calls.length).toBe(loads);
+    expect(jedi.postComments.comments()![0]).toBe(row);
+    expect(jedi.postComments.open(), "the panel stays open").toBe(true);
+
+    dispose();
   });
 });
 
@@ -682,49 +718,51 @@ describe("createJediPage — the shown Caption's Comment thread (#127)", () => {
 
   it("holds the caption_comment Subscription only while the panel is open", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      const threadChannels = () => mem.held().filter((c) => c.kind === "caption_comment");
-      expect(threadChannels()).toEqual([]);
-
-      jedi.captionComments.setOpen(true);
-      await tick();
-      expect(threadChannels()).toEqual([Channel.captionComment(1)]);
-
-      jedi.captionComments.setOpen(false);
-      await tick();
-      expect(threadChannels()).toEqual([]);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    const threadChannels = () => mem.held().filter((c) => c.kind === "caption_comment");
+    expect(threadChannels()).toEqual([]);
+
+    jedi.captionComments.setOpen(true);
+    await tick();
+    expect(threadChannels()).toEqual([Channel.captionComment(1)]);
+
+    jedi.captionComments.setOpen(false);
+    await tick();
+    expect(threadChannels()).toEqual([]);
+
+    dispose();
   });
 
   it("an open panel holds the Caption shown across a re-rank; after a close, the line follows the ranking", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      expect(jedi.selectedCaption()?.id).toBe(1);
-      jedi.captionComments.setOpen(true);
-
-      reRankCaptions();
-      mem.emit(pokeOn(Channel.postCaption(1)));
-      await tick();
-      await tick();
-      expect(jedi.visibleCaptions()![0].id).toBe(2);
-      expect(jedi.selectedCaption()?.id, "the Caption line stays").toBe(1);
-      expect(jedi.captionComments.open(), "the panel stays open").toBe(true);
-
-      jedi.captionComments.setOpen(false);
-      expect(jedi.selectedCaption()?.id, "it follows the ranking again").toBe(2);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    expect(jedi.selectedCaption()?.id).toBe(1);
+    jedi.captionComments.setOpen(true);
+
+    reRankCaptions();
+    mem.emit(pokeOn(Channel.postCaption(1)));
+    await tick();
+    await tick();
+    expect(jedi.visibleCaptions()![0].id).toBe(2);
+    expect(jedi.selectedCaption()?.id, "the Caption line stays").toBe(1);
+    expect(jedi.captionComments.open(), "the panel stays open").toBe(true);
+
+    jedi.captionComments.setOpen(false);
+    expect(jedi.selectedCaption()?.id, "it follows the ranking again").toBe(2);
+
+    dispose();
   });
 });
 
@@ -848,7 +886,7 @@ describe("createJediPage — the Draft guard (ADR-0030)", () => {
     const { jedi, guard } = createRoot((d) => {
       dispose = d;
       const guard = createDraftGuard();
-      return { jedi: createJediPage({ api, guard }), guard };
+      return { jedi: flushing(createJediPage({ api, guard })), guard: flushing(guard) };
     });
     try {
       await tick();
@@ -900,30 +938,31 @@ describe("createJediPage — the Draft guard (ADR-0030)", () => {
 
   it("keeps the shown Post while a Draft exists: a re-rank does not move the article", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { guard, jedi, dispose } = createRoot((dispose) => {
       const guard = createDraftGuard();
       const jedi = createJediPage({ api, guard });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      expect(jedi.selectedPost()?.id).toBe(1);
-      const draft = Symbol("add caption");
-      guard.report(draft, true, jedi.draftScopes.post);
-
-      // A Like re-ranks the Posts: post 3 is now first.
-      const [first, second, ...rest] = RANKED_POSTS;
-      postListMock.mockResolvedValue([second, first, ...rest]);
-      mem.emit(pokeOn(Channel.posts));
-      await tick();
-      await tick();
-      expect(jedi.visiblePosts()![0].id).toBe(3);
-      expect(jedi.selectedPost()?.id, "the article stays").toBe(1);
-
-      guard.report(draft, false);
-      expect(jedi.selectedPost()?.id, "it follows the ranking again").toBe(3);
-
-      dispose();
+      return { jedi: flushing(jedi), guard: flushing(guard), dispose };
     });
+    await tick();
+    await tick();
+    expect(jedi.selectedPost()?.id).toBe(1);
+    const draft = Symbol("add caption");
+    guard.report(draft, true, jedi.draftScopes.post);
+
+    // A Like re-ranks the Posts: post 3 is now first.
+    const [first, second, ...rest] = RANKED_POSTS;
+    postListMock.mockResolvedValue([second, first, ...rest]);
+    mem.emit(pokeOn(Channel.posts));
+    await tick();
+    await tick();
+    expect(jedi.visiblePosts()![0].id).toBe(3);
+    expect(jedi.selectedPost()?.id, "the article stays").toBe(1);
+
+    guard.report(draft, false);
+    expect(jedi.selectedPost()?.id, "it follows the ranking again").toBe(3);
+
+    dispose();
   });
 });
 
@@ -932,18 +971,19 @@ async function withLive(
   run: (jedi: JediPage, guard: DraftGuard, mem: ReturnType<typeof memoryFeed>) => Promise<void>,
 ) {
   const mem = memoryFeed();
-  await createRoot(async (dispose) => {
-    try {
-      const guard = createDraftGuard();
-      const jedi = createJediPage({ api, guard });
-      jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      await run(jedi, guard, mem);
-    } finally {
-      dispose();
-    }
+  const { jedi, guard, dispose } = createRoot((dispose) => {
+    const guard = createDraftGuard();
+    const jedi = createJediPage({ api, guard });
+    jedi.connectFeed(mem.feed);
+    return { jedi: flushing(jedi), guard: flushing(guard), dispose };
   });
+  try {
+    await tick();
+    await tick();
+    await run(jedi, guard, mem);
+  } finally {
+    dispose();
+  }
 }
 const settle = async () => {
   await tick();
@@ -1160,86 +1200,89 @@ describe("createJediPage — the shown Post's like state (#122)", () => {
 
   it("loads the shown Post's like state once a feed connects, and re-keys with the selection", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    // The test runs outside the root's owner; re-enter it (as above).
+    const { jedi, owner, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
-      // After an `await` there is no reactive owner; re-enter the root's (as above).
-      const owner = getOwner();
-      await tick();
-      await tick();
-      runWithOwner(owner, () => jedi.connectFeed(mem.feed));
-      await tick();
-      await tick();
-      expect(jedi.selectedPostLike()).toEqual(like(1, 10, false));
-
-      jedi.selectPost(2);
-      await tick();
-      await tick();
-      expect(jedi.selectedPostLike()).toEqual(like(2, 20, false));
-
-      dispose();
+      return { jedi: flushing(jedi), owner: getOwner(), dispose };
     });
+    await tick();
+    await tick();
+    runWithOwner(owner, () => jedi.connectFeed(mem.feed));
+    await tick();
+    await tick();
+    expect(jedi.selectedPostLike()).toEqual(like(1, 10, false));
+
+    jedi.selectPost(2);
+    await tick();
+    await tick();
+    expect(jedi.selectedPostLike()).toEqual(like(2, 20, false));
+
+    dispose();
   });
 
   it("subscribes to the shown Post's Like Channel, and moves it with the selection", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      expect(mem.held()).toContainEqual(Channel.postLike(1));
-
-      jedi.selectPost(2);
-      await tick();
-      expect(mem.held()).not.toContainEqual(Channel.postLike(1));
-      expect(mem.held()).toContainEqual(Channel.postLike(2));
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    expect(mem.held()).toContainEqual(Channel.postLike(1));
+
+    jedi.selectPost(2);
+    await tick();
+    expect(mem.held()).not.toContainEqual(Channel.postLike(1));
+    expect(mem.held()).toContainEqual(Channel.postLike(2));
+
+    dispose();
   });
 
   it("a poke for the Post shown refetches its like state, so another User's Like shows", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      postGetLikeMock.mockResolvedValue(like(1, 11, false));
-      mem.emit(pokeOn(Channel.postLike(1)));
-      await tick();
-      await tick();
-      expect(jedi.selectedPostLike()).toEqual(like(1, 11, false));
-
-      // A poke for a Post that is not selected does not refetch.
-      const callsBefore = postGetLikeMock.mock.calls.length;
-      mem.emit(pokeOn(Channel.postLike(2)));
-      await tick();
-      expect(postGetLikeMock.mock.calls.length).toBe(callsBefore);
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+
+    postGetLikeMock.mockResolvedValue(like(1, 11, false));
+    mem.emit(pokeOn(Channel.postLike(1)));
+    await tick();
+    await tick();
+    expect(jedi.selectedPostLike()).toEqual(like(1, 11, false));
+
+    // A poke for a Post that is not selected does not refetch.
+    const callsBefore = postGetLikeMock.mock.calls.length;
+    mem.emit(pokeOn(Channel.postLike(2)));
+    await tick();
+    expect(postGetLikeMock.mock.calls.length).toBe(callsBefore);
+
+    dispose();
   });
 
   it("togglePostLike sets the shown Post's like to the opposite state, then back", async () => {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-
-      await jedi.togglePostLike();
-      expect(postToggleLikeMock).toHaveBeenLastCalledWith(1, true);
-      expect(jedi.selectedPostLike()).toEqual(like(1, 11, true));
-
-      await jedi.togglePostLike();
-      expect(postToggleLikeMock).toHaveBeenLastCalledWith(1, false);
-      expect(jedi.selectedPostLike()).toEqual(like(1, 10, false));
-
-      dispose();
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+
+    await jedi.togglePostLike();
+    expect(postToggleLikeMock).toHaveBeenLastCalledWith(1, true);
+    expect(jedi.selectedPostLike()).toEqual(like(1, 11, true));
+
+    await jedi.togglePostLike();
+    expect(postToggleLikeMock).toHaveBeenLastCalledWith(1, false);
+    expect(jedi.selectedPostLike()).toEqual(like(1, 10, false));
+
+    dispose();
   });
 
   it("togglePostLike does nothing without a like state (anonymous landing)", () =>
@@ -1268,17 +1311,18 @@ describe("createJediPage — the immediate local Like, synced from the server (#
   // A live Feed; `poke` fires a `post_like` poke by hand.
   async function withLiveFeed(run: (jedi: JediPage, poke: (id: number) => void) => Promise<void>) {
     const mem = memoryFeed();
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      try {
-        await run(jedi, (postId) => mem.emit(pokeOn(Channel.postLike(postId))));
-      } finally {
-        dispose();
-      }
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    try {
+      await run(jedi, (postId) => mem.emit(pokeOn(Channel.postLike(postId))));
+    } finally {
+      dispose();
+    }
   }
 
   it("shows the Like at once, before the back-end answers", () =>
@@ -1369,29 +1413,32 @@ describe("createJediPage — the immediate local Like, synced from the server (#
       ]);
     }));
 
-  it("drops a queued Like at logout, so the next User's session never sends it", () =>
-    createRoot(async (dispose) => {
+  it("drops a queued Like at logout, so the next User's session never sends it", async () => {
+    const mem = memoryFeed();
+    const { jedi, logout, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       // The live session lives in its own scope, like the route's LiveFeed;
       // ending that scope is a logout.
       const logout = createRoot((end) => {
-        jedi.connectFeed(memoryFeed().feed);
+        jedi.connectFeed(mem.feed);
         return end;
       });
-      await tick();
-      await tick();
-      const first = deferred<Like>();
-      postToggleLikeMock.mockReturnValueOnce(first.promise);
+      return { jedi: flushing(jedi), logout, dispose };
+    });
+    await tick();
+    await tick();
+    const first = deferred<Like>();
+    postToggleLikeMock.mockReturnValueOnce(first.promise);
 
-      const done = jedi.togglePostLike(); // like, in flight
-      void jedi.togglePostLike(); // unlike, queued
-      logout();
+    const done = jedi.togglePostLike(); // like, in flight
+    void jedi.togglePostLike(); // unlike, queued
+    logout();
 
-      first.resolve(like(1, 11, true));
-      await done;
-      expect(postToggleLikeMock.mock.calls).toEqual([[1, true]]);
-      dispose();
-    }));
+    first.resolve(like(1, 11, true));
+    await done;
+    expect(postToggleLikeMock.mock.calls).toEqual([[1, true]]);
+    dispose();
+  });
 });
 
 describe("createJediPage — the shown Caption's like state (#123)", () => {
@@ -1400,17 +1447,18 @@ describe("createJediPage — the shown Caption's like state (#123)", () => {
     run: (jedi: JediPage, mem: ReturnType<typeof memoryFeed>) => Promise<void>,
     mem = memoryFeed(),
   ) {
-    await createRoot(async (dispose) => {
+    const { jedi, dispose } = createRoot((dispose) => {
       const jedi = createJediPage({ api });
       jedi.connectFeed(mem.feed);
-      await tick();
-      await tick();
-      try {
-        await run(jedi, mem);
-      } finally {
-        dispose();
-      }
+      return { jedi: flushing(jedi), dispose };
     });
+    await tick();
+    await tick();
+    try {
+      await run(jedi, mem);
+    } finally {
+      dispose();
+    }
   }
 
   it("has no Caption like state on the anonymous landing (no feed connected)", () =>

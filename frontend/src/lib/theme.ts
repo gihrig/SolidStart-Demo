@@ -1,4 +1,5 @@
-import { getRequestEvent } from "solid-js/web";
+import { getRequestEvent } from "@solidjs/web";
+import type { StartRequestEvent } from "@solidjs/vite-plugin";
 
 const THEMES = ["system", "light", "dark"] as const;
 
@@ -48,7 +49,8 @@ export function isSameOrigin(headers: Headers): boolean {
  */
 export async function saveTheme(theme: Theme): Promise<void> {
   "use server";
-  const event = getRequestEvent();
+  // Start mode gives each request event a mutable response head.
+  const event = getRequestEvent() as StartRequestEvent | undefined;
   if (!event || !isSameOrigin(event.request.headers)) {
     throw new Error("saveTheme: not a same-origin request");
   }

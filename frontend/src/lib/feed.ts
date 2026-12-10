@@ -1,4 +1,4 @@
-import { createEffect, on, onCleanup, type Accessor } from "solid-js";
+import { createEffect, onCleanup, untrack, type Accessor } from "solid-js";
 import { Channel } from "~/lib/channel";
 import type { WsEvent } from "~/types/backend";
 
@@ -127,16 +127,18 @@ export function createFeed(transport: FeedTransport): Feed {
   // On each (re)connect: the server authorizes per connection and
   // default-denies (ADR-0015), so replay every held Channel first. A poke sent
   // while the wire was down is lost, so then ask each holder to resync.
-  createEffect(
-    on(wire.connected, (connected) => {
-      live = connected;
-      if (!connected) return;
-      for (const { channel } of heldChannels.values()) wire.send("subscribe", channel);
+  // A handler is an imperative callback, as an event handler is: the state it
+  // reads is a one-time snapshot by design, so the resync calls run untracked.
+  createEffect(wire.connected, (connected) => {
+    live = connected;
+    if (!connected) return;
+    for (const { channel } of heldChannels.values()) wire.send("subscribe", channel);
+    untrack(() => {
       for (const { subs } of heldChannels.values()) {
         for (const sub of subs) sub.handler(undefined);
       }
-    }),
-  );
+    });
+  });
 
   const subscribe = (channel: Accessor<Channel | undefined>, handler: FeedHandler) => {
     const sub: Subscription = { handler };
@@ -144,8 +146,7 @@ export function createFeed(transport: FeedTransport): Feed {
     // Move the Subscription only when the key changes: an accessor that returns an
     // equal Channel (e.g. a refetched Post with the same id) must not churn the
     // wire.
-    createEffect(() => {
-      const next = channel();
+    createEffect(channel, (next) => {
       if ((next && channelKey(next)) === (current && channelKey(current))) return;
       if (current) release(current, sub);
       if (next) hold(next, sub);

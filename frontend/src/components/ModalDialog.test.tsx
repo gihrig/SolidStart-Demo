@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from "vite-plus/test";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal, Show } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
 import { stubDialogModal } from "~/lib/test-utils";
 import ModalDialog from "./ModalDialog";
 
@@ -50,7 +50,8 @@ function renderTestDialog(options: { keepOnCancel?: boolean } = {}) {
 // not cancelable, and a `close` comes next (measured 2026-11-02, #278).
 const escape = () => {
   const e = new Event("cancel", { cancelable: true });
-  dialog().dispatchEvent(e);
+  fireEvent(dialog(), e);
+  flush();
   return e;
 };
 
@@ -68,6 +69,7 @@ describe("<ModalDialog />", () => {
       const { setOpen, onCancel } = renderTestDialog();
       const first = dialog();
       setOpen(false);
+      flush();
       expect(close).toHaveBeenCalledOnce();
       expect(close.mock.contexts[0]).toBe(first);
       expect(shown()).toBeNull();
@@ -93,6 +95,7 @@ describe("<ModalDialog />", () => {
   it("with `busy`, Escape does nothing", () => {
     const { setBusy, onCancel } = renderTestDialog();
     setBusy(true);
+    flush();
     const e = escape();
     expect(e.defaultPrevented).toBe(true);
     expect(onCancel).not.toHaveBeenCalled();
@@ -101,15 +104,17 @@ describe("<ModalDialog />", () => {
 
   it("a `cancel` that cannot be stopped does nothing; the browser close then runs the Cancel once", () => {
     const { onCancel } = renderTestDialog({ keepOnCancel: true });
-    dialog().dispatchEvent(new Event("cancel", { cancelable: false }));
+    fireEvent(dialog(), new Event("cancel", { cancelable: false }));
     expect(onCancel).not.toHaveBeenCalled();
     dialog().close();
+    flush();
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
   it("a browser close runs the Cancel, and does not open the dialog again", () => {
     const { onCancel, openAtCancel } = renderTestDialog({ keepOnCancel: true });
     dialog().close();
+    flush();
     expect(onCancel).toHaveBeenCalledOnce();
     expect(openAtCancel).toEqual([false]);
     expect((shown() as HTMLDialogElement).open).toBe(false);
@@ -118,7 +123,9 @@ describe("<ModalDialog />", () => {
   it("with `busy`, a browser close opens the dialog again and runs no Cancel", () => {
     const { setBusy, onCancel } = renderTestDialog();
     setBusy(true);
+    flush();
     dialog().close();
+    flush();
     expect(dialog().open).toBe(true);
     expect(onCancel).not.toHaveBeenCalled();
   });
@@ -126,7 +133,9 @@ describe("<ModalDialog />", () => {
   it("with `reopen`, a browser close opens the dialog again before the Cancel", () => {
     const { setReopen, onCancel, openAtCancel } = renderTestDialog({ keepOnCancel: true });
     setReopen(true);
+    flush();
     dialog().close();
+    flush();
     expect(onCancel).toHaveBeenCalledOnce();
     expect(openAtCancel, "the Cancel's question shows over the dialog").toEqual([true]);
     expect(dialog().open).toBe(true);

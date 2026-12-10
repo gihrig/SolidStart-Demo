@@ -1,4 +1,4 @@
-import { createUniqueId } from "solid-js";
+import { createUniqueId, onSettled } from "solid-js";
 import { useAuth } from "./AuthContext";
 import LoginForm from "./LoginForm";
 import ModalDialog from "./ModalDialog";
@@ -19,8 +19,9 @@ export interface LoginDialogProps {
 export default function LoginDialog(props: LoginDialogProps) {
   const { pending, resetError } = useAuth();
   const headingId = createUniqueId();
-  // Each open is a mount: clear the last error before the form shows it.
-  resetError();
+  // Each open is a mount: clear the last error once it mounts, before the
+  // browser paints. A component body may not write state.
+  onSettled(resetError);
 
   return (
     <ModalDialog

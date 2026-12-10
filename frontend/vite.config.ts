@@ -1,8 +1,8 @@
 import mdx from "@mdx-js/rollup";
-import { solidStart } from "@solidjs/start/config";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
+import { fileRoutes } from "filesystem-routing/vite";
 import { fileURLToPath } from "node:url";
-import { nitro } from "nitro/vite";
 import { defineConfig } from "vite-plus";
 
 // The ts-rs bindings (ADR-0010). Most are types only; `CommentHtmlPolicy.ts`
@@ -10,28 +10,42 @@ import { defineConfig } from "vite-plus";
 const bindings = fileURLToPath(
   new URL("../backend/crates/services/web-server/bindings", import.meta.url),
 );
+const src = fileURLToPath(new URL("./src", import.meta.url));
 
 export default defineConfig({
-  resolve: { alias: { "~backend-bindings": bindings } },
+  // Start mode adds no `~` alias, so the config names it (ADR-0010 for the
+  // bindings).
+  resolve: { alias: { "~": src, "~backend-bindings": bindings } },
+  // The HTTPS edge (root Caddyfile) proxies the pages to port 3000. SolidStart
+  // set that port; start mode keeps Vite's default, 5173. `strictPort` makes a
+  // busy port an error, not a silent move that the edge cannot reach.
+  server: { port: 3000, strictPort: true },
   plugins: [
-    // MDX compiles to JSX first; SolidStart's Solid plugin then compiles that
-    // JSX, so this plugin must run before it. The provider maps Markdown tags to
+    // MDX compiles to JSX first; the Solid plugin then compiles that JSX, so
+    // this plugin must run before it. The provider maps Markdown tags to
     // elements Solid can render (src/lib/mdxComponents.tsx).
     {
       enforce: "pre",
       ...mdx({
         jsx: true,
-        jsxImportSource: "solid-js",
+        jsxImportSource: "@solidjs/web",
         providerImportSource: "~/lib/mdxComponents",
       }),
     },
     tailwindcss(),
-    solidStart({ extensions: ["mdx", "md"] }),
-    nitro(),
+    // Start mode: the plugin generates the entries from src/App.tsx and
+    // src/Document.tsx, streams SSR, and serves the `"use server"` endpoint.
+    // `nodeServer` writes dist/server/node.js, run with `node` (the `start`
+    // script). `extensions` lets the Solid compiler take the MDX output.
+    solid({
+      ssr: true,
+      serverFunctions: true,
+      start: { nodeServer: true },
+      extensions: [".mdx", ".md"],
+    }),
+    // The page routes under src/routes, read by src/router.ts.
+    fileRoutes({ extensions: ["tsx", "mdx", "md"] }),
   ],
-  // Nitro's Node preset: `vite build` writes a standalone server to
-  // .output/server/index.mjs, run with `node` (the `start` script).
-  nitro: { preset: "node-server" },
   staged: {
     "*": "vp check --fix",
   },

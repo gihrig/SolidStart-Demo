@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { render, screen, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { createDraftGuard, createDraftScope } from "~/lib/createDraftGuard";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import type { CaptionView } from "~/types/jedi";
@@ -92,7 +92,9 @@ describe("<PostCaption />", () => {
     await user.type(input()!, "for post one");
     await user.click(screen.getByRole("button", { name: "Add Caption" }));
     setPostId(2);
+    flush();
     resolve({ ...CAPTION, id: 99, text: "for post one" });
+    flush();
     await new Promise((r) => setTimeout(r, 0));
 
     // Post 2's form stays open: the stale submit reports nothing.
@@ -112,11 +114,11 @@ describe("<PostCaption />", () => {
     const guard = createDraftGuard();
     const merged = { ...defaults, ...props };
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
-        <DraftScopeContext.Provider value={postScope}>
+      <DraftGuardContext value={guard}>
+        <DraftScopeContext value={postScope}>
           <PostCaption {...merged} />
-        </DraftScopeContext.Provider>
-      </DraftGuardContext.Provider>
+        </DraftScopeContext>
+      </DraftGuardContext>
     ));
     return { guard, user: userEvent.setup() };
   };

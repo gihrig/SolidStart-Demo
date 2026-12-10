@@ -28,11 +28,11 @@ CSS follows the device setting. So the first paint is right with no script.
 document function sets it again with a new `Max-Age`. So the saved theme lasts one
 year after the last page load. The page streams, so the header must go out before
 the first byte. The document function runs before the first byte. Code that runs
-after a `Suspense` boundary resolves is too late for a header.
+after a `Loading` boundary resolves is too late for a header.
 
 **A server function saves a choice, after a same-origin check.** A page script cannot
 write an HttpOnly cookie. So a choice calls a `"use server"` function, the first in
-the project. The SolidStart handler takes the function id from the URL and parses
+the project. The server function handler takes the function id from the URL and parses
 form bodies. So a form on any site can call a server function. `SameSite=Lax` does
 not stop a form on another port of the same host. So the function writes the cookie
 only when the request has `Sec-Fetch-Site: same-origin`. A request without that

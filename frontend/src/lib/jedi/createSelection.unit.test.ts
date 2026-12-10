@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vite-plus/test";
-import { batch, createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { createDraftGuard, createDraftScope, type DraftGuard } from "~/lib/createDraftGuard";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import type { AuthorRef, CaptionView, JediCategory, PostView } from "~/types/jedi";
@@ -68,7 +68,9 @@ const LEFT = "This Post is no longer in Animals.";
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 const settle = async () => {
   await tick();
+  flush();
   await tick();
+  flush();
 };
 
 interface Harness {
@@ -85,71 +87,90 @@ interface Harness {
   draft: (scope?: ReturnType<typeof createDraftScope>) => symbol;
 }
 
+// The selection is made under an owner, as in a component. The test drives it
+// from outside, as event handlers do, and flushes after each step: a read sees
+// a write only after the flush.
 async function withSelection(run: (h: Harness) => void | Promise<void>) {
   const captions = { ...CAPTIONS };
-  await createRoot(async (dispose) => {
-    try {
-      const [posts, setPosts] = createSignal<PostView[] | undefined>(RANKED);
-      const [categoryIndex, setCategoryIndex] = createSignal(0);
-      const filterCategory = (index: number) => CATEGORY_ROWS[index];
-      const visiblePostsIn = (index: number) => {
-        const all = posts();
-        const category = filterCategory(index);
-        if (!all || !category) return all;
-        return all.filter((p) => p.categories.some((c) => c.id === category.id));
-      };
-      const calls = {
-        listCaptions: vi.fn((postId: number) => Promise.resolve(captions[postId] ?? [])),
-        updatePost: vi.fn(() => Promise.resolve()),
-        removePost: vi.fn(() => Promise.resolve()),
-        updateCaption: vi.fn(() => Promise.resolve()),
-        removeCaption: vi.fn(() => Promise.resolve()),
-        addCaption: vi.fn((postId: number, text: string) =>
-          Promise.resolve({ ...caption(9, postId), text }),
-        ),
-      };
-      const refetchPosts = vi.fn();
-      const guard = createDraftGuard();
-      const selection = createSelection({
-        posts,
-        visiblePostsIn,
-        filterCategory,
-        categoryIndex,
-        setCategoryIndex,
-        refetchPosts,
-        calls,
-        guard,
-      });
-      await settle();
-      await run({
-        selection,
-        guard,
-        calls,
-        refetchPosts,
-        categoryIndex,
-        load: (list) => {
-          selection.checkPosts(list);
-          setPosts(list);
-        },
-        loadCaptions: async (postId, list) => {
-          captions[postId] = list;
-          selection.refetchCaptions();
-          await settle();
-        },
-        draft: (scope) => {
-          const key = Symbol("draft");
-          guard.report(key, true, scope);
-          return key;
-        },
-      });
-    } finally {
-      dispose();
-    }
+  const [posts, setPosts] = createSignal<PostView[] | undefined>(RANKED);
+  const [categoryIndex, setCategoryIndex] = createSignal(0);
+  const filterCategory = (index: number) => CATEGORY_ROWS[index];
+  const visiblePostsIn = (index: number) => {
+    const all = posts();
+    const category = filterCategory(index);
+    if (!all || !category) return all;
+    return all.filter((p) => p.categories.some((c) => c.id === category.id));
+  };
+  const calls = {
+    listCaptions: vi.fn((postId: number) => Promise.resolve(captions[postId] ?? [])),
+    updatePost: vi.fn(() => Promise.resolve()),
+    removePost: vi.fn(() => Promise.resolve()),
+    updateCaption: vi.fn(() => Promise.resolve()),
+    removeCaption: vi.fn(() => Promise.resolve()),
+    addCaption: vi.fn((postId: number, text: string) =>
+      Promise.resolve({ ...caption(9, postId), text }),
+    ),
+  };
+  const refetchPosts = vi.fn();
+  const { guard, selection, dispose } = createRoot((dispose) => {
+    const guard = createDraftGuard();
+    const selection = createSelection({
+      posts,
+      visiblePostsIn,
+      filterCategory,
+      categoryIndex,
+      setCategoryIndex,
+      refetchPosts,
+      calls,
+      guard,
+    });
+    return { guard, selection, dispose };
   });
+  try {
+    flush();
+    await settle();
+    flush();
+    await run({
+      selection,
+      guard,
+      calls,
+      refetchPosts,
+      categoryIndex,
+      load: (list) => {
+        flush();
+        selection.checkPosts(list);
+        flush();
+        setPosts(list);
+        flush();
+      },
+      loadCaptions: async (postId, list) => {
+        captions[postId] = list;
+        selection.refetchCaptions();
+        await settle();
+        flush();
+      },
+      draft: (scope) => {
+        const key = Symbol("draft");
+        guard.report(key, true, scope);
+        flush();
+        return key;
+      },
+    });
+  } finally {
+    dispose();
+  }
 }
 
-const shownPost = (s: SelectionState) => s.selectedPost()?.id;
-const shownCaption = (s: SelectionState) => s.selectedCaption()?.id;
+// Each read helper flushes first: a read sees the writes before it only after
+// the flush, as the view does on its next update.
+const shownPost = (s: SelectionState) => {
+  flush();
+  return s.selectedPost()?.id;
+};
+const shownCaption = (s: SelectionState) => {
+  flush();
+  return s.selectedCaption()?.id;
+};
 
 describe("createSelection — the Post shown", () => {
   it("is the top-ranked Post in the filter, then the picked Post while the filter lists it", () =>
@@ -166,6 +187,7 @@ describe("createSelection — the Post shown", () => {
   it("an empty Category shows no Post, and no Captions", () =>
     withSelection(({ selection }) => {
       selection.setSelectedCategory(PEOPLE_ROW);
+      flush();
       expect(selection.selectedPost()).toBeUndefined();
       expect(selection.visibleCaptions()).toEqual([]);
     }));
@@ -301,6 +323,7 @@ describe("createSelection — an open Comments panel starts a Post hold (#271)",
         const close = openPanel(selection, panel, on);
         load(POST_1_LEFT_ANIMALS);
         await settle();
+        flush();
         expect(guard.pending(), "no question").toBe(false);
         expect(shownPost(selection)).toBe(1);
 
@@ -364,15 +387,11 @@ describe("createSelection — an open Comments panel starts a Post hold (#271)",
       const [, setCaptionOn] = selection.threadOpenOn.caption;
       setPostOn(1);
       load(RE_RANKED);
-      batch(() => {
-        setCaptionOn(1);
-        setPostOn(undefined);
-      });
+      setCaptionOn(1);
+      setPostOn(undefined);
       expect(shownPost(selection)).toBe(1);
-      batch(() => {
-        setPostOn(1);
-        setCaptionOn(undefined);
-      });
+      setPostOn(1);
+      setCaptionOn(undefined);
       expect(shownPost(selection)).toBe(1);
     }));
 });
@@ -406,12 +425,15 @@ describe("createSelection — the guarded moves (ADR-0030)", () => {
     withSelection(({ selection, guard, draft }) => {
       draft(selection.draftScopes.post);
       selection.selectPost(1);
+      flush();
       expect(guard.pending()).toBe(false);
 
       selection.selectPost(2);
+      flush();
       expect(guard.pending()).toBe(true);
       expect(shownPost(selection)).toBe(1);
       guard.confirmMove();
+      flush();
       expect(shownPost(selection)).toBe(2);
     }));
 
@@ -419,13 +441,16 @@ describe("createSelection — the guarded moves (ADR-0030)", () => {
     withSelection(({ selection, guard, categoryIndex, draft }) => {
       draft(selection.draftScopes.post);
       selection.setSelectedCategory(ANIMALS_ROW);
+      flush();
       expect(guard.pending()).toBe(false);
       expect(categoryIndex()).toBe(ANIMALS_ROW);
 
       selection.setSelectedCategory(LANDSCAPE_ROW);
+      flush();
       expect(guard.pending()).toBe(true);
       expect(categoryIndex()).toBe(ANIMALS_ROW);
       guard.confirmMove();
+      flush();
       expect(categoryIndex()).toBe(LANDSCAPE_ROW);
       expect(shownPost(selection)).toBe(2);
       expect(selection.announcement(), "a User's own move says nothing").toBe("");
@@ -435,21 +460,28 @@ describe("createSelection — the guarded moves (ADR-0030)", () => {
     withSelection(({ selection, guard, draft }) => {
       draft(selection.draftScopes.post);
       selection.selectCaption(2);
+      flush();
       expect(guard.pending(), "a Draft in the Post scope only").toBe(false);
       expect(shownCaption(selection)).toBe(2);
 
       const thread = draft(createDraftScope("caption-thread", selection.draftScopes.caption));
       selection.selectCaption(2);
+      flush();
       expect(guard.pending(), "a pick of the Caption shown is no move").toBe(false);
       selection.selectCaption(1);
+      flush();
       expect(guard.pending(), "a Draft under the Caption scope").toBe(true);
       guard.cancelMove();
+      flush();
       guard.report(thread, false);
+      flush();
 
       draft(selection.draftScopes.caption);
       selection.selectCaption(1);
+      flush();
       expect(guard.pending(), "a Draft in the Caption scope").toBe(true);
       guard.confirmMove();
+      flush();
       expect(shownCaption(selection)).toBe(1);
     }));
 });
@@ -547,6 +579,7 @@ describe("createSelection — a Post change by another User (#187)", () => {
       selection.setSelectedCategory(ANIMALS_ROW);
       selection.postOwner.edit.setOpen(true);
       load(POST_1_LEFT_ANIMALS);
+      flush();
       expect(guard.pending()).toBe(false);
       expect(shownPost(selection)).toBe(1);
 
@@ -696,6 +729,7 @@ describe("createSelection — the Owner's writes (#187)", () => {
 
       const saved = selection.postOwner.save(1, { title: "Bigger Jedi" });
       await Promise.resolve();
+      flush();
       expect(selection.announcement(), "the live region clears first").toBe("");
       await saved;
       await settle();
@@ -712,6 +746,7 @@ describe("createSelection — the Owner's writes (#187)", () => {
       );
       const saved = selection.postOwner.save(1, { categoryIds: [LANDSCAPE.id] });
 
+      flush();
       expect(categoryIndex()).toBe(0);
       expect(shownPost(selection)).toBe(1);
       expect(guard.pending(), "no question").toBe(false);

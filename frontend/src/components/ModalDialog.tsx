@@ -1,4 +1,5 @@
-import { onCleanup, onMount, type JSX } from "solid-js";
+import { onCleanup, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { isImeKey } from "~/lib/isImeKey";
 import { keepDialogFocus } from "~/lib/keepDialogFocus";
 
@@ -29,7 +30,7 @@ export interface ModalDialogProps {
 export default function ModalDialog(props: ModalDialogProps) {
   let dialogRef: HTMLDialogElement | undefined;
 
-  onMount(() => dialogRef?.showModal());
+  onSettled(() => dialogRef?.showModal());
   // The parent component's close. The `close` event that follows is not a browser close.
   let closing = false;
   onCleanup(() => {
@@ -72,10 +73,12 @@ export default function ModalDialog(props: ModalDialogProps) {
 
   return (
     <dialog
-      ref={(el) => (dialogRef = el)}
+      ref={(el) => {
+        dialogRef = el;
+        el.addEventListener("keydown", handleKeyDown);
+      }}
       onCancel={handleCancel}
       onClose={handleClose}
-      on:keydown={handleKeyDown}
       aria-labelledby={props.labelledBy}
       class={props.class ? `theme-dialog ${props.class}` : "theme-dialog"}
     >

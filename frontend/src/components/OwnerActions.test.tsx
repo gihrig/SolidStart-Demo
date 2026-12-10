@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeAll } from "vite-plus/test";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import userEvent from "@testing-library/user-event";
 import { stubDialogModal } from "~/lib/test-utils";
 import { trustedUrl } from "~/lib/sanitizeUrl";
@@ -63,6 +63,7 @@ describe("<OwnerActions />", () => {
 
     function renderOwner(discardsDraft = false) {
       setSubjectId(7);
+      flush();
       const onDelete = vi.fn();
       render(() => (
         <OwnerActions
@@ -100,6 +101,7 @@ describe("<OwnerActions />", () => {
       expect(dialog()?.open).toBe(true);
 
       setSubjectId(8);
+      flush();
       expect(dialog()).toBeNull();
       expect(deleteButton, "focus returns to Delete").toHaveFocus();
       expect(onDelete).not.toHaveBeenCalled();

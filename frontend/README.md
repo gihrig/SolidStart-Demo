@@ -51,7 +51,7 @@ See [json-client-rpc](https://github.com/pkoretic/json_rpc)
 2. Centralized Client: Single client instance with configuration
 3. Wrapper Functions: Optional organized API surface that's easier to discover and use
 4. Error Handling: RPC calls can throw; handle with try-catch or Solid's error boundaries
-5. SolidStart Integration: Use createResource for reactive data fetching
+5. Solid Integration: Use an async `createMemo` (it returns a Promise) for reactive data fetching
 
 ## Security scanning
 

@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vite-plus/test";
 import { render, screen, within, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createResource, Suspense } from "solid-js";
-import { A, MemoryRouter, Route, createMemoryHistory } from "@solidjs/router";
+import { createMemo, flush, Loading } from "solid-js";
 import { ROUTE_CONTENT_ID } from "~/lib/routeContent";
-import { stubDialogModal } from "~/lib/test-utils";
+import { memoryRouter, stubDialogModal } from "~/lib/test-utils";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { DraftGuardProvider, useDraftGuard } from "./DraftGuardContext";
 import Nav from "./Nav";
@@ -49,20 +48,16 @@ function LoginTrigger() {
 
 // The Nav links are router links, so the nav renders inside a router at `path`.
 const renderNav = (withLogin = false, path = "/") => {
-  const history = createMemoryHistory();
-  history.set({ value: path, scroll: false, replace: true });
+  const { Router } = memoryRouter([{ path: "*", component: () => null }], path);
   return render(() => (
-    <MemoryRouter
-      history={history}
-      root={() => (
+    <Router>
+      {() => (
         <AuthProvider>
           <Nav />
           {withLogin ? <LoginTrigger /> : null}
         </AuthProvider>
       )}
-    >
-      <Route path="*" component={() => null} />
-    </MemoryRouter>
+    </Router>
   ));
 };
 
@@ -93,8 +88,10 @@ describe("<Nav />", () => {
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/", "/about", "/readme"]);
   });
 
-  // The router's <A end> sets aria-current="page" on an exact match only; CSS
-  // draws the underline from it (#247).
+  // The router sets aria-current="page" on each link whose href is an exact
+  // match of the location; CSS draws the Nav underline from it (#247). The
+  // brand sets aria-current="false", which the router leaves in place, so it
+  // never marks the current page.
   it.each([
     ["/", "Home"],
     ["/about", "About"],
@@ -110,7 +107,7 @@ describe("<Nav />", () => {
       expect(marked, name).toEqual(current ? [current] : []);
     }
     const brand = screen.getByText("Awesome").closest("a")!;
-    expect(brand).not.toHaveAttribute("aria-current");
+    expect(brand).toHaveAttribute("aria-current", "false");
   });
 
   it("drops the Create Post, Jedi and FullStack links", () => {
@@ -197,12 +194,12 @@ describe("<Nav />", () => {
     it("a Log In click closes the Profile menu, then opens the login dialog", async () => {
       const user = userEvent.setup();
       renderNav();
-      const panel = document.getElementById("profile-menu")! as HTMLElement & { inert: boolean };
+      const panel = document.getElementById("profile-menu")!;
       await user.click(screen.getByRole("button", { name: /profile menu/i }));
 
       await user.click(screen.getByRole("button", { name: /log in/i }));
 
-      expect(panel.inert).toBe(true);
+      expect(panel).toHaveAttribute("inert");
       expect((screen.getByRole("dialog", { name: "Log In" }) as HTMLDialogElement).open).toBe(true);
     });
 
@@ -230,16 +227,16 @@ describe("<Nav />", () => {
       const user = userEvent.setup();
       renderNav();
       const trigger = screen.getByRole("button", { name: /profile menu/i });
-      const panel = document.getElementById("profile-menu")! as HTMLElement & { inert: boolean };
+      const panel = document.getElementById("profile-menu")!;
 
       expect(panel).toHaveClass("pointer-events-none");
-      expect(panel.inert).toBe(true);
+      expect(panel).toHaveAttribute("inert");
 
       await user.click(trigger);
 
       expect(panel).not.toHaveClass("pointer-events-none");
       expect(panel).toHaveClass("opacity-100");
-      expect(panel.inert).toBe(false);
+      expect(panel).not.toHaveAttribute("inert");
     });
   });
 
@@ -394,37 +391,35 @@ describe("<Nav />", () => {
     // a link choice gives focus to the new page's route content (#248).
     describe("Site menu (#248)", () => {
       // The app shell: route content between the Top Nav and an outside button,
-      // as app.tsx holds it between Nav and Footer. /about holds no item that
+      // as App.tsx holds it between Nav and Footer. /about holds no item that
       // takes focus; /readme holds one.
       const renderRoutes = () => {
-        const history = createMemoryHistory();
-        history.set({ value: "/", scroll: false, replace: true });
+        const { Router } = memoryRouter([
+          { path: "/", component: () => <p>home page</p> },
+          { path: "/about", component: () => <p>about page</p> },
+          {
+            path: "/readme",
+            component: () => (
+              <>
+                <p>readme page</p>
+                <button type="button" disabled>
+                  disabled action
+                </button>
+                <button type="button">readme action</button>
+              </>
+            ),
+          },
+        ]);
         return render(() => (
-          <MemoryRouter
-            history={history}
-            root={(props) => (
+          <Router>
+            {(props) => (
               <AuthProvider>
                 <Nav />
                 <div id={ROUTE_CONTENT_ID}>{props.children}</div>
                 <button type="button">outside</button>
               </AuthProvider>
             )}
-          >
-            <Route path="/" component={() => <p>home page</p>} />
-            <Route path="/about" component={() => <p>about page</p>} />
-            <Route
-              path="/readme"
-              component={() => (
-                <>
-                  <p>readme page</p>
-                  <button type="button" disabled>
-                    disabled action
-                  </button>
-                  <button type="button">readme action</button>
-                </>
-              )}
-            />
-          </MemoryRouter>
+          </Router>
         ));
       };
       const toggle = () => screen.getByRole("button", { name: /site menu/i });
@@ -454,32 +449,30 @@ describe("<Nav />", () => {
         await waitFor(() => expect(action).toHaveFocus());
       });
 
-      // As in app.tsx, the route <Suspense> holds the old page until the new
+      // As in App.tsx, the route <Loading> holds the old page until the new
       // page's data loads; focus moves only when the new page is in place.
       it("a link to a page that loads data gives focus once that page is in place", async () => {
         let finishLoad!: () => void;
         const loaded = new Promise<void>((resolve) => (finishLoad = resolve));
         const SlowReadme = () => {
-          const [label] = createResource(() => loaded.then(() => "loaded action"));
+          const label = createMemo(() => loaded.then(() => "loaded action"));
           return <button type="button">{label()}</button>;
         };
-        const history = createMemoryHistory();
-        history.set({ value: "/", scroll: false, replace: true });
+        const { Router } = memoryRouter([
+          { path: "/", component: () => <p>home page</p> },
+          { path: "/readme", component: SlowReadme },
+        ]);
         render(() => (
-          <MemoryRouter
-            history={history}
-            root={(props) => (
+          <Router>
+            {(props) => (
               <AuthProvider>
                 <Nav />
                 <div id={ROUTE_CONTENT_ID}>
-                  <Suspense>{props.children}</Suspense>
+                  <Loading>{props.children}</Loading>
                 </div>
               </AuthProvider>
             )}
-          >
-            <Route path="/" component={() => <p>home page</p>} />
-            <Route path="/readme" component={SlowReadme} />
-          </MemoryRouter>
+          </Router>
         ));
         const user = userEvent.setup();
         await openMenu(user);
@@ -519,10 +512,13 @@ describe("<Nav />", () => {
         renderRoutes();
         await openMenu(user);
         within(menu()).getByRole("link", { name: "About" }).focus();
+        flush();
         expect(toggle(), "a link in the menu is inside").toHaveAttribute("aria-expanded", "true");
         toggle().focus();
+        flush();
         expect(toggle(), "the toggle is inside").toHaveAttribute("aria-expanded", "true");
         screen.getByRole("button", { name: "outside" }).focus();
+        flush();
         expect(toggle()).toHaveAttribute("aria-expanded", "false");
       });
 
@@ -543,12 +539,12 @@ describe("<Nav />", () => {
       renderNav();
       const trigger = screen.getByRole("button", { name: /profile menu/i });
       await user.click(trigger);
-      const panel = document.getElementById("profile-menu")! as HTMLElement & { inert: boolean };
-      expect(panel.inert).toBe(false);
+      const panel = document.getElementById("profile-menu")!;
+      expect(panel).not.toHaveAttribute("inert");
 
       await user.click(document.body);
 
-      expect(panel.inert).toBe(true);
+      expect(panel).toHaveAttribute("inert");
       expect(panel).toHaveClass("pointer-events-none");
     });
   });
@@ -566,11 +562,12 @@ describe("<Nav /> — the Draft guard (ADR-0030)", () => {
     return null;
   }
 
-  // The app shell: the guard sits inside the Router, as in app.tsx.
-  const renderShell = () =>
-    render(() => (
-      <MemoryRouter
-        root={(props) => (
+  // The app shell: the guard sits inside the Router, as in App.tsx.
+  const renderShell = () => {
+    const { Router } = memoryRouter([{ path: "/", component: FormWithDraft }]);
+    return render(() => (
+      <Router>
+        {(props) => (
           <AuthProvider>
             <DraftGuardProvider>
               <Nav />
@@ -579,10 +576,9 @@ describe("<Nav /> — the Draft guard (ADR-0030)", () => {
             </DraftGuardProvider>
           </AuthProvider>
         )}
-      >
-        <Route path="/" component={FormWithDraft} />
-      </MemoryRouter>
+      </Router>
     ));
+  };
 
   it("a logoff click with a Draft shows the dialog, and Discard logs off", async () => {
     const user = userEvent.setup();
@@ -603,22 +599,23 @@ describe("<Nav /> — the Draft guard (ADR-0030)", () => {
   it("a Site menu link held back by Keep editing moves no focus on a later route change", async () => {
     setupMatchMedia(true);
     const user = userEvent.setup();
+    const { Router } = memoryRouter([
+      { path: "/", component: FormWithDraft },
+      { path: "/about", component: () => <p>about page</p> },
+      { path: "/readme", component: () => <button type="button">readme action</button> },
+    ]);
     render(() => (
-      <MemoryRouter
-        root={(props) => (
+      <Router>
+        {(props) => (
           <AuthProvider>
             <DraftGuardProvider>
               <Nav />
               <div id={ROUTE_CONTENT_ID}>{props.children}</div>
-              <A href="/readme">outside link</A>
+              <a href="/readme">outside link</a>
             </DraftGuardProvider>
           </AuthProvider>
         )}
-      >
-        <Route path="/" component={FormWithDraft} />
-        <Route path="/about" component={() => <p>about page</p>} />
-        <Route path="/readme" component={() => <button type="button">readme action</button>} />
-      </MemoryRouter>
+      </Router>
     ));
     const dialogName = "You have unsaved changes. Discard them?";
 

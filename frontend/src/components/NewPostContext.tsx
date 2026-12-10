@@ -2,13 +2,13 @@ import {
   createContext,
   createEffect,
   createSignal,
-  on,
+  flush,
   onCleanup,
   Show,
   useContext,
   type ParentComponent,
 } from "solid-js";
-import { useIsRouting } from "@solidjs/router";
+import { useBeforeLeave, useIsRouting } from "@solidjs/router";
 import { useAuth } from "~/components/AuthContext";
 import PostDialog, { type PostDialogProps } from "~/components/PostDialog";
 
@@ -32,7 +32,7 @@ export interface NewPostProviderProps {
 }
 
 /**
- * The one New Post dialog (#214), in `app.tsx` inside `AuthProvider` and
+ * The one New Post dialog (#214), in `App.tsx` inside `AuthProvider` and
  * `DraftGuardProvider`.
  * The Nav's New Post and the Add in the Post actions open it. It mounts the
  * dialog to open it, and unmounts it to close it, so each close empties the
@@ -40,11 +40,12 @@ export interface NewPostProviderProps {
  * focus stays on the page body.
  *
  * A route move closes the dialog when the move starts, so no text can be
- * typed while the next page loads (#221 review). With a Draft, the guard's
- * route-move question asks first. The close follows `isRouting`, not a
- * `useBeforeLeave` listener: after "Discard", the router runs the move again
- * past every listener. A refused move never starts. While a route move loads,
- * an open does nothing.
+ * typed while the next page loads (#221 review). The close is a
+ * `useBeforeLeave` listener: it runs before the move, so the move's transition
+ * does not hold it until the page loads. With a Draft, the guard's route-move
+ * question asks first, and its listener holds the move. After "Discard", the
+ * guard runs the move again through every listener, so the close runs then. A
+ * refused move never starts. While a route move loads, an open does nothing.
  *
  * A logoff closes the dialog too (#221 review). The logoff asks about the
  * Draft first. A dialog opened while the logoff waits for the back-end closes
@@ -76,31 +77,40 @@ export const NewPostProvider: ParentComponent<NewPostProviderProps> = (props) =>
       }
     }
   };
-  const close = () => {
-    const el = opener();
+  const closeOn = (el: HTMLElement | undefined) => {
     setOpener(undefined);
     if (el?.isConnected) el.focus();
   };
+  const close = () => closeOn(opener());
+  // The guard's listener runs first (`DraftGuardProvider` is outside), so a
+  // move that it holds for its question is prevented here. The flush commits
+  // the close before the move starts: the move's transition would hold a
+  // write made with it until the next page loads.
+  useBeforeLeave((e) => {
+    if (e.defaultPrevented || !opener()) return;
+    close();
+    flush();
+  });
   const isRouting = useIsRouting();
-  createEffect(
-    on(isRouting, (routing) => {
-      if (routing && opener()) close();
-    }),
-  );
+  // The effect acts when the login state changes, as the dialog it closes is
+  // open then. The compute reads the opener too: an effect callback reads no
+  // signal.
   const { isAuthenticated } = useAuth();
   createEffect(
-    on(isAuthenticated, (loggedIn) => {
-      if (!loggedIn && opener()) close();
-    }),
+    () => ({ loggedIn: isAuthenticated(), el: opener() }),
+    (now, prev) => {
+      if (now.loggedIn === prev?.loggedIn) return;
+      if (!now.loggedIn && now.el) closeOn(now.el);
+    },
   );
 
   return (
-    <NewPostContext.Provider value={{ open: (el) => !isRouting() && setOpener(el), onCreated }}>
+    <NewPostContext value={{ open: (el) => !isRouting() && setOpener(el), onCreated }}>
       {props.children}
       <Show when={opener()}>
         <PostDialog api={props.api} onCreated={created} onClose={close} />
       </Show>
-    </NewPostContext.Provider>
+    </NewPostContext>
   );
 };
 

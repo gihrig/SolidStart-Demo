@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { render, screen, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import { createDraftGuard, createDraftScope } from "~/lib/createDraftGuard";
 import type { CaptionView } from "~/types/jedi";
@@ -166,11 +166,11 @@ describe("<CaptionForm /> — the edit mode (#187)", () => {
     const onCancel = vi.fn();
     const guard = createDraftGuard();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
-        <DraftScopeContext.Provider value={scope}>
+      <DraftGuardContext value={guard}>
+        <DraftScopeContext value={scope}>
           <CaptionForm caption={caption()} onSave={onSave} onSaved={onSaved} onCancel={onCancel} />
-        </DraftScopeContext.Provider>
-      </DraftGuardContext.Provider>
+        </DraftScopeContext>
+      </DraftGuardContext>
     ));
     const input = screen.getByLabelText("Edit your Caption") as HTMLInputElement;
     return { user: userEvent.setup(), input, onSave, onSaved, onCancel, guard, setCaption };
@@ -205,10 +205,12 @@ describe("<CaptionForm /> — the edit mode (#187)", () => {
   it("shows a remote change while the text is unchanged, and keeps a changed text", async () => {
     const { user, input, setCaption } = renderEdit();
     setCaption({ ...ADDED, text: "Remote" });
+    flush();
     expect(input.value).toBe("Remote");
 
     await user.type(input, "!");
     setCaption({ ...ADDED, text: "Remote again" });
+    flush();
     expect(input.value).toBe("Remote!");
   });
 
@@ -229,11 +231,11 @@ describe("<CaptionForm /> — Cancel and Escape (#214)", () => {
   function renderGuarded(props: Partial<CaptionFormProps> = {}) {
     const guard = createDraftGuard();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
-        <DraftScopeContext.Provider value={scope}>
+      <DraftGuardContext value={guard}>
+        <DraftScopeContext value={scope}>
           <CaptionForm onSave={onSaveMock} {...props} />
-        </DraftScopeContext.Provider>
-      </DraftGuardContext.Provider>
+        </DraftScopeContext>
+      </DraftGuardContext>
     ));
     const input = screen.getByLabelText("Your Caption") as HTMLInputElement;
     return { user: userEvent.setup(), input, guard };
