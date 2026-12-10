@@ -90,7 +90,8 @@ describe("<Nav />", () => {
 
   // The router sets aria-current="page" on each link whose href is an exact
   // match of the location; CSS draws the Nav underline from it (#247). The
-  // brand links home, so on "/" it is marked too; CSS does not style it.
+  // brand sets aria-current="false", which the router leaves in place, so it
+  // never marks the current page.
   it.each([
     ["/", "Home"],
     ["/about", "About"],
@@ -106,7 +107,7 @@ describe("<Nav />", () => {
       expect(marked, name).toEqual(current ? [current] : []);
     }
     const brand = screen.getByText("Awesome").closest("a")!;
-    expect(brand.getAttribute("aria-current")).toBe(path === "/" ? "page" : null);
+    expect(brand).toHaveAttribute("aria-current", "false");
   });
 
   it("drops the Create Post, Jedi and FullStack links", () => {

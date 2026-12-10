@@ -106,7 +106,10 @@ export default function Nav() {
   return (
     <header class="top-nav">
       <div class="flex items-center justify-between h-20 px-8">
-        <a class="brand-link" href="/">
+        {/* The router marks each link to the current page. The brand never
+            marks it: the Home Nav link does, so a screen reader hears it
+            once. The router leaves an authored value in place. */}
+        <a class="brand-link" href="/" aria-current="false">
           <Icon name="fire-heart" class="w-8 h-8 -mt-1" />
           <span class="text-lg font-bold">Awesome</span>
         </a>

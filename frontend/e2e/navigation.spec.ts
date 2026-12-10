@@ -252,7 +252,7 @@ test.describe("Top Nav current page and hover", () => {
 
       // The Brand link never marks the current page; the Home Nav link marks /.
       const brand = page.getByRole("link", { name: /awesome/i });
-      await expect(brand).not.toHaveAttribute("aria-current");
+      await expect(brand).toHaveAttribute("aria-current", "false");
       await expect(brand).toHaveCSS("border-bottom-color", TRANSPARENT);
     });
   }
