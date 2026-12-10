@@ -1,0 +1,16 @@
+# The build context is the repo root (Dockerfile, #342). The Dockerfile copies
+# named paths only; this file keeps host builds, dependencies, history and
+# secrets out of the context that docker sends to the builder.
+**/node_modules
+**/target
+**/dist
+**/.output
+**/.vinxi
+**/reports
+.git
+.tools
+.caddy
+**/.env
+**/.env.*
+**/*.local
+**/*.local.json
