@@ -1,9 +1,10 @@
-import { createEffect, createMemo, createSignal, flush, For, Show } from "solid-js";
+import { createMemo, createSignal, flush, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { createRpcAction } from "~/lib/createRpcAction";
 import type { CommentThreadState } from "~/lib/jedi/createCommentThread";
 import type { OwnerWrites, PostCardScopes } from "~/lib/jedi/createJediPage";
 import { trustedUrl } from "~/lib/sanitizeUrl";
+import { onValueChange } from "~/lib/onValueChange";
 import type { PostChanges, PostView, CaptionView, Like } from "~/types/jedi";
 import Image from "~/components/Image";
 import Author from "~/components/Author";
@@ -241,13 +242,7 @@ export default function PostCard(props: PostCardProps) {
   // that arrives does not close it.
   const [addingCaption, setAddingCaption] = createSignal(false);
   let addCaptionRef: HTMLButtonElement | undefined;
-  createEffect(
-    postId,
-    () => {
-      setAddingCaption(false);
-    },
-    { defer: true },
-  );
+  onValueChange(postId, () => setAddingCaption(false));
   // Return focus to the button the form was opened from.
   const closeCaptionForm = () => {
     setAddingCaption(false);

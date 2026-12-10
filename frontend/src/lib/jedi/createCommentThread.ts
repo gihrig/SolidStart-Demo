@@ -16,6 +16,7 @@ import {
 import { toCommentView, type CommentApi } from "~/lib/jedi/jedi-api";
 import { Channel, selectedChannel } from "~/lib/channel";
 import type { Feed, FeedHandler } from "~/lib/feed";
+import { onValueChange } from "~/lib/onValueChange";
 import type { CommentView } from "~/types/jedi";
 
 /** One Comment target (#124, #127): the Channel of a parent's thread, and the
@@ -135,7 +136,7 @@ export function createCommentThread(deps: CommentThreadDeps): {
     if (value) setOpenOn(parentId());
     else guard.attempt(() => setOpenOn(undefined), draftScope);
   };
-  createEffect(parentId, () => setOpenOn(undefined), { defer: true });
+  onValueChange(parentId, () => setOpenOn(undefined));
   // The parent whose thread is shown: the parent shown while the panel is open.
   const shownParentId = createMemo(() => (open() ? parentId() : undefined));
   // `parentId` names the parent the rows belong to, so a reload for another

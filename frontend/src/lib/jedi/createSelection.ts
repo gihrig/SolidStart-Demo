@@ -16,6 +16,7 @@ import {
   type DraftGuard,
   type DraftScope,
 } from "~/lib/createDraftGuard";
+import { onValueChange } from "~/lib/onValueChange";
 import type { CaptionView, JediCategory, PostChanges, PostView } from "~/types/jedi";
 
 /** One edit's open state (#187): the Post edit or the Caption edit. */
@@ -369,7 +370,7 @@ export function createSelection(deps: SelectionDeps): SelectionState {
   ): EditState => {
     // A memo, so a refetched subject with the same id does not close the edit.
     const shown = createMemo(shownId);
-    createEffect(shown, () => setOpenOn(undefined), { defer: true });
+    onValueChange(shown, () => setOpenOn(undefined));
     return {
       open: () => openOn() !== undefined && openOn() === shown(),
       setOpen: (open) => setOpenOn(open ? shown() : undefined),
