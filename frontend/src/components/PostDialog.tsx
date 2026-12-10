@@ -1,14 +1,13 @@
 import {
   createEffect,
   createMemo,
-  createResource,
   createSignal,
+  createStore,
   createUniqueId,
   For,
-  on,
   Show,
+  untrack,
 } from "solid-js";
-import { createStore } from "solid-js/store";
 import { jediApi, type JediApi } from "~/lib/jedi/jedi-api";
 import type { HygieneCaps } from "~/types/backend";
 import type { PostChanges, PostInput, PostView } from "~/types/jedi";
@@ -153,8 +152,9 @@ export interface PostDialogProps {
  */
 export default function PostDialog(props: PostDialogProps) {
   const api = props.api ?? jediApi;
-  // The mode is fixed: the parent component keys an edit on its Post id.
-  const editing = props.post !== undefined;
+  // The mode is fixed: the parent component keys an edit on its Post id. So
+  // the reads here are one-time snapshots by design.
+  const editing = untrack(() => props.post !== undefined);
   const text = MODE_TEXT[editing ? "edit" : "create"];
   // One id per instance: the New Post dialog and the Post edit each render one.
   const uid = createUniqueId();
@@ -163,22 +163,30 @@ export default function PostDialog(props: PostDialogProps) {
 
   // The saved Post's values (edit mode); undefined in create mode.
   const saved = createMemo(() => (props.post ? inputOf(props.post) : undefined));
-  const initial = saved() ?? emptyInput();
+  const initial = untrack(saved) ?? emptyInput();
   const [values, setValues] = createStore<PostInput>({
     ...initial,
     categoryIds: [...initial.categoryIds],
   });
   // A remote edit shows in each field that the User did not change (#187).
+  // The compute reads the fields too: an effect callback reads no signal. So
+  // the callback acts only when the saved Post changes.
   createEffect(
-    on(saved, (next, prev) => {
-      if (!next || !prev) return;
-      for (const name of EDIT_FIELDS) {
-        if (values[name] === prev[name]) setValues({ [name]: next[name] });
-      }
-      if (sameIds(values.categoryIds, prev.categoryIds)) {
-        setValues("categoryIds", [...next.categoryIds]);
-      }
-    }),
+    () => ({ saved: saved(), fields: { ...values, categoryIds: [...values.categoryIds] } }),
+    (now, before) => {
+      const next = now.saved;
+      const prev = before?.saved;
+      if (!next || !prev || next === prev) return;
+      const fields = now.fields;
+      setValues((draft) => {
+        for (const name of EDIT_FIELDS) {
+          if (fields[name] === prev[name]) draft[name] = next[name];
+        }
+        if (sameIds(fields.categoryIds, prev.categoryIds)) {
+          draft.categoryIds = [...next.categoryIds];
+        }
+      });
+    },
   );
   // The edit's changed fields; none in create mode.
   const changes = (): PostChanges => {
@@ -200,8 +208,24 @@ export default function PostDialog(props: PostDialogProps) {
       ? Object.keys(changes()).length > 0
       : TEXT_FIELDS.some((f) => values[f.name].trim() !== "") || values.categoryIds.length > 0;
 
-  // Each open loads the taxonomy: the dialog mounts to open.
-  const [categories, { refetch: refetchCategories }] = createResource(() => api.categories.list());
+  // Each open loads the taxonomy: the dialog mounts to open. The list is a
+  // plain signal, not an async memo: a read never suspends, and a failure never
+  // throws. A suspend inside the route's <Loading> (the Post edit) swaps the
+  // route for the fallback and drops the open dialog (#123). The New Post
+  // dialog sits above every error boundary, so a failure shows here with a
+  // retry.
+  const [categories, setCategories] =
+    createSignal<Awaited<ReturnType<typeof api.categories.list>>>();
+  const [categoryLoadFailed, setCategoryLoadFailed] = createSignal(false);
+  const loadCategories = () =>
+    api.categories.list().then(
+      (list) => {
+        setCategories(list);
+        setCategoryLoadFailed(false);
+      },
+      () => setCategoryLoadFailed(true),
+    );
+  void loadCategories();
   const [categoryError, setCategoryError] = createSignal<string | null>(null);
   // The write of each mode. An edit sends only the changed fields.
   const write = editing
@@ -234,7 +258,11 @@ export default function PostDialog(props: PostDialogProps) {
   });
 
   const toggleCategory = (id: number, checked: boolean) =>
-    setValues("categoryIds", (ids) => (checked ? [...ids, id] : ids.filter((c) => c !== id)));
+    setValues((draft) => {
+      draft.categoryIds = checked
+        ? [...draft.categoryIds, id]
+        : draft.categoryIds.filter((c) => c !== id);
+    });
 
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -284,12 +312,17 @@ export default function PostDialog(props: PostDialogProps) {
                   id={`${uid}-${field.name}`}
                   name={field.name}
                   type={field.type}
-                  maxLength={field.maxLength}
+                  maxlength={field.maxLength}
                   required
                   disabled={photo}
                   aria-describedby={photo ? photoHintId : undefined}
                   value={values[field.name]}
-                  onInput={(e) => setValues({ [field.name]: e.currentTarget.value })}
+                  onInput={(e) => {
+                    const next = e.currentTarget.value;
+                    setValues((draft) => {
+                      draft[field.name] = next;
+                    });
+                  }}
                   class="theme-input mt-1 disabled:opacity-50"
                 />
                 <Show when={photo}>
@@ -304,25 +337,19 @@ export default function PostDialog(props: PostDialogProps) {
 
         <fieldset>
           <legend class="text-sm font-medium">Categories</legend>
-          {/* A failed load must not be read: reading an errored resource throws,
-                and the New Post dialog sits above every error boundary. Show it
-                with a retry. */}
-          <Show when={categories.error}>
+          <Show when={categoryLoadFailed()}>
             <div
               role="alert"
               class="mt-1 flex items-center gap-2 rounded bg-red-100 p-2 text-red-700"
             >
               Could not load the Categories.
-              <button type="button" onClick={() => void refetchCategories()} class="underline">
+              <button type="button" onClick={() => void loadCategories()} class="underline">
                 Retry
               </button>
             </div>
           </Show>
-          {/* Read the list only once it is ready. A read while it loads suspends:
-                inside the route's <Suspense> (the Post edit) that swaps the
-                route for the fallback and drops the open dialog (#123). */}
           <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-            <For each={categories.state === "ready" ? categories() : undefined}>
+            <For each={categories()}>
               {(category) => (
                 <label class="flex items-center gap-1">
                   <input

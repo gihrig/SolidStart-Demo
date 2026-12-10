@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { getRequestEvent, isServer } from "solid-js/web";
+import { getRequestEvent, isServer } from "@solidjs/web";
 import { parseTheme, saveTheme, themeFromCookies, type Theme } from "~/lib/theme";
 import Icon, { type IconName } from "~/components/Icon";
 

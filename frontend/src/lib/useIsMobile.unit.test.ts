@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, afterEach } from "vite-plus/test";
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { useIsMobile } from "./useIsMobile";
 
 function mockMatchMedia(matches: boolean) {
@@ -41,8 +41,10 @@ describe("useIsMobile", () => {
       dispose = d;
       isMobile = useIsMobile();
     });
+    flush();
 
-    // Signal inits false to match SSR; onMount reconciles to mql.matches after createRoot returns
+    // The signal starts false to match SSR; `onSettled` reconciles it to
+    // mql.matches on the flush after the root is made.
     expect(isMobile()).toBe(true);
     dispose();
   });
@@ -65,8 +67,8 @@ describe("useIsMobile", () => {
     });
   });
 
-  // Effects (onMount) flush after createRoot callback returns, before createRoot itself returns.
-  // So dispatchChange and cleanup assertions must run AFTER createRoot returns.
+  // `onSettled` runs on the flush after the root is made, so each change and
+  // cleanup check runs after `flush()`. A read after a write also needs one.
 
   test("updates signal to true when media query fires", () => {
     const mql = mockMatchMedia(false);
@@ -77,8 +79,10 @@ describe("useIsMobile", () => {
       dispose = d;
       isMobile = useIsMobile();
     });
+    flush();
 
     mql.dispatchChange(true);
+    flush();
     expect(isMobile()).toBe(true);
     dispose();
   });
@@ -92,8 +96,10 @@ describe("useIsMobile", () => {
       dispose = d;
       isMobile = useIsMobile();
     });
+    flush();
 
     mql.dispatchChange(false);
+    flush();
     expect(isMobile()).toBe(false);
     dispose();
   });
@@ -106,6 +112,7 @@ describe("useIsMobile", () => {
       dispose = d;
       useIsMobile();
     });
+    flush();
 
     expect(mql.addEventListener).toHaveBeenCalledWith("change", expect.any(Function));
     dispose();

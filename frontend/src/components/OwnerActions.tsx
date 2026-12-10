@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import type { AuthorRef } from "~/types/jedi";
 import ConfirmDialog from "~/components/ConfirmDialog";
 
@@ -67,14 +67,12 @@ export default function OwnerActions(props: OwnerActionsProps) {
     close();
     if (asked) props.onDelete?.(asked.id);
   };
+  // The compute reads the question too: an effect callback reads no signal.
   createEffect(
-    on(
-      () => props.subjectId,
-      () => {
-        if (question()) close();
-      },
-      { defer: true },
-    ),
+    () => ({ id: props.subjectId, asking: question() !== undefined }),
+    (now, prev) => {
+      if (prev !== undefined && now.id !== prev.id && now.asking) close();
+    },
   );
 
   return (

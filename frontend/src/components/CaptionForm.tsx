@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, on, onMount, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { hygieneLength } from "~/lib/hygieneLength";
 import type { HygieneCaps } from "~/types/backend";
 import type { CaptionView } from "~/types/jedi";
@@ -65,28 +65,34 @@ export interface CaptionFormProps {
  * reports its write to the guard (#214).
  */
 export default function CaptionForm(props: CaptionFormProps) {
-  // The mode is fixed: the parent component keys an edit on its Caption id.
-  const editing = props.caption !== undefined;
+  // The mode is fixed: the parent component keys an edit on its Caption id. So
+  // the read is a one-time snapshot by design.
+  const editing = untrack(() => props.caption !== undefined);
   const text = MODE_TEXT[editing ? "edit" : "add"];
   let inputRef: HTMLInputElement | undefined;
   // The saved text: "" for the add form; for an edit, the Caption's text.
   const saved = () => props.caption?.text ?? "";
-  const [value, setValue] = createSignal(saved());
-  // A remote edit shows while the User has not changed the text (#187).
-  createEffect(
-    on(saved, (next, prev) => {
-      if (prev !== undefined && value() === prev) setValue(next);
-    }),
-  );
+  // The field: a writable memo over the saved text. A remote edit shows while
+  // the User has not changed the text (#187): a new saved text replaces the
+  // field only while the field holds the previous saved text.
+  let lastSaved: string | undefined;
+  const [value, setValue] = createSignal<string>((field) => {
+    const next = saved();
+    const keep = field !== undefined && field !== lastSaved;
+    lastSaved = next;
+    return keep ? field : next;
+  });
   // The live count. Not the input's `maxLength`, which counts UTF-16 units and
   // so cut an emoji caption short of the back-end's cap (#185 review).
   const length = createMemo(() => hygieneLength(value()));
   const overLimit = () => length() > CAPTION_MAX_LENGTH;
   const dirty = () => (editing ? value() !== saved() : value().trim() !== "");
+  // The compute reads the callback: an effect callback reads no signal.
   createEffect(
-    on(dirty, (isDirty) => {
-      if (isDirty) untrack(() => props.onDraft?.());
-    }),
+    () => (dirty() ? props.onDraft : undefined),
+    (onDraft) => {
+      onDraft?.();
+    },
   );
   // The parent component can change `onCancel` while the form is open, so `close` is an
   // accessor: the hook reads it at each Cancel.
@@ -108,7 +114,7 @@ export default function CaptionForm(props: CaptionFormProps) {
     },
   });
 
-  onMount(() => {
+  onSettled(() => {
     if (props.autofocus) inputRef?.focus();
   });
 
@@ -119,7 +125,11 @@ export default function CaptionForm(props: CaptionFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} on:keydown={form.keydown} class="space-y-2">
+    <form
+      ref={(el) => el.addEventListener("keydown", form.keydown)}
+      onSubmit={handleSubmit}
+      class="space-y-2"
+    >
       <Show when={form.error()}>
         <div role="alert" class="rounded bg-red-100 p-2 text-red-700">
           {form.error()}
@@ -136,7 +146,7 @@ export default function CaptionForm(props: CaptionFormProps) {
           type="text"
           required
           aria-describedby={`${text.id}-count`}
-          aria-invalid={overLimit()}
+          aria-invalid={overLimit() ? "true" : "false"}
           value={value()}
           onInput={(e) => setValue(e.currentTarget.value)}
           class="theme-input"

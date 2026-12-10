@@ -27,8 +27,10 @@ export default function CategoriesCard(props: CategoriesCardProps) {
         <For each={props.categories() ?? []}>
           {(c, index) => (
             <li
-              class="flex items-center cursor-pointer px-2 py-1 rounded outline-none"
-              {...getOptionProps(index())}
+              {...getOptionProps(
+                index(),
+                "flex items-center cursor-pointer px-2 py-1 rounded outline-none",
+              )}
             >
               <Icon name={c.icon} class="w-8 h-8 object-cover mr-2" />
               <span class="font-bold text-sm">{c.name}</span>

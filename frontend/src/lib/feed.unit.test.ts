@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vite-plus/test";
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { createMemoryFeed } from "./feed.memory";
 import { Channel } from "./channel";
 import type { CommentViewWire } from "~/types/backend";
@@ -16,6 +16,7 @@ describe("Feed — routing by Channel key", () => {
       mem.feed.subscribe(() => Channel.posts, onPosts);
       mem.feed.subscribe(() => Channel.postLike(1), onPostLike);
     });
+    flush();
 
     mem.emit({ event_type: "poke", kind: "posts" });
 
@@ -34,6 +35,7 @@ describe("Feed — routing a payload Event", () => {
       mem.feed.subscribe(() => Channel.postComment(7), onPost7);
       mem.feed.subscribe(() => Channel.postComment(8), onPost8);
     });
+    flush();
 
     const upsert = { event_type: "post_comment", payload: postComment(1, 7) } as const;
     const removal = {
@@ -55,6 +57,7 @@ describe("Feed — routing a payload Event", () => {
       mem.feed.subscribe(() => Channel.captionComment(7), onCaption7);
       mem.feed.subscribe(() => Channel.postComment(7), onPost7);
     });
+    flush();
 
     const upsert = { event_type: "caption_comment", payload: postComment(1, 7) } as const;
     const removal = {
@@ -72,6 +75,7 @@ describe("Feed — routing a payload Event", () => {
     const mem = createMemoryFeed();
     const onPostLike = vi.fn();
     createRoot(() => mem.feed.subscribe(() => Channel.postLike(1), onPostLike));
+    flush();
 
     mem.emit({ event_type: "poke", kind: "post_like", id: 2 });
 
@@ -83,16 +87,19 @@ describe("Feed — the per-holder refcount", () => {
   it("subscribes the server once for two holders, and unsubscribes at the last release", () => {
     const mem = createMemoryFeed();
     mem.setConnected(true);
+    flush();
     const a = vi.fn();
     const b = vi.fn();
     const disposeA = createRoot((d) => {
       mem.feed.subscribe(() => Channel.postComment(5), a);
       return d;
     });
+    flush();
     const disposeB = createRoot((d) => {
       mem.feed.subscribe(() => Channel.postComment(5), b);
       return d;
     });
+    flush();
     // The strict memory wire throws on a repeat subscribe, so one entry here
     // means one wire subscribe.
     expect(mem.held()).toEqual([Channel.postComment(5)]);
@@ -114,11 +121,13 @@ describe("Feed — the per-holder refcount", () => {
   it("releases a Subscription with its reactive scope", () => {
     const mem = createMemoryFeed();
     mem.setConnected(true);
+    flush();
     const handler = vi.fn();
     const dispose = createRoot((d) => {
       mem.feed.subscribe(() => Channel.posts, handler);
       return d;
     });
+    flush();
     expect(mem.held()).toEqual([Channel.posts]);
 
     dispose();
@@ -133,6 +142,7 @@ describe("Feed — the move on an accessor change", () => {
   it("moves the Subscription when the accessor returns a new Channel", () => {
     const mem = createMemoryFeed();
     mem.setConnected(true);
+    flush();
     const handler = vi.fn();
     const [postId, setPostId] = createSignal<number | undefined>(1);
     createRoot(() =>
@@ -141,9 +151,11 @@ describe("Feed — the move on an accessor change", () => {
         return id === undefined ? undefined : Channel.postLike(id);
       }, handler),
     );
+    flush();
     expect(mem.held()).toEqual([Channel.postLike(1)]);
 
     setPostId(2);
+    flush();
     expect(mem.held()).toEqual([Channel.postLike(2)]);
     mem.emit({ event_type: "poke", kind: "post_like", id: 1 });
     expect(handler).not.toHaveBeenCalled();
@@ -151,12 +163,14 @@ describe("Feed — the move on an accessor change", () => {
     expect(handler).toHaveBeenCalledTimes(1);
 
     setPostId(undefined); // subscribes to nothing
+    flush();
     expect(mem.held()).toEqual([]);
   });
 
   it("keeps the Subscription when the accessor returns an equal Channel", () => {
     const mem = createMemoryFeed();
     mem.setConnected(true);
+    flush();
     const [tick, setTick] = createSignal(0);
     createRoot(() => {
       mem.feed.subscribe(() => {
@@ -165,11 +179,13 @@ describe("Feed — the move on an accessor change", () => {
       }, vi.fn());
       mem.feed.subscribe(() => Channel.postComment(4), vi.fn());
     });
+    flush();
     expect(mem.held()).toEqual([Channel.postComment(3), Channel.postComment(4)]);
 
     // A churn (unsubscribe, then subscribe) would move post_comment:3 behind
     // post_comment:4.
     setTick(1);
+    flush();
     expect(mem.held()).toEqual([Channel.postComment(3), Channel.postComment(4)]);
   });
 });
@@ -190,10 +206,12 @@ describe("Feed — replay and resync on each connect", () => {
           calls.push(`post_like:${event === undefined ? "resync" : "event"}:${mem.held().length}`),
       );
     });
+    flush();
     // Disconnected: nothing reaches the server yet.
     expect(mem.held()).toEqual([]);
 
     mem.setConnected(true);
+    flush();
 
     expect(mem.held()).toEqual([Channel.posts, Channel.postLike(1)]);
     // Each resync ran after the full replay (both Channels already held).
@@ -204,14 +222,18 @@ describe("Feed — replay and resync on each connect", () => {
     const mem = createMemoryFeed();
     const handler = vi.fn();
     createRoot(() => mem.feed.subscribe(() => Channel.posts, handler));
+    flush();
     mem.setConnected(true);
+    flush();
     handler.mockClear();
 
     mem.setConnected(false); // the drop clears the server's Subscriptions
+    flush();
     expect(mem.held()).toEqual([]);
     expect(handler).not.toHaveBeenCalled();
 
     mem.setConnected(true);
+    flush();
     expect(mem.held()).toEqual([Channel.posts]);
     expect(handler).toHaveBeenCalledTimes(1);
     expect(handler).toHaveBeenCalledWith(undefined);
@@ -219,12 +241,11 @@ describe("Feed — replay and resync on each connect", () => {
 
   it("sends a Subscription made in the same update as the connect once", () => {
     const mem = createMemoryFeed();
-    // The Subscription's effect and the connect both settle in this root's
-    // update. The strict wire throws on a second subscribe.
-    createRoot(() => {
-      mem.feed.subscribe(() => Channel.posts, vi.fn());
-      mem.setConnected(true);
-    });
+    // The Subscription's effect and the connect both settle in one flush. The
+    // strict wire throws on a second subscribe.
+    createRoot(() => mem.feed.subscribe(() => Channel.posts, vi.fn()));
+    mem.setConnected(true);
+    flush();
 
     expect(mem.held()).toEqual([Channel.posts]);
   });
@@ -232,10 +253,13 @@ describe("Feed — replay and resync on each connect", () => {
   it("gives a new or moved Subscription no resync call", () => {
     const mem = createMemoryFeed();
     mem.setConnected(true);
+    flush();
     const handler = vi.fn();
     const [id, setId] = createSignal(1);
     createRoot(() => mem.feed.subscribe(() => Channel.postCaption(id()), handler));
+    flush();
     setId(2);
+    flush();
 
     expect(mem.held()).toEqual([Channel.postCaption(2)]);
     expect(handler).not.toHaveBeenCalled();
@@ -253,7 +277,9 @@ describe("Feed — onError", () => {
         mem.feed.onError(a);
         return d;
       });
+      flush();
       createRoot(() => mem.feed.onError(b));
+      flush();
 
       mem.fail("WebSocket connection error");
       expect(a).toHaveBeenCalledWith("WebSocket connection error");

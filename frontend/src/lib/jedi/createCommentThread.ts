@@ -1,13 +1,12 @@
 import {
-  batch,
   createEffect,
   createMemo,
   createSignal,
-  on,
+  createStore,
+  reconcile,
   type Accessor,
   type Signal,
 } from "solid-js";
-import { createStore, reconcile } from "solid-js/store";
 import {
   createDraftScope,
   passThroughGuard,
@@ -136,7 +135,7 @@ export function createCommentThread(deps: CommentThreadDeps): {
     if (value) setOpenOn(parentId());
     else guard.attempt(() => setOpenOn(undefined), draftScope);
   };
-  createEffect(on(parentId, () => setOpenOn(undefined), { defer: true }));
+  createEffect(parentId, () => setOpenOn(undefined), { defer: true });
   // The parent whose thread is shown: the parent shown while the panel is open.
   const shownParentId = createMemo(() => (open() ? parentId() : undefined));
   // `parentId` names the parent the rows belong to, so a reload for another
@@ -158,10 +157,10 @@ export function createCommentThread(deps: CommentThreadDeps): {
       (rows) => {
         if (thisLoad !== loads) return;
         if (changes !== changesAtSend) return load(id);
-        batch(() => {
-          setError(undefined);
-          setStore("parentId", id);
-          setStore("rows", reconcile(rows, { key: "id" }));
+        setError(undefined);
+        setStore((s) => {
+          s.parentId = id;
+          reconcile(rows, "id")(s.rows);
         });
       },
       () => {
@@ -172,13 +171,14 @@ export function createCommentThread(deps: CommentThreadDeps): {
   // An effect, so the thread loads in the browser only, after hydration. A
   // close drops the load in flight and the rows, so a reopen shows no stale
   // rows, and an Event that comes while closed has no thread to merge into.
-  createEffect(
-    on(shownParentId, (id) => {
-      if (id !== undefined) return load(id);
-      loads++;
-      setStore({ parentId: undefined, rows: [] });
-    }),
-  );
+  createEffect(shownParentId, (id) => {
+    if (id !== undefined) return load(id);
+    loads++;
+    setStore((s) => {
+      delete s.parentId;
+      s.rows.length = 0;
+    });
+  });
 
   const comments = (): CommentView[] | undefined => {
     const id = shownParentId();
@@ -197,22 +197,30 @@ export function createCommentThread(deps: CommentThreadDeps): {
   // so it does not overwrite a newer edit. A new row goes to its place in the
   // newest-first order, so a late push of an older Comment goes below a newer
   // one.
+  // The checks read the setter's draft: a read of `store` lags its write until
+  // the flush, and two Events can land in one update.
   const upsertRow = (comment: CommentView): void => {
     changes++;
-    if (comment.parentId !== store.parentId || removed.has(comment.id)) return;
-    const index = store.rows.findIndex((c) => c.id === comment.id);
-    if (index !== -1) {
-      if (Date.parse(comment.mtime) < Date.parse(store.rows[index].mtime)) return;
-      return setStore("rows", index, reconcile(comment));
-    }
-    const found = store.rows.findIndex((c) => newestFirst(comment, c) < 0);
-    const at = found === -1 ? store.rows.length : found;
-    setStore("rows", (rows) => [...rows.slice(0, at), comment, ...rows.slice(at)]);
+    if (removed.has(comment.id)) return;
+    setStore((s) => {
+      if (comment.parentId !== s.parentId) return;
+      const index = s.rows.findIndex((c) => c.id === comment.id);
+      if (index !== -1) {
+        if (Date.parse(comment.mtime) < Date.parse(s.rows[index].mtime)) return;
+        reconcile(comment, "id")(s.rows[index]);
+        return;
+      }
+      const found = s.rows.findIndex((c) => newestFirst(comment, c) < 0);
+      s.rows.splice(found === -1 ? s.rows.length : found, 0, comment);
+    });
   };
   const removeRow = (id: number): void => {
     changes++;
     removed.add(id);
-    setStore("rows", (rows) => rows.filter((c) => c.id !== id));
+    setStore((s) => {
+      const at = s.rows.findIndex((c) => c.id === id);
+      if (at !== -1) s.rows.splice(at, 1);
+    });
   };
 
   // Only the held Channel reaches the handler (ADR-0028), so it needs no

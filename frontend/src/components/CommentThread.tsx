@@ -1,13 +1,12 @@
 import {
-  batch,
   createEffect,
   createMemo,
   createSignal,
+  flush,
   For,
-  on,
-  onCleanup,
-  onMount,
+  onSettled,
   Show,
+  untrack,
 } from "solid-js";
 import { DRAFT_DISCARDED_NOTICE } from "~/lib/createDraftGuard";
 import { createRpcAction } from "~/lib/createRpcAction";
@@ -95,12 +94,12 @@ const isoTime = (time: string) => new Date(time).toISOString();
  *  pointer, as on a tablet whose keyboard is attached or removed. */
 function useEnterSubmits() {
   const [enterSubmits, setEnterSubmits] = createSignal(false);
-  onMount(() => {
+  onSettled(() => {
     const mql = window.matchMedia("(pointer: coarse)");
     setEnterSubmits(!mql.matches);
     const handler = (e: MediaQueryListEvent) => setEnterSubmits(!e.matches);
     mql.addEventListener("change", handler);
-    onCleanup(() => mql.removeEventListener("change", handler));
+    return () => mql.removeEventListener("change", handler);
   });
   return enterSubmits;
 }
@@ -166,38 +165,41 @@ function CommentForm(props: CommentFormProps) {
   const text = () => FORM_TEXT[props.comment ? "edit" : "compose"];
   let textRef: HTMLTextAreaElement | undefined;
   // The saved text: "" for the compose box; for an edit, the stored text, and
-  // undefined until it loads.
-  const [saved, setSaved] = createSignal<string | undefined>(props.comment ? undefined : "");
+  // undefined until it loads. The mode is fixed for the form's life (an edit
+  // and the compose box are two forms), so the seed is a one-time snapshot.
+  const [saved, setSaved] = createSignal<string | undefined>(
+    untrack(() => (props.comment ? undefined : "")),
+  );
   const [loadError, setLoadError] = createSignal<string>();
   const [value, setValue] = createSignal("");
   const loaded = () => saved() !== undefined;
   const length = createMemo(() => hygieneLength(value()));
   // An effect, so the edit loads its text when it opens, and again when the
   // row's `mtime` moves (Decision 1). Only the latest load applies.
+  // The compute reads all that the load needs: an effect callback reads no
+  // signal.
   let loads = 0;
   createEffect(
-    on(
-      () => props.comment?.mtime,
-      () => {
-        const comment = props.comment;
-        if (!comment) return;
-        const thisLoad = ++loads;
-        props.thread.source(comment.id).then(
-          (next) => {
-            if (thisLoad !== loads) return;
-            batch(() => {
-              if (value() === (saved() ?? "")) setValue(next);
-              setSaved(next);
-              setLoadError(undefined);
-            });
-          },
-          (e: unknown) => {
-            if (thisLoad === loads)
-              setLoadError(e instanceof Error ? e.message : "Could not load the Comment");
-          },
-        );
-      },
-    ),
+    () => {
+      const comment = props.comment;
+      return comment && { id: comment.id, mtime: comment.mtime, source: props.thread.source };
+    },
+    (edit) => {
+      if (!edit) return;
+      const thisLoad = ++loads;
+      edit.source(edit.id).then(
+        (next) => {
+          if (thisLoad !== loads) return;
+          if (value() === (saved() ?? "")) setValue(next);
+          setSaved(next);
+          setLoadError(undefined);
+        },
+        (e: unknown) => {
+          if (thisLoad === loads)
+            setLoadError(e instanceof Error ? e.message : "Could not load the Comment");
+        },
+      );
+    },
   );
   // An edit has a Draft while its loaded text differs from the saved
   // Comment; the compose box while its text is not blank.
@@ -229,7 +231,8 @@ function CommentForm(props: CommentFormProps) {
       if (props.comment) await props.thread.update(props.comment.id, value());
       else await props.thread.add(value());
     },
-    fallbackError: text().error,
+    // The mode is fixed for the form's life, so the text is a snapshot.
+    fallbackError: untrack(() => text().error),
     onSaved: () => {
       setValue(saved() ?? "");
       props.onClose?.();
@@ -265,7 +268,11 @@ function CommentForm(props: CommentFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} on:keydown={handleKeyDown} class="space-y-2">
+    <form
+      ref={(el) => el.addEventListener("keydown", handleKeyDown)}
+      onSubmit={handleSubmit}
+      class="space-y-2"
+    >
       <ErrorAlert error={form.error() ?? loadError()} />
       <label for={props.id} class={props.comment ? "sr-only" : "block font-medium"}>
         {props.comment ? FORM_TEXT.edit.label : props.label}
@@ -279,7 +286,7 @@ function CommentForm(props: CommentFormProps) {
         disabled={!loaded()}
         placeholder={loaded() ? undefined : "Loading…"}
         aria-describedby={enterSubmits() ? `${hintId()} ${countId()}` : countId()}
-        aria-invalid={length() > COMMENT_MAX_LENGTH}
+        aria-invalid={length() > COMMENT_MAX_LENGTH ? "true" : "false"}
         value={value()}
         onInput={(e) => setValue(e.currentTarget.value)}
         class="theme-input text-base"
@@ -331,10 +338,12 @@ interface CommentItemProps {
  */
 function CommentItem(props: CommentItemProps) {
   const [editing, setEditing] = createSignal(false);
-  // After the edit closes, focus returns to its Edit button (#214).
+  // After the edit closes, focus returns to its Edit button (#214). The close
+  // shows the button again at the flush, so the focus waits for it.
   let editRef: HTMLButtonElement | undefined;
   const closeEdit = () => {
     setEditing(false);
+    flush();
     editRef?.focus();
   };
   // Only the Owner edits: a logoff closes an open edit.
@@ -428,7 +437,7 @@ function CommentItem(props: CommentItemProps) {
  */
 export default function CommentThread(props: CommentThreadProps) {
   return (
-    <DraftScopeContext.Provider value={props.thread.draftScope}>
+    <DraftScopeContext value={props.thread.draftScope}>
       <Show when={props.loggedIn}>
         <CommentForm
           id={`${props.id}-compose`}
@@ -466,6 +475,6 @@ export default function CommentThread(props: CommentThreadProps) {
           </Show>
         )}
       </Show>
-    </DraftScopeContext.Provider>
+    </DraftScopeContext>
   );
 }

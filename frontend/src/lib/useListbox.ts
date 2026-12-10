@@ -37,7 +37,7 @@ export function useListbox<T>(options: UseListboxOptions<T>) {
 
   const listboxProps = {
     role: "listbox" as const,
-    tabIndex: 0,
+    tabindex: 0,
     get "aria-label"() {
       return options.label;
     },
@@ -105,7 +105,7 @@ export function useListbox<T>(options: UseListboxOptions<T>) {
 
   // The option index that shows the focus ring, or -1 when the listbox is not
   // being navigated by keyboard — the ring is keyboard-modality only (#38).
-  // Internal: the ring reaches the DOM only through `getOptionProps().classList`.
+  // Internal: the ring reaches the DOM only through `getOptionProps().class`.
   const ringIndex = () => (focusVisible() ? focusedIndex() : -1);
 
   // Resolve the picked index back to its item before handing it to the caller,
@@ -115,23 +115,30 @@ export function useListbox<T>(options: UseListboxOptions<T>) {
     if (item !== undefined) options.onSelect(item, index);
   }
 
-  function getOptionProps(index: number) {
+  // `base` is the card's own classes for the option. An element takes one
+  // `class`, so the seam joins them with its paint.
+  function getOptionProps(index: number, base: string) {
     return {
       id: `${prefix}-option-${index}`,
       role: "option" as const,
-      tabIndex: -1 as const,
+      tabindex: -1 as const,
+      // Solid 2 removes an attribute whose value is `false`, so the ARIA state
+      // is the string.
       get "aria-selected"() {
-        return selectedIndex() === index;
+        return selectedIndex() === index ? ("true" as const) : ("false" as const);
       },
       // The seam owns the option paint (#37 highlight, #38 keyboard-only ring):
       // one place decides it, so a fix is verified once, not per card.
-      get classList() {
+      get class(): [string, Record<string, boolean>] {
         const ring = ringIndex() === index;
-        return {
-          "bg-(--theme-highlight)": selectedIndex() === index,
-          "ring-2": ring,
-          "ring-(--theme-accent)": ring,
-        };
+        return [
+          base,
+          {
+            "bg-(--theme-highlight)": selectedIndex() === index,
+            "ring-2": ring,
+            "ring-(--theme-accent)": ring,
+          },
+        ];
       },
       onClick() {
         select(index);

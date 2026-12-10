@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeAll } from "vite-plus/test";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { A, MemoryRouter, Route } from "@solidjs/router";
 import userEvent from "@testing-library/user-event";
-import { createSignal, Show } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
 import { createDraftGuard, createDraftScope, type DraftGuard } from "~/lib/createDraftGuard";
-import { stubDialogModal } from "~/lib/test-utils";
+import { memoryRouter, stubDialogModal } from "~/lib/test-utils";
 import {
   DraftGuardContext,
   DraftGuardProvider,
@@ -56,19 +55,19 @@ function renderDraftForm(
       ...overrides,
     });
     return (
-      <form on:keydown={form.keydown}>
+      <form ref={(el) => el.addEventListener("keydown", form.keydown)}>
         <input aria-label="Text" />
       </form>
     );
   }
   render(() => (
-    <DraftGuardContext.Provider value={guard}>
-      <DraftScopeContext.Provider value={scope}>
+    <DraftGuardContext value={guard}>
+      <DraftScopeContext value={scope}>
         <Show when={open()}>
           <Form />
         </Show>
-      </DraftScopeContext.Provider>
-    </DraftGuardContext.Provider>
+      </DraftScopeContext>
+    </DraftGuardContext>
   ));
   const input = () => screen.getByRole("textbox", { name: "Text" });
   return {
@@ -93,28 +92,34 @@ describe("useDraftForm (#270)", () => {
     const { guard, form, scope, setDirty, setOpen, resolve } = renderDraftForm();
     expect(guard.hasDraftIn(scope)).toBe(true);
     setDirty(false);
+    flush();
     expect(guard.hasDraftIn(scope)).toBe(false);
 
     const done = form.submit();
+    flush();
     expect(form.pending()).toBe(true);
     expect(guard.busyIn(scope)).toBe(true);
     resolve("saved");
+    flush();
     await done;
     expect(form.pending()).toBe(false);
     expect(guard.busyIn(scope)).toBe(false);
 
     void form.submit();
     setOpen(false);
+    flush();
     expect(guard.busyIn()).toBe(false);
   });
 
   it("a Cancel with a Draft asks first; Discard runs the Cancel's step, and the unmount shows no notice", () => {
     const { guard, form, close, open } = renderDraftForm();
     form.cancel();
+    flush();
     expect(guard.pending()).toBe(true);
     expect(close).not.toHaveBeenCalled();
 
     guard.confirmMove();
+    flush();
     expect(close).toHaveBeenCalledOnce();
     expect(open()).toBe(false);
     expect(guard.hasDraft()).toBe(false);
@@ -124,7 +129,9 @@ describe("useDraftForm (#270)", () => {
   it("a Cancel without a Draft runs the Cancel's step at once", () => {
     const { guard, form, close, setDirty } = renderDraftForm();
     setDirty(false);
+    flush();
     form.cancel();
+    flush();
     expect(close).toHaveBeenCalledOnce();
     expect(guard.pending()).toBe(false);
   });
@@ -137,8 +144,10 @@ describe("useDraftForm (#270)", () => {
       expect(fireEvent.keyDown(input(), { key: "Escape" }), "default prevented").toBe(false);
       expect(guard.pending()).toBe(true);
       guard.cancelMove();
+      flush();
 
       setDirty(false);
+      flush();
       fireEvent.keyDown(input(), { key: "Escape" });
       expect(close).toHaveBeenCalledOnce();
       expect(outside, "a document listener does not hear it").not.toHaveBeenCalled();
@@ -163,6 +172,7 @@ describe("useDraftForm (#270)", () => {
   it("Escape does nothing while the write is in flight", () => {
     const { guard, form, close, input } = renderDraftForm();
     void form.submit();
+    flush();
     expect(fireEvent.keyDown(input(), { key: "Escape" })).toBe(true);
     expect(guard.pending()).toBe(false);
     expect(close).not.toHaveBeenCalled();
@@ -171,6 +181,7 @@ describe("useDraftForm (#270)", () => {
   it("an IME Escape is no Cancel: isComposing, and Safari's keyCode 229 (#251)", () => {
     const { guard, close, setDirty, input } = renderDraftForm();
     setDirty(false);
+    flush();
     expect(fireEvent.keyDown(input(), { key: "Escape", isComposing: true })).toBe(true);
     expect(fireEvent.keyDown(input(), { key: "Escape", isComposing: false, keyCode: 229 })).toBe(
       true,
@@ -190,6 +201,7 @@ describe("useDraftForm (#270)", () => {
     expect(close).not.toHaveBeenCalled();
 
     setUseOther(false);
+    flush();
     fireEvent.keyDown(input(), { key: "Escape" });
     expect(guard.pending(), "the Cancel asks").toBe(true);
   });
@@ -203,8 +215,11 @@ describe("useDraftForm (#270)", () => {
   it("a write that ends after the form unmounts changes nothing in the form", async () => {
     const { form, setOpen, resolve, onSaved } = renderDraftForm();
     const done = form.submit();
+    flush();
     setOpen(false);
+    flush();
     resolve("saved");
+    flush();
     await done;
     expect(onSaved).not.toHaveBeenCalled();
   });
@@ -213,14 +228,17 @@ describe("useDraftForm (#270)", () => {
     const { guard, form, reject, onSaved } = renderDraftForm();
     let done = form.submit();
     reject(new Error("The back-end refused it"));
+    flush();
     await done;
     expect(form.error()).toBe("The back-end refused it");
     expect(guard.hasDraft()).toBe(true);
     expect(onSaved).not.toHaveBeenCalled();
 
     done = form.submit();
+    flush();
     expect(form.error(), "a new write clears the error").toBeNull();
     reject("not an Error");
+    flush();
     await done;
     expect(form.error()).toBe("Could not save");
   });
@@ -228,22 +246,29 @@ describe("useDraftForm (#270)", () => {
   it("a saved write ends the Draft until the form is clean, then runs onSaved (#187)", async () => {
     const { guard, form, resolve, onSaved, setDirty, setRerun } = renderDraftForm();
     const done = form.submit();
+    flush();
     resolve("saved");
+    flush();
     await done;
     expect(onSaved).toHaveBeenCalledExactlyOnceWith("saved");
     expect(guard.hasDraft()).toBe(false);
     setRerun(1);
+    flush();
     expect(guard.hasDraft(), "a re-run does not report it again").toBe(false);
 
     setDirty(false);
+    flush();
     setDirty(true);
+    flush();
     expect(guard.hasDraft(), "a new change has a Draft again").toBe(true);
   });
 
   it("a write that resolves to undefined is a saved write", async () => {
     const { guard, form, resolve, onSaved } = renderDraftForm();
     const done = form.submit();
+    flush();
     resolve(undefined);
+    flush();
     await done;
     expect(onSaved).toHaveBeenCalledExactlyOnceWith(undefined);
     expect(guard.hasDraft()).toBe(false);
@@ -261,26 +286,30 @@ describe("DraftGuardProvider — a route move during a write (#214)", () => {
     function Form() {
       guard = useDraftGuard();
       form = useDraftForm({ dirty: () => true, write, fallbackError: "Could not save" });
-      return <A href="/about">About</A>;
+      return <a href="/about">About</a>;
     }
+    const { Router } = memoryRouter([
+      { path: "/", component: Form },
+      { path: "/about", component: () => <h1>About page</h1> },
+    ]);
     render(() => (
-      <MemoryRouter root={(props) => <DraftGuardProvider>{props.children}</DraftGuardProvider>}>
-        <Route path="/" component={Form} />
-        <Route path="/about" component={() => <h1>About page</h1>} />
-      </MemoryRouter>
+      <Router>{(props) => <DraftGuardProvider>{props.children}</DraftGuardProvider>}</Router>
     ));
     const user = userEvent.setup();
     const done = form.submit();
+    flush();
 
     await user.click(screen.getByRole("link", { name: "About" }));
     expect(screen.queryByRole("heading", { name: "About page" })).toBeNull();
     expect(guard.pending(), "no question").toBe(false);
     const unload = new Event("beforeunload", { cancelable: true });
-    window.dispatchEvent(unload);
+    fireEvent(window, unload);
+    flush();
     expect(unload.defaultPrevented).toBe(true);
 
     // After the write, the same move asks: a failed write keeps the Draft.
     reject(new Error("The back-end refused it"));
+    flush();
     await done;
     await user.click(screen.getByRole("link", { name: "About" }));
     expect(guard.pending()).toBe(true);

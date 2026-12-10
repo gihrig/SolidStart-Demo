@@ -6,7 +6,7 @@ import type {
   LogoffPayload,
   PublicRpc,
 } from "~/types/backend";
-import { isServer } from "solid-js/web";
+import { isServer } from "@solidjs/web";
 import { isRpcError } from "~/types/backend";
 
 // The browser posts to its own origin: the HTTPS edge routes `/api/*` to the

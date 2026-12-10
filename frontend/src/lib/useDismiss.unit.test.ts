@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { useDismiss } from "./useDismiss";
 
 function pressKey(key: string) {
@@ -59,47 +59,53 @@ describe("useDismiss", () => {
       });
     });
 
+    // The writes run outside the root, as from an event handler: Solid 2
+    // rejects a write in an owned scope. A write applies at `flush()`.
     test("respects signal reactivity for active guard", () => {
-      createRoot((dispose) => {
-        const onDismiss = vi.fn();
-        const [active, setActive] = createSignal(false);
+      const onDismiss = vi.fn();
+      const [active, setActive] = createSignal(false);
+      const dispose = createRoot((d) => {
         useDismiss(onDismiss, active);
-
-        pressKey("Escape");
-        expect(onDismiss).not.toHaveBeenCalled();
-
-        setActive(true);
-        pressKey("Escape");
-        expect(onDismiss).toHaveBeenCalledOnce();
-
-        setActive(false);
-        pressKey("Escape");
-        expect(onDismiss).toHaveBeenCalledOnce();
-
-        dispose();
+        return d;
       });
+
+      pressKey("Escape");
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      setActive(true);
+      flush();
+      pressKey("Escape");
+      expect(onDismiss).toHaveBeenCalledOnce();
+
+      setActive(false);
+      flush();
+      pressKey("Escape");
+      expect(onDismiss).toHaveBeenCalledOnce();
+
+      dispose();
     });
 
     test("multiple instances coexist independently", () => {
-      createRoot((dispose) => {
-        const first = vi.fn();
-        const second = vi.fn();
-        const [firstActive, setFirstActive] = createSignal(true);
-
+      const first = vi.fn();
+      const second = vi.fn();
+      const [firstActive, setFirstActive] = createSignal(true);
+      const dispose = createRoot((d) => {
         useDismiss(first, firstActive);
         useDismiss(second, () => true);
-
-        pressKey("Escape");
-        expect(first).toHaveBeenCalledOnce();
-        expect(second).toHaveBeenCalledOnce();
-
-        setFirstActive(false);
-        pressKey("Escape");
-        expect(first).toHaveBeenCalledOnce();
-        expect(second).toHaveBeenCalledTimes(2);
-
-        dispose();
+        return d;
       });
+
+      pressKey("Escape");
+      expect(first).toHaveBeenCalledOnce();
+      expect(second).toHaveBeenCalledOnce();
+
+      setFirstActive(false);
+      flush();
+      pressKey("Escape");
+      expect(first).toHaveBeenCalledOnce();
+      expect(second).toHaveBeenCalledTimes(2);
+
+      dispose();
     });
   });
 
@@ -157,24 +163,27 @@ describe("useDismiss", () => {
     });
 
     test("activates and deactivates with signal", () => {
-      createRoot((dispose) => {
-        const onDismiss = vi.fn();
-        const [active, setActive] = createSignal(false);
+      const onDismiss = vi.fn();
+      const [active, setActive] = createSignal(false);
+      const dispose = createRoot((d) => {
         useDismiss(onDismiss, active, () => container);
-
-        clickOn(outside);
-        expect(onDismiss).not.toHaveBeenCalled();
-
-        setActive(true);
-        clickOn(outside);
-        expect(onDismiss).toHaveBeenCalledOnce();
-
-        setActive(false);
-        clickOn(outside);
-        expect(onDismiss).toHaveBeenCalledOnce();
-
-        dispose();
+        return d;
       });
+
+      clickOn(outside);
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      setActive(true);
+      flush();
+      clickOn(outside);
+      expect(onDismiss).toHaveBeenCalledOnce();
+
+      setActive(false);
+      flush();
+      clickOn(outside);
+      expect(onDismiss).toHaveBeenCalledOnce();
+
+      dispose();
     });
   });
 

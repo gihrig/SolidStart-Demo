@@ -42,5 +42,9 @@ export function createRpcAction<TArgs, TResult>(
     }
   };
 
-  return { run, pending, error, reset: () => setError(null) };
+  const reset = () => {
+    setError(null);
+  };
+
+  return { run, pending, error, reset };
 }

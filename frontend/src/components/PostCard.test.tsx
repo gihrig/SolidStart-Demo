@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, waitFor, within } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import { createDraftGuard, createDraftScope, type DraftGuard } from "~/lib/createDraftGuard";
 import { stubDialogModal } from "~/lib/test-utils";
@@ -201,6 +201,7 @@ describe("<PostCard /> — Add Caption (#121)", () => {
     expect(input()).toBeInTheDocument();
 
     setCurrent({ ...post, id: 2 });
+    flush();
     await waitFor(() => expect(input()).toBeNull());
     expect(screen.getByText(caption.text)).toBeInTheDocument();
   });
@@ -211,7 +212,7 @@ describe("<PostCard /> — Add Caption (#121)", () => {
     render(() => {
       guard = createDraftGuard();
       return (
-        <DraftGuardContext.Provider value={guard}>
+        <DraftGuardContext value={guard}>
           <PostCard
             draftScopes={DRAFT_SCOPES}
             post={post}
@@ -219,7 +220,7 @@ describe("<PostCard /> — Add Caption (#121)", () => {
             loggedIn
             captionsLoaded
           />
-        </DraftGuardContext.Provider>
+        </DraftGuardContext>
       );
     });
     await user.click(addButton()!);
@@ -236,6 +237,7 @@ describe("<PostCard /> — Add Caption (#121)", () => {
     expect(guard.pending()).toBe(true);
     expect(input()).toHaveValue("  draft");
     guard.confirmMove();
+    flush();
     expect(input()).toBeNull();
     expect(guard.hasDraft()).toBe(false);
     expect(guard.notice()).toBeUndefined();
@@ -250,6 +252,7 @@ describe("<PostCard /> — Add Caption (#121)", () => {
 
     // A `posts` poke refetches the list: a new object for the same Post.
     setCurrent({ ...post });
+    flush();
     expect(input()).toHaveValue("draft");
   });
 });
@@ -263,7 +266,7 @@ describe("<PostCard /> — a Draft keeps the Add Caption form open (#271)", () =
     const [shown, setShown] = createSignal<CaptionView | undefined>();
     const guard = createDraftGuard();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
+      <DraftGuardContext value={guard}>
         <PostCard
           draftScopes={DRAFT_SCOPES}
           post={post}
@@ -272,7 +275,7 @@ describe("<PostCard /> — a Draft keeps the Add Caption form open (#271)", () =
           captionsLoaded
           addCaption={addCaption}
         />
-      </DraftGuardContext.Provider>
+      </DraftGuardContext>
     ));
     return { user, guard, setShown };
   }
@@ -283,6 +286,7 @@ describe("<PostCard /> — a Draft keeps the Add Caption form open (#271)", () =
     await user.type(input()!, "draft");
 
     setShown(caption);
+    flush();
     expect(input(), "the form stays").toHaveValue("draft");
     expect(guard.hasDraft(), "its Draft stays").toBe(true);
     expect(guard.notice(), "no notice").toBeUndefined();
@@ -295,6 +299,7 @@ describe("<PostCard /> — a Draft keeps the Add Caption form open (#271)", () =
     const { setShown } = renderWithoutCaption();
     expect(input()).toBeInTheDocument();
     setShown(caption);
+    flush();
     expect(input()).toBeNull();
     expect(screen.getByText(caption.text)).toBeInTheDocument();
   });
@@ -303,10 +308,12 @@ describe("<PostCard /> — a Draft keeps the Add Caption form open (#271)", () =
     const { user, guard, setShown } = renderWithoutCaption();
     await user.type(input()!, "draft");
     setShown(caption);
+    flush();
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(guard.pending()).toBe(true);
     guard.confirmMove();
+    flush();
     expect(input()).toBeNull();
     expect(screen.getByText(caption.text)).toBeInTheDocument();
     expect(guard.notice()).toBeUndefined();
@@ -324,9 +331,11 @@ describe("<PostCard /> — a Draft keeps the Add Caption form open (#271)", () =
 
     // The poke of the new Caption can arrive before the write's result.
     setShown(caption);
+    flush();
     expect(input(), "the form stays while it writes").toHaveValue("Mine");
     expect(addCaption).toHaveBeenCalledWith(post.id, "Mine");
     answer({ ...caption, id: 2, text: "Mine" });
+    flush();
     await waitFor(() => expect(input()).toBeNull());
     expect(screen.getByText(caption.text)).toBeInTheDocument();
     expect(guard.hasDraft()).toBe(false);
@@ -847,6 +856,7 @@ describe("<PostCard /> — the Comments panel (#124)", () => {
 
     // A `posts` poke refetches the list: a new object for the same Post.
     setShown({ ...post, commentCount: 3 });
+    flush();
     expect(screen.getByRole("textbox", { name: "Post Comment" })).toHaveValue("draft");
   });
 });
@@ -1117,7 +1127,7 @@ describe("<PostCard /> — the Owner's edits (#187)", () => {
     const captionOwner = fakeOwner<string>({ save: onUpdateCaption });
     const guard = createDraftGuard();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
+      <DraftGuardContext value={guard}>
         <PostCard
           draftScopes={DRAFT_SCOPES}
           loggedIn
@@ -1128,7 +1138,7 @@ describe("<PostCard /> — the Owner's edits (#187)", () => {
           postOwner={postOwner}
           captionOwner={captionOwner}
         />
-      </DraftGuardContext.Provider>
+      </DraftGuardContext>
     ));
     return {
       user: userEvent.setup(),
@@ -1186,6 +1196,7 @@ describe("<PostCard /> — the Owner's edits (#187)", () => {
     expect(guard.pending()).toBe(true);
     expect(captionEdit.open()).toBe(true);
     guard.confirmMove();
+    flush();
     expect(captionEdit.open()).toBe(false);
     expect(button("Edit Caption by Lisa")).toHaveFocus();
   });

@@ -20,31 +20,35 @@ import ConfirmDialog from "~/components/ConfirmDialog";
 
 /** The app's one Draft guard. Without a provider, the pass-through guard: a
  *  component test without the app shell behaves as before the guard. A test
- *  provides its own with `<DraftGuardContext.Provider value={guard}>`. */
+ *  provides its own with `<DraftGuardContext value={guard}>`. */
 export const DraftGuardContext = createContext<DraftGuard>(passThroughGuard);
 
 /** The scope of the forms under it (ADR-0030). Without a provider, a form has
- *  no scope, so only a move with no scope asks about its Draft. */
-export const DraftScopeContext = createContext<DraftScope | undefined>(undefined);
+ *  no scope (`null`), so only a move with no scope asks about its Draft. A
+ *  context whose default is `undefined` has no default in Solid 2. */
+export const DraftScopeContext = createContext<DraftScope | null>(null);
 
 /**
- * The app's Draft guard (ADR-0030), in `app.tsx` inside the Router. It shares
+ * The app's Draft guard (ADR-0030), in `App.tsx` inside the Router. It shares
  * one guard, routes every in-app route move through it (`useBeforeLeave`), and
  * shows the confirm dialog and the forced-discard notice.
  */
 export const DraftGuardProvider: ParentComponent = (props) => {
   const guard = createDraftGuard();
-  // A route move with a Draft waits for the dialog; "Discard" retries it past
-  // this check. While any form writes, `attempt` refuses it with no question
-  // (#214).
+  // A route move with a Draft waits for the dialog. "Discard" drops the
+  // Drafts, then retries the move through every listener: this check then
+  // passes, and a later listener (the New Post close) sees the move. While any
+  // form writes, `attempt` refuses it with no question (#214).
+  // `hasDraftIn` reads the Drafts as they are now: `hasDraft` lags a write
+  // until the flush, and "Discard" retries in the same handler.
   useBeforeLeave((e) => {
-    if (e.defaultPrevented || !(guard.hasDraft() || guard.busyIn())) return;
+    if (e.defaultPrevented || !(guard.hasDraftIn() || guard.busyIn())) return;
     e.preventDefault();
-    guard.attempt(() => e.retry(true));
+    guard.attempt(() => e.retry());
   });
 
   return (
-    <DraftGuardContext.Provider value={guard}>
+    <DraftGuardContext value={guard}>
       {props.children}
       <ConfirmDialog
         open={guard.pending()}
@@ -60,7 +64,7 @@ export const DraftGuardProvider: ParentComponent = (props) => {
         confirmLabel="OK"
         onConfirm={guard.dismissNotice}
       />
-    </DraftGuardContext.Provider>
+    </DraftGuardContext>
   );
 };
 
@@ -102,15 +106,17 @@ interface Draft {
  */
 function useDraft(options: DraftOptions): Draft {
   const guard = useDraftGuard();
-  const scope = useContext(DraftScopeContext);
+  const scope = useContext(DraftScopeContext) ?? undefined;
   const key = Symbol("draft");
   let cleared = false;
-  createEffect(() => {
-    const dirty = options.dirty();
+  createEffect(options.dirty, (dirty) => {
     if (!dirty) cleared = false;
     guard.report(key, dirty && !cleared, scope);
   });
-  createEffect(() => guard.reportBusy(key, options.busy?.() ?? false, scope));
+  createEffect(
+    () => options.busy?.() ?? false,
+    (busy) => guard.reportBusy(key, busy, scope),
+  );
   // A Draft that an own delete released (`guard.release`) ends here too, with no
   // notice.
   onCleanup(() => {

@@ -1,14 +1,15 @@
 import {
+  createDeferred,
   createEffect,
   createMemo,
-  createResource,
   createSignal,
-  on,
+  flush,
+  refresh,
   untrack,
   type Accessor,
   type Signal,
 } from "solid-js";
-import { isServer } from "solid-js/web";
+import { isServer } from "@solidjs/web";
 import {
   createDraftScope,
   passThroughGuard,
@@ -195,10 +196,10 @@ const inCategory = (post: PostView, category: JediCategory): boolean =>
  * and Event names the Post scope, and a Caption pick names the Caption scope.
  * Each Comment thread makes its own scope under the scope of its parent.
  *
- * The Captions resource sits here, keyed on the Post shown: the memo of the
- * Caption edit reads the Captions when the module starts. A resource outside
+ * The Captions read sits here, keyed on the Post shown: the memo of the
+ * Caption edit reads the Captions when the module starts. A read outside
  * would need a late binding, the ordering trap that #191 D1 removed. The Posts
- * resource stays with the parent view-model, whose fetcher calls `checkPosts` before the
+ * read stays with the parent view-model, whose fetch calls `checkPosts` before the
  * view sees the new list.
  */
 export function createSelection(deps: SelectionDeps): SelectionState {
@@ -301,26 +302,34 @@ export function createSelection(deps: SelectionDeps): SelectionState {
   };
 
   // Each result carries the Post id it was fetched for, so even an empty list
-  // belongs to one Post (#185 review).
-  const [topCaptions, { refetch: refetchCaptions }] = createResource(
-    () => selectedPost()?.id,
-    async (postId) => {
-      const captions = await calls.listCaptions(postId);
-      if (!isServer) untrack(() => noteDeletedCaption(postId, captions));
-      return { postId, captions };
+  // belongs to one Post (#185 review). The load runs the cause check before the
+  // view sees the new list. The check reads the Caption shown when the list
+  // lands, once: it is a step of the load, not an input of it.
+  const loadCaptions = async (postId: number) => {
+    const captions = await calls.listCaptions(postId);
+    if (!isServer) untrack(() => noteDeletedCaption(postId, captions));
+    return { postId, captions };
+  };
+  // A deferred memo with a loading value never suspends: a suspending read here
+  // re-triggered the route's boundary on every Post re-key, reconciling the
+  // route subtree and blurring the focused sidebar listbox to <body> (#35). It
+  // also holds no change: while it reloads it keeps the PREVIOUS Post's
+  // Captions, for the whole network round trip (#118). So only Captions of the
+  // Post shown count; while the new Post's Captions load, there are none
+  // (`undefined`), never stale ones. Match on the result's Post id, not on each
+  // Caption's: `[].every(...)` is true, so the last Post's empty list would pass
+  // as this Post's "none".
+  const topCaptions = createDeferred<{ postId: number; captions: CaptionView[] } | undefined>(
+    () => {
+      const postId = selectedPost()?.id;
+      return postId === undefined ? undefined : loadCaptions(postId);
     },
+    { loadingValue: undefined },
   );
-  // Read `.latest`, not `topCaptions()`: a suspending read here re-triggered
-  // Suspense on every Post re-key, reconciling the route subtree and blurring
-  // the focused sidebar listbox to <body> (#35). `.latest` is non-suspending,
-  // but during a refetch it still holds the PREVIOUS Post's Captions — for the
-  // whole network round trip (#118). So only Captions of the Post shown count;
-  // while the new Post's Captions load, there are none (`undefined`), never
-  // stale ones. Match on the result's Post id, not on each Caption's:
-  // `[].every(...)` is true, so the last Post's empty list would pass as this
-  // Post's "none".
+  // A failed reload surfaces where the Captions are read, not as a rejection.
+  const refetchCaptions = () => refresh(topCaptions);
   const selectedPostCaptions = (): CaptionView[] | undefined => {
-    const result = topCaptions.latest;
+    const result = topCaptions();
     return result?.postId === selectedPost()?.id ? result?.captions : undefined;
   };
   const winningCaption = () => selectedPostCaptions()?.[0];
@@ -360,7 +369,7 @@ export function createSelection(deps: SelectionDeps): SelectionState {
   ): EditState => {
     // A memo, so a refetched subject with the same id does not close the edit.
     const shown = createMemo(shownId);
-    createEffect(on(shown, () => setOpenOn(undefined), { defer: true }));
+    createEffect(shown, () => setOpenOn(undefined), { defer: true });
     return {
       open: () => openOn() !== undefined && openOn() === shown(),
       setOpen: (open) => setOpenOn(open ? shown() : undefined),
@@ -402,19 +411,22 @@ export function createSelection(deps: SelectionDeps): SelectionState {
   // When the Post card moves off a Post that is no longer in the selected
   // Category, and the User did not change the Category, the live region says
   // why (#187).
+  // The compute reads all that the callback needs: an effect callback reads no
+  // signal.
   createEffect(
-    on(
-      () => [selectedPost()?.id, categoryIndex()] as const,
-      ([id, index], prev) => {
-        if (!prev) return;
-        const [prevId, prevIndex] = prev;
-        if (prevId === undefined || id === prevId || index !== prevIndex) return;
-        const category = filterCategory(index);
-        const left = posts()?.find((p) => p.id === prevId);
-        if (!category || !left || inCategory(left, category)) return;
-        announce(leftCategoryAnnouncement(category.name));
-      },
-    ),
+    () => ({
+      id: selectedPost()?.id,
+      index: categoryIndex(),
+      category: filterCategory(categoryIndex()),
+      list: posts(),
+    }),
+    (now, prev) => {
+      if (!prev) return;
+      if (prev.id === undefined || now.id === prev.id || now.index !== prev.index) return;
+      const left = now.list?.find((p) => p.id === prev.id);
+      if (!now.category || !left || inCategory(left, now.category)) return;
+      announce(leftCategoryAnnouncement(now.category.name));
+    },
   );
   // A held Caption that is not in its Post's list was deleted (#187): a forced
   // discard of the Drafts on it, in its edit and in its Comments panel.
@@ -475,6 +487,9 @@ export function createSelection(deps: SelectionDeps): SelectionState {
       !changes.categoryIds.includes(category.id);
     if (dropsCategory) {
       selectPost(id);
+      // A read lags its write until the flush: the Category change reads the
+      // picked Post.
+      flush();
       setSelectedCategory(0);
     }
     await calls.updatePost(id, changes);

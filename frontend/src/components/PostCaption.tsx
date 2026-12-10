@@ -61,7 +61,7 @@ export default function PostCaption(props: PostCaptionProps) {
       <Switch fallback={<p class="text-5xl font-hero">{props.caption?.text ?? ""}</p>}>
         <Match when={props.editing && props.caption?.id} keyed>
           {(id) => (
-            <DraftScopeContext.Provider value={props.captionScope}>
+            <DraftScopeContext value={props.captionScope}>
               <CaptionForm
                 caption={props.caption}
                 autofocus
@@ -69,7 +69,7 @@ export default function PostCaption(props: PostCaptionProps) {
                 onSaved={props.onEditClose}
                 onCancel={props.onEditClose}
               />
-            </DraftScopeContext.Provider>
+            </DraftScopeContext>
           )}
         </Match>
         <Match when={showForm()}>

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vite-plus/test";
-import { render, screen, within, waitFor } from "@solidjs/testing-library";
+import { fireEvent, render, screen, within, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal, Suspense } from "solid-js";
+import { createSignal, flush, Loading } from "solid-js";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import { createDraftGuard, createDraftScope } from "~/lib/createDraftGuard";
 import { stubDialogModal } from "~/lib/test-utils";
@@ -83,16 +83,16 @@ describe("<PostDialog />", () => {
     expect(form.getByRole("checkbox", { name: "Animals" })).toBeTruthy();
   });
 
-  it("opens under a <Suspense> while the Categories load (#123)", async () => {
-    // The Post edit renders inside the route's <Suspense>. A suspending read
+  it("opens under a <Loading> while the Categories load (#123)", async () => {
+    // The Post edit renders inside the route's <Loading>. A suspending read
     // would swap the route for the fallback, which jumps the page to the top
     // and drops the open dialog.
     let answer!: (categories: JediCategory[]) => void;
     categoryListMock.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
     render(() => (
-      <Suspense fallback="Loading">
+      <Loading fallback="Loading">
         <PostDialog api={api} />
-      </Suspense>
+      </Loading>
     ));
 
     expect(screen.queryByText("Loading")).toBeNull();
@@ -100,6 +100,7 @@ describe("<PostDialog />", () => {
     expect(dialog.open).toBe(true);
 
     answer(CATEGORIES);
+    flush();
     expect(await within(dialog).findByRole("checkbox", { name: "Animals" })).toBeTruthy();
     expect(dialog.open).toBe(true);
   });
@@ -171,9 +172,10 @@ describe("<PostDialog />", () => {
     // browser close opens the dialog again.
     expect(form.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true);
     const esc = new Event("cancel", { cancelable: true });
-    dialog.dispatchEvent(esc);
+    fireEvent(dialog, esc);
     expect(esc.defaultPrevented).toBe(true);
     dialog.close();
+    flush();
     expect(dialog.open).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
 
@@ -209,11 +211,13 @@ describe("<PostDialog />", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
 
     const esc = new Event("cancel", { cancelable: true });
-    dialog.dispatchEvent(esc);
+    fireEvent(dialog, esc);
     expect(esc.defaultPrevented, "the parent component closes it, not the browser").toBe(true);
     expect(onClose).toHaveBeenCalledTimes(2);
 
     dialog.close();
+
+    flush();
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 });
@@ -226,9 +230,9 @@ describe("<PostDialog /> — the edit mode (#187)", () => {
     const onClose = vi.fn();
     const guard = createDraftGuard();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
+      <DraftGuardContext value={guard}>
         <PostDialog api={api} post={shown()} onSave={onSave} onClose={onClose} />
-      </DraftGuardContext.Provider>
+      </DraftGuardContext>
     ));
     const dialog = screen.getByRole("dialog") as HTMLDialogElement;
     return {
@@ -264,18 +268,23 @@ describe("<PostDialog /> — the edit mode (#187)", () => {
     await user.click(form.getByRole("button", { name: "Cancel" }));
     expect(guard.pending()).toBe(true);
     guard.cancelMove();
+    flush();
 
     const esc = new Event("cancel", { cancelable: true });
-    dialog.dispatchEvent(esc);
+    fireEvent(dialog, esc);
     expect(esc.defaultPrevented).toBe(true);
     expect(guard.pending()).toBe(true);
     guard.cancelMove();
+    flush();
 
     dialog.close();
+
+    flush();
     expect(dialog.open, "the dialog opens again").toBe(true);
     expect(guard.pending()).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
     guard.confirmMove();
+    flush();
     expect(onClose).toHaveBeenCalledOnce();
     expect(guard.hasDraft()).toBe(false);
   });
@@ -312,6 +321,7 @@ describe("<PostDialog /> — the edit mode (#187)", () => {
     await user.type(input(form, "Photographer"), "!");
     await user.click(form.getByRole("button", { name: "Cancel" }));
     guard.confirmMove();
+    flush();
     expect(guard.hasDraft()).toBe(false);
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -322,6 +332,7 @@ describe("<PostDialog /> — the edit mode (#187)", () => {
     await user.type(input(form, "Title"), "Mine");
 
     setShown({ ...CREATED, title: "Theirs", imageAlt: "A remote cat" });
+    flush();
 
     expect(input(form, "Title").value).toBe("Mine");
     expect(input(form, "Image description").value).toBe("A remote cat");
@@ -351,9 +362,9 @@ describe("<PostDialog /> — the New Post Draft (#214)", () => {
     const guard = createDraftGuard();
     const onClose = vi.fn();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
+      <DraftGuardContext value={guard}>
         <PostDialog api={api} onClose={onClose} />
-      </DraftGuardContext.Provider>
+      </DraftGuardContext>
     ));
     const dialog = screen.getByRole("dialog") as HTMLDialogElement;
     return { user: userEvent.setup(), dialog, form: within(dialog), guard, onClose };

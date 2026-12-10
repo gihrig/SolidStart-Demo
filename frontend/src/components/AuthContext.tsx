@@ -1,8 +1,8 @@
 import {
   createContext,
   useContext,
+  createDeferred,
   createSignal,
-  createResource,
   type Accessor,
   type ParentComponent,
 } from "solid-js";
@@ -44,22 +44,29 @@ export const AuthProvider: ParentComponent = (props) => {
 
   // Nav identity (ADR-0011, #119): the logged-in User's profile. `get_profile`
   // needs a login, so the source is the login username — no fetch while logged
-  // out, and a new fetch per login. The fetcher logs and absorbs a failure:
+  // out, and a new fetch per login. The fetch logs and absorbs a failure:
   // AuthProvider sits above every error boundary, so a thrown profile error would
   // crash the app, while a missing profile only falls back to the username.
-  // `.latest` is a non-suspending read — the nav reads it outside <Suspense>.
-  const [profile, { mutate: setProfile }] = createResource(
-    () => (isAuthenticated() ? username() : undefined),
-    () =>
-      jediApi.profile.get().catch((err: unknown) => {
+  // The nav reads it outside <Loading>, so it never suspends: the loading value
+  // is the answer until the first fetch lands, and a later fetch keeps the last
+  // answer until the new one lands. A logoff drops the source, so the profile
+  // is undefined at once, and a next login never shows the logged-off User's.
+  const profile = createDeferred(
+    () => {
+      if (!isAuthenticated() || username() === null) return undefined;
+      // The async wrapper turns a synchronous throw into a rejection, so the
+      // `.catch` absorbs it too.
+      return (async () => jediApi.profile.get())().catch((err: unknown) => {
         console.warn("[AuthContext] Profile load failed:", err);
         return undefined;
-      }),
+      });
+    },
+    { loadingValue: undefined },
   );
   const displayName = () =>
-    isAuthenticated() ? (profile.latest?.name ?? username() ?? undefined) : undefined;
-  const avatarUrl = () => (isAuthenticated() ? profile.latest?.avatarUrl : undefined);
-  const userId = () => (isAuthenticated() ? profile.latest?.id : undefined);
+    isAuthenticated() ? (profile()?.name ?? username() ?? undefined) : undefined;
+  const avatarUrl = () => (isAuthenticated() ? profile()?.avatarUrl : undefined);
+  const userId = () => (isAuthenticated() ? profile()?.id : undefined);
 
   // The pending + error choreography is owned by createRpcAction; the success
   // step runs inside so auth state is set only on success. `login` stays void —
@@ -87,13 +94,11 @@ export const AuthProvider: ParentComponent = (props) => {
     } finally {
       setIsAuthenticated(false);
       setUsername(null);
-      // Drop the logged-off User's profile, so a next login never shows it.
-      setProfile(undefined);
     }
   };
 
   return (
-    <AuthContext.Provider
+    <AuthContext
       value={{
         isAuthenticated,
         username,
@@ -108,7 +113,7 @@ export const AuthProvider: ParentComponent = (props) => {
       }}
     >
       {props.children}
-    </AuthContext.Provider>
+    </AuthContext>
   );
 };
 

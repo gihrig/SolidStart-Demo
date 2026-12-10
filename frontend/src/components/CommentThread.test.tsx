@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, waitFor, within, fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
-import { createStore, reconcile } from "solid-js/store";
+import { createSignal, createStore, flush, reconcile } from "solid-js";
 import { createDraftGuard, createDraftScope, type DraftGuard } from "~/lib/createDraftGuard";
 import type { CommentThreadState } from "~/lib/jedi/createCommentThread";
 import { trustedUrl } from "~/lib/sanitizeUrl";
@@ -40,7 +39,10 @@ const later = (time: string) => new Date(Date.parse(time) + 1000).toISOString();
 function fakeThread(initial: CommentView[] | undefined) {
   const [state, setState] = createStore<{ rows?: CommentView[] }>({ rows: initial });
   const setComments = (rows: CommentView[] | undefined) =>
-    setState("rows", rows && state.rows ? reconcile(rows, { key: "id" }) : rows);
+    setState((draft) => {
+      if (rows && draft.rows) reconcile(rows, "id")(draft.rows);
+      else draft.rows = rows;
+    });
   const [error, setError] = createSignal<string>();
   let nextId = 100;
   const thread: CommentThreadState = {
@@ -60,7 +62,10 @@ function fakeThread(initial: CommentView[] | undefined) {
         ),
       );
     }),
+    // The read lands after a microtask, as a back-end call does: the form calls
+    // it from an effect callback, which reads no state.
     source: vi.fn(async (id: number) => {
+      await Promise.resolve();
       const row = state.rows?.find((c) => c.id === id);
       if (!row) throw new Error("Comment not found");
       return row.contentHtml.replace(/^<p>|<\/p>$/g, "");
@@ -114,6 +119,7 @@ describe("<CommentThread />", () => {
     render(() => <CommentThread id="t" thread={thread} composeLabel="Post Comment" />);
     expect(screen.getByText("Loading Comments…")).toBeInTheDocument();
     setComments([]);
+    flush();
     expect(screen.getByText("No Comments yet")).toBeInTheDocument();
   });
 
@@ -121,6 +127,7 @@ describe("<CommentThread />", () => {
     const { thread, setError } = fakeThread([]);
     render(() => <CommentThread id="t" thread={thread} composeLabel="Post Comment" />);
     setError("Could not load the Comments");
+    flush();
     expect(screen.getByRole("alert")).toHaveTextContent("Could not load the Comments");
   });
 
@@ -209,6 +216,7 @@ describe("<CommentThread />", () => {
 
     await user.type(composeBox(), "draft");
     setComments([comment(1, 3, "first"), comment(2, 3, "pushed")]);
+    flush();
 
     expect(composeBox()).toHaveValue("draft");
   });
@@ -397,6 +405,7 @@ describe("<CommentThread /> — the Comment row (#125)", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 
     resolve("**mine**");
+    flush();
     await waitFor(() => expect(editBox).toBeEnabled());
     expect(editBox).toHaveValue("**mine**");
     expect(editBox).not.toHaveAttribute("placeholder");
@@ -431,6 +440,7 @@ describe("<CommentThread /> — the Comment row (#125)", () => {
     // A remote edit moves the row's `mtime`, and its reload fails.
     vi.mocked(thread.source).mockRejectedValueOnce(new Error("Network down"));
     setComments([comment(1, 2, "theirs", { mtime: "2026-10-10T12:05:00Z" })]);
+    flush();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Network down");
     expect(save, "a save would overwrite the unseen remote edit").toBeDisabled();
@@ -439,6 +449,7 @@ describe("<CommentThread /> — the Comment row (#125)", () => {
 
     // The next `mtime` move loads the text again.
     setComments([comment(1, 2, "theirs again", { mtime: "2026-10-10T12:06:00Z" })]);
+    flush();
     await waitFor(() => expect(save).toBeEnabled());
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(editBox).toHaveValue("mine!");
@@ -476,9 +487,9 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
     const result = render(() => {
       guard = createDraftGuard();
       return (
-        <DraftGuardContext.Provider value={guard}>
+        <DraftGuardContext value={guard}>
           <CommentThread id="t" thread={thread} composeLabel="Post Comment" loggedIn userId={2} />
-        </DraftGuardContext.Provider>
+        </DraftGuardContext>
       );
     });
     return { guard, ...result };
@@ -494,8 +505,10 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
     await user.type(composeBox(), "hello");
     expect(guard.hasDraft()).toBe(true);
     guard.attempt(() => {}, thread.draftScope);
+    flush();
     expect(guard.pending(), "the Draft is in the panel's scope").toBe(true);
     guard.cancelMove();
+    flush();
 
     await user.click(screen.getByRole("button", { name: "Add Comment" }));
     await waitFor(() => expect(composeBox()).toHaveValue(""));
@@ -518,6 +531,7 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
     await user.click(editCancel());
     expect(guard.pending(), "Cancel asks first (#214)").toBe(true);
     guard.confirmMove();
+    flush();
     expect(guard.hasDraft(), "Discard discards it").toBe(false);
     expect(guard.notice()).toBeUndefined();
   });
@@ -532,12 +546,14 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
 
     // The Owner saves other text in another tab: the row's `mtime` moves.
     setComments([comment(1, 2, "theirs", { mtime: "2026-10-10T12:05:00Z" })]);
+    flush();
     await waitFor(() => expect(thread.source).toHaveBeenCalledTimes(2));
     expect(editBox, "a changed edit keeps the user's text").toHaveValue("mine!");
     expect(guard.hasDraft()).toBe(true);
 
     // The Owner saves the same text in another tab.
     setComments([comment(1, 2, "mine!", { mtime: "2026-10-10T12:06:00Z" })]);
+    flush();
     await waitFor(() =>
       expect(guard.hasDraft(), "the text now equals the saved Comment").toBe(false),
     );
@@ -551,6 +567,7 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
     const editBox = await openEdit(user);
 
     setComments([comment(1, 2, "edited elsewhere", { mtime: "2026-10-10T12:05:00Z" })]);
+    flush();
 
     await waitFor(() => expect(editBox).toHaveValue("edited elsewhere"));
     expect(guard.hasDraft()).toBe(false);
@@ -566,6 +583,7 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
     await user.click(screen.getByRole("button", { name: "Edit Comment" }));
     expect(guard.hasDraft()).toBe(false);
     resolve("mine");
+    flush();
 
     await waitFor(() =>
       expect(screen.getByRole("textbox", { name: "Edit your Comment" })).toHaveValue("mine"),
@@ -581,6 +599,7 @@ describe("<CommentThread /> — Drafts (ADR-0030)", () => {
 
     // The Owner deletes it in another tab: the removal Event drops the row.
     setComments([]);
+    flush();
 
     expect(guard.hasDraft()).toBe(false);
     expect(guard.notice()).toBe("This Comment was deleted. Your unsaved changes were discarded.");
@@ -591,7 +610,7 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
   function renderGuarded(thread: CommentThreadState, onClosePanel?: () => void) {
     const guard = createDraftGuard();
     render(() => (
-      <DraftGuardContext.Provider value={guard}>
+      <DraftGuardContext value={guard}>
         <CommentThread
           id="t"
           thread={thread}
@@ -600,7 +619,7 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
           loggedIn
           userId={2}
         />
-      </DraftGuardContext.Provider>
+      </DraftGuardContext>
     ));
     return { guard, user: userEvent.setup() };
   }
@@ -615,12 +634,14 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
     await user.click(editCancel());
     expect(guard.pending()).toBe(true);
     guard.cancelMove();
+    flush();
     expect(editBox()).toHaveValue("mine!");
 
     await user.click(editBox()!);
     await user.keyboard("{Escape}");
     expect(guard.pending()).toBe(true);
     guard.confirmMove();
+    flush();
     expect(editBox()).toBeNull();
   });
 
@@ -649,10 +670,12 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
     await user.click(composeCancel());
     expect(guard.pending()).toBe(true);
     guard.cancelMove();
+    flush();
     expect(composeBox()).toHaveValue("hello");
 
     await user.click(composeCancel());
     guard.confirmMove();
+    flush();
     expect(composeBox()).toHaveValue("");
     expect(guard.hasDraft()).toBe(false);
   });
@@ -677,6 +700,7 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
     await user.type(composeBox(), "hello");
     await user.click(composeCancel());
     guard.confirmMove();
+    flush();
     expect(composeBox()).toHaveFocus();
   });
 
@@ -690,6 +714,7 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
       await user.keyboard("{Escape}");
       expect(guard.pending(), "with a Draft, it asks").toBe(true);
       guard.confirmMove();
+      flush();
       expect(composeBox()).toHaveValue("");
 
       await user.type(composeBox(), "   ");
@@ -739,6 +764,7 @@ describe("<CommentThread /> — Cancel, Escape and focus (#214)", () => {
     await user.type(await openEdit(user), "!");
     await user.click(editCancel());
     guard.confirmMove();
+    flush();
     expect(editButton()).toHaveFocus();
   });
 });
@@ -875,12 +901,14 @@ describe("<CommentThread /> — Enter submits (#246)", () => {
       expect(hint()).toBeInTheDocument();
 
       change(true);
+      flush();
       expect(hint(), "a touch pointer: no hint").toBeNull();
       expect(composeBox()).toHaveAttribute("aria-describedby", "t-compose-count");
       expect(fireEvent.keyDown(composeBox(), { key: "Enter" })).toBe(true);
       expect(thread.add).not.toHaveBeenCalled();
 
       change(false);
+      flush();
       expect(hint(), "a fine pointer again").toBeInTheDocument();
       expect(fireEvent.keyDown(composeBox(), { key: "Enter" })).toBe(false);
       expect(thread.add).toHaveBeenCalledWith("hello");
@@ -943,6 +971,7 @@ describe("<CommentThread /> — Enter submits (#246)", () => {
     await user.type(editBox, "!");
     vi.mocked(thread.source).mockRejectedValueOnce(new Error("Network down"));
     setComments([comment(1, 2, "theirs", { mtime: "2026-10-10T12:05:00Z" })]);
+    flush();
     expect(await screen.findByRole("alert")).toHaveTextContent("Network down");
 
     expect(fireEvent.keyDown(editBox, { key: "Enter" })).toBe(false);

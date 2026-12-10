@@ -1,5 +1,5 @@
-import { batch, createResource, createSignal, untrack, type Accessor } from "solid-js";
-import { isServer } from "solid-js/web";
+import { createMemo, createSignal, refresh, untrack, type Accessor } from "solid-js";
+import { isServer } from "@solidjs/web";
 import { passThroughGuard, type DraftGuard } from "~/lib/createDraftGuard";
 import { jediApi, type JediApi } from "~/lib/jedi/jedi-api";
 import { createLikeState } from "~/lib/jedi/createLikeState";
@@ -17,7 +17,7 @@ import type { JediCategory, Like, PostView, HeroView } from "~/types/jedi";
 export type { EditState, OwnerWrites, PostCardScopes } from "~/lib/jedi/createSelection";
 
 /**
- * The Jedi page's view-model: it owns the route's four data resources and the
+ * The Jedi page's view-model: it owns the route's four data reads and the
  * derivations over them, exposing a small accessor interface. The route reads
  * these accessors and renders — no data orchestration in the markup — so the
  * derivations are exercisable at this seam without rendering the DOM, the same
@@ -32,7 +32,7 @@ export type { EditState, OwnerWrites, PostCardScopes } from "~/lib/jedi/createSe
  * owns both (#271): the picks, the Post hold, the Caption hold, the guarded
  * moves, the change causes (#187), the User's own writes (`postOwner`,
  * `captionOwner`, `addCaption`, #283), the Draft scopes and the live region
- * (`announcement`). This view-model keeps the Posts resource, whose load runs
+ * (`announcement`). This view-model keeps the Posts read, whose load runs
  * the selection's cause check before the view sees the new list. The New Post
  * dialog sits above the route, so the route tells this view-model of the
  * User's own create (`postCreated`): it refetches the Posts at once (#283).
@@ -126,22 +126,28 @@ export function createJediPage(deps: CreateJediPageDeps = {}): JediPage {
   const guard = deps.guard ?? passThroughGuard;
   const [selectedCategory, setSelectedCategoryIndex] = createSignal(0);
 
-  const [realCategories] = createResource(() => api.categories.list());
+  const realCategories = createMemo(() => api.categories.list());
   // Each load finds the cause of a change before the view sees the new list:
   // a form that the change unmounts then has no Draft (#187). Only in the
   // browser: an Event reaches no server render, and on the server a read after
   // the `await` can meet another request's render context. The check runs
-  // after the `await`, so `checkPosts` below exists by then.
-  const [postsResource, { refetch: refetchPosts }] = createResource(async () => {
+  // after the `await`, so `checkPosts` below exists by then. It reads the Post
+  // shown when the list lands, once: it is a step of the load, not an input.
+  // The first load has no Post shown, and a read of the Posts then would meet
+  // this load still in flight, so only a reload runs the check.
+  let loaded = false;
+  const loadPosts = async (): Promise<PostView[]> => {
     const list = await api.posts.list();
-    if (!isServer) untrack(() => checkPosts(list));
+    if (!isServer && loaded) untrack(() => checkPosts(list));
+    loaded = true;
     return list;
-  });
-  // The first load reads `postsResource()`, so the route's <Suspense> (and SSR)
-  // waits for the Posts. After that, read `.latest`: a refetch (a `posts` poke,
-  // e.g. a Post Like) must not suspend again, or the app's <Suspense> swaps the
-  // whole route for its fallback, which looks like a page reload (#123).
-  const posts = (): PostView[] | undefined => postsResource.latest ?? postsResource();
+  };
+  // The first load suspends, so the route's <Loading> (and SSR) waits for the
+  // Posts. A refetch (a `posts` poke, e.g. a Post Like) re-asks quietly: the
+  // boundary keeps the shown list, so the route is not swapped for its
+  // fallback, which would look like a page reload (#123).
+  const posts = createMemo<PostView[]>(() => loadPosts());
+  const refetchPosts = () => refresh(posts);
 
   const categories = (): JediCategory[] | undefined => {
     const list = realCategories();
@@ -244,14 +250,10 @@ export function createJediPage(deps: CreateJediPageDeps = {}): JediPage {
     setOpen: (open) => {
       if (!open || !other.open()) thread.setOpen(open);
       else
-        guard.attempt(
-          () =>
-            batch(() => {
-              thread.setOpen(true);
-              other.setOpen(false);
-            }),
-          other.draftScope,
-        );
+        guard.attempt(() => {
+          thread.setOpen(true);
+          other.setOpen(false);
+        }, other.draftScope);
     },
   });
   const postComments = openAlone(postThread, captionThread);
@@ -285,7 +287,7 @@ export function createJediPage(deps: CreateJediPageDeps = {}): JediPage {
     connectCaptionThread(feed);
   };
 
-  const [hero] = createResource(() => api.hero.get());
+  const hero = createMemo(() => api.hero.get());
 
   return {
     ...shown,

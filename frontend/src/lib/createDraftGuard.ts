@@ -1,5 +1,5 @@
-import { batch, createSignal, getOwner, onCleanup, type Accessor } from "solid-js";
-import { isServer } from "solid-js/web";
+import { createSignal, flush, getOwner, onCleanup, type Accessor } from "solid-js";
+import { isServer } from "@solidjs/web";
 
 /** A group of forms that one move closes, such as the forms in one panel. A
  *  scope can sit under a parent scope: a guard call that names a scope also
@@ -131,21 +131,29 @@ export function createDraftGuard(): DraftGuard {
   // The Drafts that an own delete released (`release`), until it fails or the
   // form ends its Draft.
   const released = new Map<symbol, DraftScope | undefined>();
-  const [hasDraft, setHasDraft] = createSignal(false);
+  // A form reports its Draft when it unmounts too, and a cleanup is an owned
+  // scope, so the state that a report writes opts in to that write.
+  const [hasDraft, setHasDraft] = createSignal(false, { ownedWrite: true });
   // Each change of `drafts`, so a read of the Drafts in a scope is reactive
   // (#214).
-  const [draftsChanged, setDraftsChanged] = createSignal(undefined, { equals: false });
+  const [draftsChanged, setDraftsChanged] = createSignal(undefined, {
+    equals: false,
+    ownedWrite: true,
+  });
   // Each writing form's key, and the form's scope (#214).
   const busy = new Map<symbol, DraftScope | undefined>();
   // The move sits in an object: a bare function given to a setter runs as an
   // updater. A move names its scope, or one form's `key` (a Cancel).
-  const [pendingMove, setPendingMove] = createSignal<{
-    run: () => void;
-    scope?: DraftScope;
-    key?: symbol;
-    message?: string;
-  }>();
-  const [notice, setNotice] = createSignal<string>();
+  const [pendingMove, setPendingMove] = createSignal<
+    | {
+        run: () => void;
+        scope?: DraftScope;
+        key?: symbol;
+        message?: string;
+      }
+    | undefined
+  >(undefined, { ownedWrite: true });
+  const [notice, setNotice] = createSignal<string | undefined>(undefined, { ownedWrite: true });
 
   let listening = false;
   const sync = () => {
@@ -196,20 +204,22 @@ export function createDraftGuard(): DraftGuard {
     else close();
   };
 
-  // One batch: the view never sees the state between the drop and the move,
-  // such as the Post shown when a dropped Draft ends its Post hold. A Cancel's close
-  // runs after the batch: it moves focus, which needs the closed form gone and
-  // the confirm dialog closed.
+  // Writes in one handler commit together, so the view never sees the state
+  // between the drop and the move, such as the Post shown when a dropped Draft
+  // ends its Post hold. A Cancel's close runs after a flush: it moves focus,
+  // which needs the closed form gone and the confirm dialog closed.
   const confirmMove = (): void => {
     const move = pendingMove();
     if (!move) return;
-    batch(() => {
-      setPendingMove(undefined);
-      for (const key of move.key ? [move.key] : draftsIn(move.scope)) drafts.delete(key);
-      sync();
-      if (!move.key) move.run();
-    });
-    if (move.key) move.run();
+    setPendingMove(undefined);
+    for (const key of move.key ? [move.key] : draftsIn(move.scope)) drafts.delete(key);
+    sync();
+    if (!move.key) {
+      move.run();
+      return;
+    }
+    flush();
+    move.run();
   };
 
   const discard = (key: symbol, message: string): void => {
@@ -221,12 +231,10 @@ export function createDraftGuard(): DraftGuard {
   const discardIn = (scope: DraftScope | undefined, message: string): boolean => {
     const keys = draftsIn(scope);
     if (keys.length === 0) return false;
-    batch(() => {
-      for (const key of keys) drafts.delete(key);
-      sync();
-      setPendingMove(undefined);
-      setNotice(message);
-    });
+    for (const key of keys) drafts.delete(key);
+    sync();
+    setPendingMove(undefined);
+    setNotice(message);
     return true;
   };
 

@@ -28,8 +28,10 @@ export default function TopCaptionsCard(props: TopCaptionsCardProps) {
         <For each={props.captions() ?? []}>
           {(c, index) => (
             <li
-              class="flex items-center cursor-pointer w-full p-2 rounded outline-none hover:bg-(--theme-hover-bg) transition-colors duration-150"
-              {...getOptionProps(index())}
+              {...getOptionProps(
+                index(),
+                "flex items-center cursor-pointer w-full p-2 rounded outline-none hover:bg-(--theme-hover-bg) transition-colors duration-150",
+              )}
             >
               <div class="mr-1">
                 <Avatar

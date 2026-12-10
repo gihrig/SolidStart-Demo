@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, fireEvent } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JediCategory } from "~/types/jedi";
 import CategoriesCard from "./CategoriesCard";
 
@@ -56,8 +56,9 @@ describe("<CategoriesCard />", () => {
     ));
     const listbox = screen.getByRole("listbox", { name: "Categories" });
     listbox.focus();
-    listbox.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    listbox.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    flush();
+    fireEvent.keyDown(listbox, { key: "ArrowDown" });
+    fireEvent.keyDown(listbox, { key: "Enter" });
     expect(selected()).toBe(1);
   });
 

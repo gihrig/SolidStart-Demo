@@ -41,7 +41,7 @@ export default function LikeControl(props: LikeControlProps) {
           onClick={() => props.onToggle()}
           disabled={!props.like}
           class="theme-button disabled:opacity-50"
-          aria-pressed={props.like?.liked ?? false}
+          aria-pressed={props.like?.liked ? "true" : "false"}
           aria-label={props.label}
         >
           Like

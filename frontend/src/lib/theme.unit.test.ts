@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { getRequestEvent } from "solid-js/web";
+import { getRequestEvent } from "@solidjs/web";
 import { isSameOrigin, parseTheme, saveTheme, themeCookie, themeFromCookies } from "./theme";
 
-// `getRequestEvent` is the only import theme.ts takes from solid-js/web. Not
+// `getRequestEvent` is the only import theme.ts takes from @solidjs/web. Not
 // loading the original keeps a second copy of Solid out of the registry.
-vi.mock("solid-js/web", () => ({ getRequestEvent: vi.fn() }));
+vi.mock("@solidjs/web", () => ({ getRequestEvent: vi.fn() }));
 
 describe("parseTheme", () => {
   it.each(["system", "light", "dark"])("keeps %s", (value) => {

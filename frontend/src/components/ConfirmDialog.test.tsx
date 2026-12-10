@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from "vite-plus/test";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { stubDialogModal } from "~/lib/test-utils";
 import ConfirmDialog from "./ConfirmDialog";
 
@@ -32,9 +32,11 @@ describe("<ConfirmDialog />", () => {
     const { setOpen } = renderConfirm();
     expect(shown()).toBeNull();
     setOpen(true);
+    flush();
     expect(dialog().open).toBe(true);
     expect(dialog()).toHaveAccessibleName("You have unsaved changes. Discard them?");
     setOpen(false);
+    flush();
     expect(shown()).toBeNull();
   });
 
@@ -46,11 +48,14 @@ describe("<ConfirmDialog />", () => {
     try {
       const { setOpen } = renderConfirm();
       setOpen(true);
+      flush();
       const first = dialog();
       setOpen(false);
+      flush();
       expect(close).toHaveBeenCalledOnce();
       expect(close.mock.contexts[0]).toBe(first);
       setOpen(true);
+      flush();
       expect(dialog()).not.toBe(first);
     } finally {
       close.mockRestore();
@@ -60,6 +65,7 @@ describe("<ConfirmDialog />", () => {
   it("focuses the cancel button, the default", () => {
     const { setOpen } = renderConfirm();
     setOpen(true);
+    flush();
     expect(screen.getByRole("button", { name: "Keep editing" })).toHaveFocus();
   });
 
@@ -67,10 +73,12 @@ describe("<ConfirmDialog />", () => {
     const user = userEvent.setup();
     const { setOpen, onConfirm, onCancel } = renderConfirm();
     setOpen(true);
+    flush();
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(onCancel).toHaveBeenCalledOnce();
 
     setOpen(true);
+    flush();
     await user.click(screen.getByRole("button", { name: "Discard" }));
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(shown()).toBeNull();
@@ -79,6 +87,7 @@ describe("<ConfirmDialog />", () => {
   it("treats Escape as cancel, and the parent component closes it", () => {
     const { setOpen, onConfirm, onCancel } = renderConfirm();
     setOpen(true);
+    flush();
     // A browser fires `cancel` on Escape.
     const notClosed = fireEvent(dialog(), new Event("cancel", { cancelable: true }));
     expect(notClosed, "the dialog does not close itself").toBe(false);
