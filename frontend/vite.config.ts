@@ -16,6 +16,10 @@ export default defineConfig({
   // Start mode adds no `~` alias, so the config names it (ADR-0010 for the
   // bindings).
   resolve: { alias: { "~": src, "~backend-bindings": bindings } },
+  // The HTTPS edge (root Caddyfile) proxies the pages to port 3000. SolidStart
+  // set that port; start mode keeps Vite's default, 5173. `strictPort` makes a
+  // busy port an error, not a silent move that the edge cannot reach.
+  server: { port: 3000, strictPort: true },
   plugins: [
     // MDX compiles to JSX first; the Solid plugin then compiles that JSX, so
     // this plugin must run before it. The provider maps Markdown tags to
