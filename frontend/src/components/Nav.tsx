@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, flush, For, Show } from "solid-js";
 import { useIsRouting, useLocation } from "@solidjs/router";
 import { keepDialogFocus } from "~/lib/keepDialogFocus";
 import { focusRouteContent } from "~/lib/routeContent";
@@ -87,8 +87,11 @@ export default function Nav() {
     profileMenu.toggle();
     setLoginOpen(true);
   };
+  // The flush removes the modal dialog first: while it is open, the page
+  // outside it is inert and takes no focus.
   const closeLogin = () => {
     setLoginOpen(false);
+    flush();
     profileTriggerRef?.focus();
   };
   // Log Out closes the menu (#248). Focus goes to the Profile menu button first:
