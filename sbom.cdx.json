@@ -26107,66 +26107,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40cacheable/memory@2.2.0?package-id=ee2108a29160c18a",
-      "type": "library",
-      "name": "@cacheable/memory",
-      "version": "2.2.0",
-      "cpe": "cpe:2.3:a:\\@cacheable\\/memory:\\@cacheable\\/memory:2.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40cacheable/memory@2.2.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40cacheable/utils@2.5.0?package-id=09aa1e37afa2defa",
-      "type": "library",
-      "name": "@cacheable/utils",
-      "version": "2.5.0",
-      "cpe": "cpe:2.3:a:\\@cacheable\\/utils:\\@cacheable\\/utils:2.5.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40cacheable/utils@2.5.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/%40emnapi/core@1.11.1?package-id=6f0edd8d6750624d",
       "type": "library",
       "name": "@emnapi/core",
@@ -26379,352 +26319,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:\\@emnapi\\/wasi:\\@emnapi\\/wasi_threads:1.2.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint-community/eslint-utils@4.10.1?package-id=16eb2ae9ab981aa0",
-      "type": "library",
-      "name": "@eslint-community/eslint-utils",
-      "version": "4.10.1",
-      "cpe": "cpe:2.3:a:\\@eslint-community\\/eslint-utils:\\@eslint-community\\/eslint-utils:4.10.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint-community/eslint-utils@4.10.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint-community\\/eslint-utils:\\@eslint_community\\/eslint_utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint_community\\/eslint_utils:\\@eslint-community\\/eslint-utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint_community\\/eslint_utils:\\@eslint_community\\/eslint_utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint-community\\/eslint:\\@eslint-community\\/eslint-utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint-community\\/eslint:\\@eslint_community\\/eslint_utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint_community\\/eslint:\\@eslint-community\\/eslint-utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint_community\\/eslint:\\@eslint_community\\/eslint_utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint:\\@eslint-community\\/eslint-utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint:\\@eslint_community\\/eslint_utils:4.10.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint-community/regexpp@4.12.4?package-id=391276fd9ab87e52",
-      "type": "library",
-      "name": "@eslint-community/regexpp",
-      "version": "4.12.4",
-      "cpe": "cpe:2.3:a:\\@eslint-community\\/regexpp:\\@eslint-community\\/regexpp:4.12.4:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint-community/regexpp@4.12.4",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint-community\\/regexpp:\\@eslint_community\\/regexpp:4.12.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint_community\\/regexpp:\\@eslint-community\\/regexpp:4.12.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint_community\\/regexpp:\\@eslint_community\\/regexpp:4.12.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint:\\@eslint-community\\/regexpp:4.12.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint:\\@eslint_community\\/regexpp:4.12.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint/config-array@0.23.7?package-id=ffbc7fb9d35caa07",
-      "type": "library",
-      "name": "@eslint/config-array",
-      "version": "0.23.7",
-      "cpe": "cpe:2.3:a:\\@eslint\\/config-array:\\@eslint\\/config-array:0.23.7:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config-array:\\@eslint\\/config_array:0.23.7:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config_array:\\@eslint\\/config-array:0.23.7:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config_array:\\@eslint\\/config_array:0.23.7:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config:\\@eslint\\/config-array:0.23.7:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config:\\@eslint\\/config_array:0.23.7:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint/config-helpers@0.7.0?package-id=638f8412b9149342",
-      "type": "library",
-      "name": "@eslint/config-helpers",
-      "version": "0.7.0",
-      "cpe": "cpe:2.3:a:\\@eslint\\/config-helpers:\\@eslint\\/config-helpers:0.7.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint/config-helpers@0.7.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config-helpers:\\@eslint\\/config_helpers:0.7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config_helpers:\\@eslint\\/config-helpers:0.7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config_helpers:\\@eslint\\/config_helpers:0.7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config:\\@eslint\\/config-helpers:0.7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/config:\\@eslint\\/config_helpers:0.7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint/core@1.2.1?package-id=0fea3ea555285050",
-      "type": "library",
-      "name": "@eslint/core",
-      "version": "1.2.1",
-      "cpe": "cpe:2.3:a:\\@eslint\\/core:\\@eslint\\/core:1.2.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint/core@1.2.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint/object-schema@3.0.5?package-id=c3e0b3dedadd2ab8",
-      "type": "library",
-      "name": "@eslint/object-schema",
-      "version": "3.0.5",
-      "cpe": "cpe:2.3:a:\\@eslint\\/object-schema:\\@eslint\\/object-schema:3.0.5:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint/object-schema@3.0.5",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/object-schema:\\@eslint\\/object_schema:3.0.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/object_schema:\\@eslint\\/object-schema:3.0.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/object_schema:\\@eslint\\/object_schema:3.0.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/object:\\@eslint\\/object-schema:3.0.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/object:\\@eslint\\/object_schema:3.0.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40eslint/plugin-kit@0.7.3?package-id=c39b836f60461668",
-      "type": "library",
-      "name": "@eslint/plugin-kit",
-      "version": "0.7.3",
-      "cpe": "cpe:2.3:a:\\@eslint\\/plugin-kit:\\@eslint\\/plugin-kit:0.7.3:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40eslint/plugin-kit@0.7.3",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/plugin-kit:\\@eslint\\/plugin_kit:0.7.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/plugin_kit:\\@eslint\\/plugin-kit:0.7.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/plugin_kit:\\@eslint\\/plugin_kit:0.7.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/plugin:\\@eslint\\/plugin-kit:0.7.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@eslint\\/plugin:\\@eslint\\/plugin_kit:0.7.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -26967,176 +26561,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:\\@formatjs\\/icu:\\@formatjs\\/icu_skeleton_parser:2.1.13:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40humanfs/core@0.19.2?package-id=0bd7f17ee37860b3",
-      "type": "library",
-      "name": "@humanfs/core",
-      "version": "0.19.2",
-      "cpe": "cpe:2.3:a:\\@humanfs\\/core:\\@humanfs\\/core:0.19.2:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40humanfs/core@0.19.2",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40humanfs/node@0.16.8?package-id=3afe386e21644459",
-      "type": "library",
-      "name": "@humanfs/node",
-      "version": "0.16.8",
-      "cpe": "cpe:2.3:a:\\@humanfs\\/node:\\@humanfs\\/node:0.16.8:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40humanfs/node@0.16.8",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40humanfs/types@0.15.0?package-id=c9ee3f814fde0131",
-      "type": "library",
-      "name": "@humanfs/types",
-      "version": "0.15.0",
-      "cpe": "cpe:2.3:a:\\@humanfs\\/types:\\@humanfs\\/types:0.15.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40humanfs/types@0.15.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40humanwhocodes/module-importer@1.0.1?package-id=a1ef138afb662b92",
-      "type": "library",
-      "name": "@humanwhocodes/module-importer",
-      "version": "1.0.1",
-      "cpe": "cpe:2.3:a:\\@humanwhocodes\\/module-importer:\\@humanwhocodes\\/module-importer:1.0.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40humanwhocodes/module-importer@1.0.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@humanwhocodes\\/module-importer:\\@humanwhocodes\\/module_importer:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@humanwhocodes\\/module_importer:\\@humanwhocodes\\/module-importer:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@humanwhocodes\\/module_importer:\\@humanwhocodes\\/module_importer:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@humanwhocodes\\/module:\\@humanwhocodes\\/module-importer:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@humanwhocodes\\/module:\\@humanwhocodes\\/module_importer:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40humanwhocodes/retry@0.4.3?package-id=7189c84740c71de7",
-      "type": "library",
-      "name": "@humanwhocodes/retry",
-      "version": "0.4.3",
-      "cpe": "cpe:2.3:a:\\@humanwhocodes\\/retry:\\@humanwhocodes\\/retry:0.4.3:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40humanwhocodes/retry@0.4.3",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -27645,72 +27069,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0?package-id=a46761086be2fddd",
-      "type": "library",
-      "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
-      "cpe": "cpe:2.3:a:\\@isaacs\\/nonrecursive-glob-match:\\@isaacs\\/nonrecursive-glob-match:1.1.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive-glob-match:\\@isaacs\\/nonrecursive_glob_match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive_glob_match:\\@isaacs\\/nonrecursive-glob-match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive_glob_match:\\@isaacs\\/nonrecursive_glob_match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive-glob:\\@isaacs\\/nonrecursive-glob-match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive-glob:\\@isaacs\\/nonrecursive_glob_match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive_glob:\\@isaacs\\/nonrecursive-glob-match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive_glob:\\@isaacs\\/nonrecursive_glob_match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive:\\@isaacs\\/nonrecursive-glob-match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@isaacs\\/nonrecursive:\\@isaacs\\/nonrecursive_glob_match:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/%40jridgewell/gen-mapping@0.3.13?package-id=27c2644f57fcedd5",
       "type": "library",
       "name": "@jridgewell/gen-mapping",
@@ -27983,66 +27341,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:\\@jridgewell\\/trace:\\@jridgewell\\/trace_mapping:0.3.31:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40keyv/bigmap@1.3.1?package-id=3bebfff64f1bd313",
-      "type": "library",
-      "name": "@keyv/bigmap",
-      "version": "1.3.1",
-      "cpe": "cpe:2.3:a:\\@keyv\\/bigmap:\\@keyv\\/bigmap:1.3.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40keyv/bigmap@1.3.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40keyv/serialize@1.1.1?package-id=b4444d612b9cc4c4",
-      "type": "library",
-      "name": "@keyv/serialize",
-      "version": "1.1.1",
-      "cpe": "cpe:2.3:a:\\@keyv\\/serialize:\\@keyv\\/serialize:1.1.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40keyv/serialize@1.1.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -39539,36 +38837,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40types/esrecurse@4.3.1?package-id=1cdcfd0ae3b92d7b",
-      "type": "library",
-      "name": "@types/esrecurse",
-      "version": "4.3.1",
-      "cpe": "cpe:2.3:a:\\@types\\/esrecurse:\\@types\\/esrecurse:4.3.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40types/esrecurse@4.3.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/%40types/estree-jsx@1.0.5?package-id=b2bbe3d115ace00d",
       "type": "library",
       "name": "@types/estree-jsx",
@@ -39731,56 +38999,6 @@
         {
           "name": "syft:package:metadataType",
           "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/%40types/json-schema@7.0.15?package-id=0d6c9b53ed5cb832",
-      "type": "library",
-      "name": "@types/json-schema",
-      "version": "7.0.15",
-      "cpe": "cpe:2.3:a:\\@types\\/json-schema:\\@types\\/json-schema:7.0.15:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40types/json-schema@7.0.15",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@types\\/json-schema:\\@types\\/json_schema:7.0.15:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@types\\/json_schema:\\@types\\/json-schema:7.0.15:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@types\\/json_schema:\\@types\\/json_schema:7.0.15:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@types\\/json:\\@types\\/json-schema:7.0.15:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@types\\/json:\\@types\\/json_schema:7.0.15:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -43435,36 +42653,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/ajv@6.15.0?package-id=e3ee1e27dbe39c6a",
-      "type": "library",
-      "name": "ajv",
-      "version": "6.15.0",
-      "cpe": "cpe:2.3:a:ajv:ajv:6.15.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/ajv@6.15.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/ajv@8.20.0?package-id=fa0656e721c3cd54",
       "type": "library",
       "name": "ajv",
@@ -44561,36 +43749,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:bun:bun_types:1.4.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/cacheable@2.5.0?package-id=421a4d40df9c9017",
-      "type": "library",
-      "name": "cacheable",
-      "version": "2.5.0",
-      "cpe": "cpe:2.3:a:cacheable:cacheable:2.5.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/cacheable@2.5.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -46139,56 +45297,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/deep-is@0.1.4?package-id=d98f0a8951885e4c",
-      "type": "library",
-      "name": "deep-is",
-      "version": "0.1.4",
-      "cpe": "cpe:2.3:a:deep-is:deep-is:0.1.4:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/deep-is@0.1.4",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:deep-is:deep_is:0.1.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:deep_is:deep-is:0.1.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:deep_is:deep_is:0.1.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:deep:deep-is:0.1.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:deep:deep_is:0.1.4:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/dependency-cruiser@18.9.0?package-id=f0557b3105e957c1",
       "type": "library",
       "name": "dependency-cruiser",
@@ -47521,404 +46629,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/eslint-plugin-playwright@2.12.2?package-id=150e2e58c993cbcb",
-      "type": "library",
-      "name": "eslint-plugin-playwright",
-      "version": "2.12.2",
-      "cpe": "cpe:2.3:a:eslint-plugin-playwright:eslint-plugin-playwright:2.12.2:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/eslint-plugin-playwright@2.12.2",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-plugin-playwright:eslint_plugin_playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_plugin_playwright:eslint-plugin-playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_plugin_playwright:eslint_plugin_playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-plugin:eslint-plugin-playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-plugin:eslint_plugin_playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_plugin:eslint-plugin-playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_plugin:eslint_plugin_playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint-plugin-playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint_plugin_playwright:2.12.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/eslint-scope@9.1.2?package-id=10dd338a1a37df4e",
-      "type": "library",
-      "name": "eslint-scope",
-      "version": "9.1.2",
-      "cpe": "cpe:2.3:a:eslint-scope:eslint-scope:9.1.2:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/eslint-scope@9.1.2",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-scope:eslint_scope:9.1.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_scope:eslint-scope:9.1.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_scope:eslint_scope:9.1.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint-scope:9.1.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint_scope:9.1.2:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/eslint-visitor-keys@3.4.3?package-id=a63542848379e37c",
-      "type": "library",
-      "name": "eslint-visitor-keys",
-      "version": "3.4.3",
-      "cpe": "cpe:2.3:a:eslint-visitor-keys:eslint-visitor-keys:3.4.3:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/eslint-visitor-keys@3.4.3",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-visitor-keys:eslint_visitor_keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor_keys:eslint-visitor-keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor_keys:eslint_visitor_keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-visitor:eslint-visitor-keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-visitor:eslint_visitor_keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor:eslint-visitor-keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor:eslint_visitor_keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint-visitor-keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint_visitor_keys:3.4.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/eslint-visitor-keys@5.0.1?package-id=27f070ff82d25629",
-      "type": "library",
-      "name": "eslint-visitor-keys",
-      "version": "5.0.1",
-      "cpe": "cpe:2.3:a:eslint-visitor-keys:eslint-visitor-keys:5.0.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/eslint-visitor-keys@5.0.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-visitor-keys:eslint_visitor_keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor_keys:eslint-visitor-keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor_keys:eslint_visitor_keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-visitor:eslint-visitor-keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint-visitor:eslint_visitor_keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor:eslint-visitor-keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint_visitor:eslint_visitor_keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint-visitor-keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:eslint:eslint_visitor_keys:5.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/eslint@10.16.0?package-id=6540f71ca00184ec",
-      "type": "library",
-      "name": "eslint",
-      "version": "10.16.0",
-      "cpe": "cpe:2.3:a:eslint:eslint:10.16.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/eslint@10.16.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/espree@11.2.0?package-id=e9b911f399e005f6",
-      "type": "library",
-      "name": "espree",
-      "version": "11.2.0",
-      "cpe": "cpe:2.3:a:espree:espree:11.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/espree@11.2.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/esquery@1.7.0?package-id=bb7d486410c57c10",
-      "type": "library",
-      "name": "esquery",
-      "version": "1.7.0",
-      "cpe": "cpe:2.3:a:esquery:esquery:1.7.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/esquery@1.7.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/esrecurse@4.3.0?package-id=1681767901e070eb",
-      "type": "library",
-      "name": "esrecurse",
-      "version": "4.3.0",
-      "cpe": "cpe:2.3:a:esrecurse:esrecurse:4.3.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/esrecurse@4.3.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/estraverse@5.3.0?package-id=631e77a656ff930d",
-      "type": "library",
-      "name": "estraverse",
-      "version": "5.3.0",
-      "cpe": "cpe:2.3:a:estraverse:estraverse:5.3.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/estraverse@5.3.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/estree-util-attach-comments@3.0.0?package-id=90f359655d422413",
       "type": "library",
       "name": "estree-util-attach-comments",
@@ -48495,36 +47205,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/esutils@2.0.3?package-id=431d39c254e701e7",
-      "type": "library",
-      "name": "esutils",
-      "version": "2.0.3",
-      "cpe": "cpe:2.3:a:esutils:esutils:2.0.3:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/esutils@2.0.3",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/execa@9.6.1?package-id=ccbd08ced57fd5f3",
       "type": "library",
       "name": "execa",
@@ -48743,138 +47423,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:fast:fast_glob:3.3.3:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/fast-json-stable-stringify@2.1.0?package-id=91ff768ec03c86bf",
-      "type": "library",
-      "name": "fast-json-stable-stringify",
-      "version": "2.1.0",
-      "cpe": "cpe:2.3:a:fast-json-stable-stringify:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/fast-json-stable-stringify@2.1.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast-json-stable-stringify:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_json_stable_stringify:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_json_stable_stringify:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast-json-stable:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast-json-stable:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_json_stable:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_json_stable:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast-json:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast-json:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_json:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_json:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast:fast-json-stable-stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast:fast_json_stable_stringify:2.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/fast-levenshtein@2.0.6?package-id=b8e7daaabad6a5fc",
-      "type": "library",
-      "name": "fast-levenshtein",
-      "version": "2.0.6",
-      "cpe": "cpe:2.3:a:fast-levenshtein:fast-levenshtein:2.0.6:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/fast-levenshtein@2.0.6",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast-levenshtein:fast_levenshtein:2.0.6:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_levenshtein:fast-levenshtein:2.0.6:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast_levenshtein:fast_levenshtein:2.0.6:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast:fast-levenshtein:2.0.6:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:fast:fast_levenshtein:2.0.6:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -49247,72 +47795,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/file-entry-cache@11.1.5?package-id=e72c475633741b5e",
-      "type": "library",
-      "name": "file-entry-cache",
-      "version": "11.1.5",
-      "cpe": "cpe:2.3:a:file-entry-cache:file-entry-cache:11.1.5:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/file-entry-cache@11.1.5",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file-entry-cache:file_entry_cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file_entry_cache:file-entry-cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file_entry_cache:file_entry_cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file-entry:file-entry-cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file-entry:file_entry_cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file_entry:file-entry-cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file_entry:file_entry_cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file:file-entry-cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:file:file_entry_cache:11.1.5:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/filesystem-routing@0.5.0?package-id=b214d51387a4fb99",
       "type": "library",
       "name": "filesystem-routing",
@@ -49405,106 +47887,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:fill:fill_range:7.1.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/find-up@5.0.0?package-id=7649529ac9e630ab",
-      "type": "library",
-      "name": "find-up",
-      "version": "5.0.0",
-      "cpe": "cpe:2.3:a:find-up:find-up:5.0.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/find-up@5.0.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:find-up:find_up:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:find_up:find-up:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:find_up:find_up:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:find:find-up:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:find:find_up:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/flat-cache@6.1.23?package-id=fb2f77c595ff2470",
-      "type": "library",
-      "name": "flat-cache",
-      "version": "6.1.23",
-      "cpe": "cpe:2.3:a:flat-cache:flat-cache:6.1.23:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/flat-cache@6.1.23",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:flat-cache:flat_cache:6.1.23:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:flat_cache:flat-cache:6.1.23:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:flat_cache:flat_cache:6.1.23:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:flat:flat-cache:6.1.23:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:flat:flat_cache:6.1.23:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -50011,36 +48393,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/glob-parent@6.0.2?package-id=d668eff3848ec764",
-      "type": "library",
-      "name": "glob-parent",
-      "version": "6.0.2",
-      "cpe": "cpe:2.3:a:gulpjs:glob-parent:6.0.2:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/glob-parent@6.0.2",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/global-directory@4.0.1?package-id=fb0b750aa86b1b43",
       "type": "library",
       "name": "global-directory",
@@ -50083,36 +48435,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:global:global_directory:4.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/globals@17.15.0?package-id=de47cf524bd06bb4",
-      "type": "library",
-      "name": "globals",
-      "version": "17.15.0",
-      "cpe": "cpe:2.3:a:globals:globals:17.15.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/globals@17.15.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -50293,36 +48615,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:has:has_symbols:1.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/hashery@1.5.1?package-id=3011a2ff4a2ab7ea",
-      "type": "library",
-      "name": "hashery",
-      "version": "1.5.1",
-      "cpe": "cpe:2.3:a:hashery:hashery:1.5.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/hashery@1.5.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -50607,66 +48899,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-      "type": "library",
-      "name": "hookified",
-      "version": "1.15.1",
-      "cpe": "cpe:2.3:a:hookified:hookified:1.15.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/hookified@1.15.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7",
-      "type": "library",
-      "name": "hookified",
-      "version": "2.2.0",
-      "cpe": "cpe:2.3:a:hookified:hookified:2.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/hookified@2.2.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/html-encoding-sniffer@7.0.0?package-id=380c2f76e181dde2",
       "type": "library",
       "name": "html-encoding-sniffer",
@@ -50899,36 +49131,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/ignore@5.3.2?package-id=1d617f8a23786f3e",
-      "type": "library",
-      "name": "ignore",
-      "version": "5.3.2",
-      "cpe": "cpe:2.3:a:ignore:ignore:5.3.2:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/ignore@5.3.2",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/ignore@7.0.16?package-id=cdff9787853a113f",
       "type": "library",
       "name": "ignore",
@@ -51067,36 +49269,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:import:import_meta_resolve:4.2.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/imurmurhash@0.1.4?package-id=7ed6e5027a3cb3ec",
-      "type": "library",
-      "name": "imurmurhash",
-      "version": "0.1.4",
-      "cpe": "cpe:2.3:a:imurmurhash:imurmurhash:0.1.4:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/imurmurhash@0.1.4",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -52903,72 +51075,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/json-schema-traverse@0.4.1?package-id=d322cb8b128f0b78",
-      "type": "library",
-      "name": "json-schema-traverse",
-      "version": "0.4.1",
-      "cpe": "cpe:2.3:a:json-schema-traverse:json-schema-traverse:0.4.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/json-schema-traverse@0.4.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-schema-traverse:json_schema_traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_schema_traverse:json-schema-traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_schema_traverse:json_schema_traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-schema:json-schema-traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-schema:json_schema_traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_schema:json-schema-traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_schema:json_schema_traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json:json-schema-traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json:json_schema_traverse:0.4.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/json-schema-traverse@1.0.0?package-id=3e87e32de5a2600f",
       "type": "library",
       "name": "json-schema-traverse",
@@ -53035,104 +51141,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/json-stable-stringify-without-jsonify@1.0.1?package-id=268686c3670180f8",
-      "type": "library",
-      "name": "json-stable-stringify-without-jsonify",
-      "version": "1.0.1",
-      "cpe": "cpe:2.3:a:json-stable-stringify-without-jsonify:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/json-stable-stringify-without-jsonify@1.0.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable-stringify-without-jsonify:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable_stringify_without_jsonify:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable_stringify_without_jsonify:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable-stringify-without:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable-stringify-without:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable_stringify_without:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable_stringify_without:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable-stringify:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable-stringify:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable_stringify:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable_stringify:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json-stable:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json_stable:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json:json-stable-stringify-without-jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:json:json_stable_stringify_without_jsonify:1.0.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/json5@2.2.3?package-id=1ec498ba9aacedb0",
       "type": "library",
       "name": "json5",
@@ -53163,72 +51171,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/keyv@5.6.0?package-id=a70ea17673928a8d",
-      "type": "library",
-      "name": "keyv",
-      "version": "5.6.0",
-      "cpe": "cpe:2.3:a:keyv:keyv:5.6.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/keyv@5.6.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/kleur@3.0.3?package-id=984f67570c27c57d",
       "type": "library",
       "name": "kleur",
       "version": "3.0.3",
       "cpe": "cpe:2.3:a:kleur:kleur:3.0.3:*:*:*:*:*:*:*",
       "purl": "pkg:npm/kleur@3.0.3",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/levn@0.4.1?package-id=a3c579bb12c04b6a",
-      "type": "library",
-      "name": "levn",
-      "version": "0.4.1",
-      "cpe": "cpe:2.3:a:levn:levn:0.4.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/levn@0.4.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -54259,56 +52207,6 @@
         {
           "name": "syft:package:metadataType",
           "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/locate-path@6.0.0?package-id=389d795282ee4fbc",
-      "type": "library",
-      "name": "locate-path",
-      "version": "6.0.0",
-      "cpe": "cpe:2.3:a:locate-path:locate-path:6.0.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/locate-path@6.0.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:locate-path:locate_path:6.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:locate_path:locate-path:6.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:locate_path:locate_path:6.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:locate:locate-path:6.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:locate:locate_path:6.0.0:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -57865,36 +55763,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/minimatch@11.0.10?package-id=409a86989804f45f",
-      "type": "library",
-      "name": "minimatch",
-      "version": "11.0.10",
-      "cpe": "cpe:2.3:a:minimatch_project:minimatch:11.0.10:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/minimatch@11.0.10",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/minimist@1.2.8?package-id=08a4b9bd01a6710f",
       "type": "library",
       "name": "minimist",
@@ -58523,56 +56391,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/natural-compare@1.4.0?package-id=3f2a388dc040205e",
-      "type": "library",
-      "name": "natural-compare",
-      "version": "1.4.0",
-      "cpe": "cpe:2.3:a:natural-compare:natural-compare:1.4.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/natural-compare@1.4.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:natural-compare:natural_compare:1.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:natural_compare:natural-compare:1.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:natural_compare:natural_compare:1.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:natural:natural-compare:1.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:natural:natural_compare:1.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/neosanitize@0.5.1?package-id=8923ca9f3044c83c",
       "type": "library",
       "name": "neosanitize",
@@ -58799,36 +56617,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/optionator@0.9.4?package-id=8d1d4e888b0ecb1a",
-      "type": "library",
-      "name": "optionator",
-      "version": "0.9.4",
-      "cpe": "cpe:2.3:a:optionator:optionator:0.9.4:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/optionator@0.9.4",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/oxc-parser@0.139.0?package-id=be74e0c68afb1bfd",
       "type": "library",
       "name": "oxc-parser",
@@ -58931,106 +56719,6 @@
         {
           "name": "syft:package:metadataType",
           "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/p-limit@3.1.0?package-id=f5ae9db90220aa97",
-      "type": "library",
-      "name": "p-limit",
-      "version": "3.1.0",
-      "cpe": "cpe:2.3:a:p-limit:p-limit:3.1.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/p-limit@3.1.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p-limit:p_limit:3.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p_limit:p-limit:3.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p_limit:p_limit:3.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p:p-limit:3.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p:p_limit:3.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/p-locate@5.0.0?package-id=cda7c5d640c5e851",
-      "type": "library",
-      "name": "p-locate",
-      "version": "5.0.0",
-      "cpe": "cpe:2.3:a:p-locate:p-locate:5.0.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/p-locate@5.0.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p-locate:p_locate:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p_locate:p-locate:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p_locate:p_locate:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p:p-locate:5.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:p:p_locate:5.0.0:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -59227,56 +56915,6 @@
         {
           "name": "syft:package:metadataType",
           "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/path-exists@4.0.0?package-id=68b6da1a51a0f537",
-      "type": "library",
-      "name": "path-exists",
-      "version": "4.0.0",
-      "cpe": "cpe:2.3:a:path-exists:path-exists:4.0.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/path-exists@4.0.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:path-exists:path_exists:4.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:path_exists:path-exists:4.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:path_exists:path_exists:4.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:path:path-exists:4.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:path:path_exists:4.0.0:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -59675,56 +57313,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/prelude-ls@1.2.1?package-id=71661b1ebf8f9385",
-      "type": "library",
-      "name": "prelude-ls",
-      "version": "1.2.1",
-      "cpe": "cpe:2.3:a:prelude-ls:prelude-ls:1.2.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/prelude-ls@1.2.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:prelude-ls:prelude_ls:1.2.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:prelude_ls:prelude-ls:1.2.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:prelude_ls:prelude_ls:1.2.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:prelude:prelude-ls:1.2.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:prelude:prelude_ls:1.2.1:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/pretty-format@27.5.1?package-id=a555aefba59ff3e6",
       "type": "library",
       "name": "pretty-format",
@@ -60007,36 +57595,6 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:puppeteer:puppeteer_core:26.0.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/qified@0.10.1?package-id=12a13e9c0b601b10",
-      "type": "library",
-      "name": "qified",
-      "version": "0.10.1",
-      "cpe": "cpe:2.3:a:qified:qified:0.10.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/qified@0.10.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
         },
         {
           "name": "syft:location:0:path",
@@ -63997,56 +61555,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/type-check@0.4.0?package-id=c34db7c94c2c79eb",
-      "type": "library",
-      "name": "type-check",
-      "version": "0.4.0",
-      "cpe": "cpe:2.3:a:type-check:type-check:0.4.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/type-check@0.4.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:type-check:type_check:0.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:type_check:type-check:0.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:type_check:type_check:0.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:type:type-check:0.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:type:type_check:0.4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/type-fest@5.10.0?package-id=5922b735bab0b103",
       "type": "library",
       "name": "type-fest",
@@ -65005,36 +62513,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/uri-js@4.4.1?package-id=b851b228217d37ef",
-      "type": "library",
-      "name": "uri-js",
-      "version": "4.4.1",
-      "cpe": "cpe:2.3:a:garycourt:uri-js:4.4.1:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/uri-js@4.4.1",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/verkit@0.5.0?package-id=5c253479f6617dd3",
       "type": "library",
       "name": "verkit",
@@ -65763,36 +63241,6 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/word-wrap@1.2.5?package-id=39e5553d1d821e7a",
-      "type": "library",
-      "name": "word-wrap",
-      "version": "1.2.5",
-      "cpe": "cpe:2.3:a:word-wrap_project:word-wrap:1.2.5:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/word-wrap@1.2.5",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
       "bom-ref": "pkg:npm/wrap-ansi@9.0.2?package-id=2b175ba6b4dc8527",
       "type": "library",
       "name": "wrap-ansi",
@@ -66101,56 +63549,6 @@
         {
           "name": "syft:package:metadataType",
           "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:location:0:path",
-          "value": "/frontend/yarn.lock"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:npm/yocto-queue@0.1.0?package-id=b8dd91b7811ae935",
-      "type": "library",
-      "name": "yocto-queue",
-      "version": "0.1.0",
-      "cpe": "cpe:2.3:a:yocto-queue:yocto-queue:0.1.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/yocto-queue@0.1.0",
-      "properties": [
-        {
-          "name": "syft:package:foundBy",
-          "value": "javascript-lock-cataloger"
-        },
-        {
-          "name": "syft:package:language",
-          "value": "javascript"
-        },
-        {
-          "name": "syft:package:type",
-          "value": "npm"
-        },
-        {
-          "name": "syft:package:metadataType",
-          "value": "javascript-yarn-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:yocto-queue:yocto_queue:0.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:yocto_queue:yocto-queue:0.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:yocto_queue:yocto_queue:0.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:yocto:yocto-queue:0.1.0:*:*:*:*:*:*:*"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:yocto:yocto_queue:0.1.0:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -69258,23 +66656,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40cacheable/memory@2.2.0?package-id=ee2108a29160c18a",
-      "dependsOn": [
-        "pkg:npm/%40cacheable/utils@2.5.0?package-id=09aa1e37afa2defa",
-        "pkg:npm/%40keyv/bigmap@1.3.1?package-id=3bebfff64f1bd313",
-        "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-        "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7",
-        "pkg:npm/keyv@5.6.0?package-id=a70ea17673928a8d"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40cacheable/utils@2.5.0?package-id=09aa1e37afa2defa",
-      "dependsOn": [
-        "pkg:npm/hashery@1.5.1?package-id=3011a2ff4a2ab7ea",
-        "pkg:npm/keyv@5.6.0?package-id=a70ea17673928a8d"
-      ]
-    },
-    {
       "ref": "pkg:npm/%40emnapi/core@1.11.1?package-id=6f0edd8d6750624d",
       "dependsOn": [
         "pkg:npm/%40emnapi/wasi-threads@1.2.2?package-id=81719c1cf20b8289",
@@ -69321,58 +66702,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40eslint-community/eslint-utils@4.10.1?package-id=16eb2ae9ab981aa0",
-      "dependsOn": [
-        "pkg:npm/eslint-visitor-keys@3.4.3?package-id=a63542848379e37c",
-        "pkg:npm/eslint-visitor-keys@5.0.1?package-id=27f070ff82d25629"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40eslint/config-array@0.23.7?package-id=ffbc7fb9d35caa07",
-      "dependsOn": [
-        "pkg:npm/%40eslint/object-schema@3.0.5?package-id=c3e0b3dedadd2ab8",
-        "pkg:npm/debug@4.4.3?package-id=177c2653431c78dc",
-        "pkg:npm/minimatch@10.2.6?package-id=ba7541f1083ce6ec",
-        "pkg:npm/minimatch@11.0.10?package-id=409a86989804f45f"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40eslint/config-helpers@0.7.0?package-id=638f8412b9149342",
-      "dependsOn": [
-        "pkg:npm/%40eslint/core@1.2.1?package-id=0fea3ea555285050"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40eslint/core@1.2.1?package-id=0fea3ea555285050",
-      "dependsOn": [
-        "pkg:npm/%40types/json-schema@7.0.15?package-id=0d6c9b53ed5cb832"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40eslint/plugin-kit@0.7.3?package-id=c39b836f60461668",
-      "dependsOn": [
-        "pkg:npm/%40eslint/core@1.2.1?package-id=0fea3ea555285050",
-        "pkg:npm/levn@0.4.1?package-id=a3c579bb12c04b6a"
-      ]
-    },
-    {
       "ref": "pkg:npm/%40formatjs/icu-messageformat-parser@3.5.23?package-id=0b5ed4d0ad423621",
       "dependsOn": [
         "pkg:npm/%40formatjs/icu-skeleton-parser@2.1.13?package-id=daa96f998598db73"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40humanfs/core@0.19.2?package-id=0bd7f17ee37860b3",
-      "dependsOn": [
-        "pkg:npm/%40humanfs/types@0.15.0?package-id=c9ee3f814fde0131"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40humanfs/node@0.16.8?package-id=3afe386e21644459",
-      "dependsOn": [
-        "pkg:npm/%40humanfs/core@0.19.2?package-id=0bd7f17ee37860b3",
-        "pkg:npm/%40humanfs/types@0.15.0?package-id=c9ee3f814fde0131",
-        "pkg:npm/%40humanwhocodes/retry@0.4.3?package-id=7189c84740c71de7"
       ]
     },
     {
@@ -69514,14 +66846,6 @@
       "dependsOn": [
         "pkg:npm/%40jridgewell/resolve-uri@3.1.3?package-id=b6f0dbbf2a59a081",
         "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?package-id=6606597f18e097de"
-      ]
-    },
-    {
-      "ref": "pkg:npm/%40keyv/bigmap@1.3.1?package-id=3bebfff64f1bd313",
-      "dependsOn": [
-        "pkg:npm/hashery@1.5.1?package-id=3011a2ff4a2ab7ea",
-        "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-        "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7"
       ]
     },
     {
@@ -69686,7 +67010,6 @@
         "pkg:npm/%40stryker-mutator/api@10.1.1?package-id=984d94976b24e2a7",
         "pkg:npm/%40stryker-mutator/instrumenter@10.1.1?package-id=f0b69cc3fbb50993",
         "pkg:npm/%40stryker-mutator/util@10.1.1?package-id=9053bb014dd5364b",
-        "pkg:npm/ajv@6.15.0?package-id=e3ee1e27dbe39c6a",
         "pkg:npm/ajv@8.20.0?package-id=fa0656e721c3cd54",
         "pkg:npm/chalk@4.1.2?package-id=6a90ae45f65ff070",
         "pkg:npm/chalk@5.6.2?package-id=40f790865a68c605",
@@ -69699,7 +67022,6 @@
         "pkg:npm/json-rpc-2.0@2.0-1.8.1?package-id=3bd4e1c6514ac404",
         "pkg:npm/lodash.groupby@4.6.0?package-id=ea3656a4399cae72",
         "pkg:npm/minimatch@10.2.6?package-id=ba7541f1083ce6ec",
-        "pkg:npm/minimatch@11.0.10?package-id=409a86989804f45f",
         "pkg:npm/mutation-server-protocol@0.4.1?package-id=250aee06604884ef",
         "pkg:npm/mutation-testing-elements@3.8.4?package-id=f939a471a9edd6f1",
         "pkg:npm/mutation-testing-metrics@3.8.4?package-id=4a0d359625349d3f",
@@ -70047,21 +67369,10 @@
       ]
     },
     {
-      "ref": "pkg:npm/ajv@6.15.0?package-id=e3ee1e27dbe39c6a",
-      "dependsOn": [
-        "pkg:npm/fast-deep-equal@3.1.3?package-id=2d37fa8cfa04076f",
-        "pkg:npm/fast-json-stable-stringify@2.1.0?package-id=91ff768ec03c86bf",
-        "pkg:npm/json-schema-traverse@0.4.1?package-id=d322cb8b128f0b78",
-        "pkg:npm/json-schema-traverse@1.0.0?package-id=3e87e32de5a2600f",
-        "pkg:npm/uri-js@4.4.1?package-id=b851b228217d37ef"
-      ]
-    },
-    {
       "ref": "pkg:npm/ajv@8.20.0?package-id=fa0656e721c3cd54",
       "dependsOn": [
         "pkg:npm/fast-deep-equal@3.1.3?package-id=2d37fa8cfa04076f",
         "pkg:npm/fast-uri@3.1.9?package-id=a96439168f372cc0",
-        "pkg:npm/json-schema-traverse@0.4.1?package-id=d322cb8b128f0b78",
         "pkg:npm/json-schema-traverse@1.0.0?package-id=3e87e32de5a2600f",
         "pkg:npm/require-from-string@2.0.2?package-id=182b24a48b34fc77"
       ]
@@ -70130,17 +67441,6 @@
       "dependsOn": [
         "pkg:npm/%40types/node@26.6.11?package-id=fad493742b788494",
         "pkg:npm/undici-types@8.9.0?package-id=8a33fbbb98f148f0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/cacheable@2.5.0?package-id=421a4d40df9c9017",
-      "dependsOn": [
-        "pkg:npm/%40cacheable/memory@2.2.0?package-id=ee2108a29160c18a",
-        "pkg:npm/%40cacheable/utils@2.5.0?package-id=09aa1e37afa2defa",
-        "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-        "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7",
-        "pkg:npm/keyv@5.6.0?package-id=a70ea17673928a8d",
-        "pkg:npm/qified@0.10.1?package-id=12a13e9c0b601b10"
       ]
     },
     {
@@ -70262,7 +67562,6 @@
         "pkg:npm/commander@14.0.3?package-id=92449ab34bf93c65",
         "pkg:npm/commander@15.1.0?package-id=066d12fb0001993e",
         "pkg:npm/enhanced-resolve@5.27.0?package-id=d2d125cd9a710c1c",
-        "pkg:npm/ignore@5.3.2?package-id=1d617f8a23786f3e",
         "pkg:npm/ignore@7.0.16?package-id=cdff9787853a113f",
         "pkg:npm/interpret@3.1.1?package-id=4bbc4b10a88c0363",
         "pkg:npm/is-installed-globally@1.0.1?package-id=3619db220d4812b5",
@@ -70344,82 +67643,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/eslint-plugin-playwright@2.12.2?package-id=150e2e58c993cbcb",
-      "dependsOn": [
-        "pkg:npm/globals@17.15.0?package-id=de47cf524bd06bb4"
-      ]
-    },
-    {
-      "ref": "pkg:npm/eslint-scope@9.1.2?package-id=10dd338a1a37df4e",
-      "dependsOn": [
-        "pkg:npm/%40types/esrecurse@4.3.1?package-id=1cdcfd0ae3b92d7b",
-        "pkg:npm/%40types/estree@1.0.11?package-id=c2bcfd05193df315",
-        "pkg:npm/esrecurse@4.3.0?package-id=1681767901e070eb",
-        "pkg:npm/estraverse@5.3.0?package-id=631e77a656ff930d"
-      ]
-    },
-    {
-      "ref": "pkg:npm/eslint@10.16.0?package-id=6540f71ca00184ec",
-      "dependsOn": [
-        "pkg:npm/%40eslint-community/eslint-utils@4.10.1?package-id=16eb2ae9ab981aa0",
-        "pkg:npm/%40eslint-community/regexpp@4.12.4?package-id=391276fd9ab87e52",
-        "pkg:npm/%40eslint/config-array@0.23.7?package-id=ffbc7fb9d35caa07",
-        "pkg:npm/%40eslint/config-helpers@0.7.0?package-id=638f8412b9149342",
-        "pkg:npm/%40eslint/core@1.2.1?package-id=0fea3ea555285050",
-        "pkg:npm/%40eslint/plugin-kit@0.7.3?package-id=c39b836f60461668",
-        "pkg:npm/%40humanfs/node@0.16.8?package-id=3afe386e21644459",
-        "pkg:npm/%40humanwhocodes/module-importer@1.0.1?package-id=a1ef138afb662b92",
-        "pkg:npm/%40humanwhocodes/retry@0.4.3?package-id=7189c84740c71de7",
-        "pkg:npm/%40types/estree@1.0.11?package-id=c2bcfd05193df315",
-        "pkg:npm/ajv@6.15.0?package-id=e3ee1e27dbe39c6a",
-        "pkg:npm/ajv@8.20.0?package-id=fa0656e721c3cd54",
-        "pkg:npm/cross-spawn@7.1.2?package-id=e7855f0c812a04db",
-        "pkg:npm/debug@4.4.3?package-id=177c2653431c78dc",
-        "pkg:npm/escape-string-regexp@4.0.0?package-id=ebca55c449a2ffd0",
-        "pkg:npm/eslint-scope@9.1.2?package-id=10dd338a1a37df4e",
-        "pkg:npm/eslint-visitor-keys@3.4.3?package-id=a63542848379e37c",
-        "pkg:npm/eslint-visitor-keys@5.0.1?package-id=27f070ff82d25629",
-        "pkg:npm/espree@11.2.0?package-id=e9b911f399e005f6",
-        "pkg:npm/esquery@1.7.0?package-id=bb7d486410c57c10",
-        "pkg:npm/esutils@2.0.3?package-id=431d39c254e701e7",
-        "pkg:npm/fast-deep-equal@3.1.3?package-id=2d37fa8cfa04076f",
-        "pkg:npm/file-entry-cache@11.1.5?package-id=e72c475633741b5e",
-        "pkg:npm/find-up@5.0.0?package-id=7649529ac9e630ab",
-        "pkg:npm/glob-parent@5.1.2?package-id=b3b22ac6064327c3",
-        "pkg:npm/glob-parent@6.0.2?package-id=d668eff3848ec764",
-        "pkg:npm/ignore@5.3.2?package-id=1d617f8a23786f3e",
-        "pkg:npm/ignore@7.0.16?package-id=cdff9787853a113f",
-        "pkg:npm/imurmurhash@0.1.4?package-id=7ed6e5027a3cb3ec",
-        "pkg:npm/is-glob@4.0.3?package-id=aff30c41e822d3a2",
-        "pkg:npm/json-stable-stringify-without-jsonify@1.0.1?package-id=268686c3670180f8",
-        "pkg:npm/minimatch@10.2.6?package-id=ba7541f1083ce6ec",
-        "pkg:npm/minimatch@11.0.10?package-id=409a86989804f45f",
-        "pkg:npm/natural-compare@1.4.0?package-id=3f2a388dc040205e",
-        "pkg:npm/optionator@0.9.4?package-id=8d1d4e888b0ecb1a"
-      ]
-    },
-    {
-      "ref": "pkg:npm/espree@11.2.0?package-id=e9b911f399e005f6",
-      "dependsOn": [
-        "pkg:npm/acorn-jsx@5.3.2?package-id=64b16ea7523d996e",
-        "pkg:npm/acorn@8.19.0?package-id=7ac8893f7f1671fb",
-        "pkg:npm/eslint-visitor-keys@3.4.3?package-id=a63542848379e37c",
-        "pkg:npm/eslint-visitor-keys@5.0.1?package-id=27f070ff82d25629"
-      ]
-    },
-    {
-      "ref": "pkg:npm/esquery@1.7.0?package-id=bb7d486410c57c10",
-      "dependsOn": [
-        "pkg:npm/estraverse@5.3.0?package-id=631e77a656ff930d"
-      ]
-    },
-    {
-      "ref": "pkg:npm/esrecurse@4.3.0?package-id=1681767901e070eb",
-      "dependsOn": [
-        "pkg:npm/estraverse@5.3.0?package-id=631e77a656ff930d"
-      ]
-    },
-    {
       "ref": "pkg:npm/estree-util-attach-comments@3.0.0?package-id=90f359655d422413",
       "dependsOn": [
         "pkg:npm/%40types/estree@1.0.11?package-id=c2bcfd05193df315"
@@ -70487,7 +67710,6 @@
         "pkg:npm/%40nodelib/fs.stat@2.0.5?package-id=2410aeb4c6aa9d25",
         "pkg:npm/%40nodelib/fs.walk@1.2.8?package-id=4a0d2ec051a57e6d",
         "pkg:npm/glob-parent@5.1.2?package-id=b3b22ac6064327c3",
-        "pkg:npm/glob-parent@6.0.2?package-id=d668eff3848ec764",
         "pkg:npm/merge2@1.4.1?package-id=2abff66ade599cb6",
         "pkg:npm/micromatch@4.0.8?package-id=84665792c2c219f7"
       ]
@@ -70517,12 +67739,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/file-entry-cache@11.1.5?package-id=e72c475633741b5e",
-      "dependsOn": [
-        "pkg:npm/flat-cache@6.1.23?package-id=fb2f77c595ff2470"
-      ]
-    },
-    {
       "ref": "pkg:npm/filesystem-routing@0.5.0?package-id=b214d51387a4fb99",
       "dependsOn": [
         "pkg:npm/%40types/micromatch@4.0.10?package-id=bd7e48dc17cb33c0",
@@ -70538,22 +67754,6 @@
       "ref": "pkg:npm/fill-range@7.1.1?package-id=285cc6d28efb2b11",
       "dependsOn": [
         "pkg:npm/to-regex-range@5.0.1?package-id=5cc2805e6bcb7dee"
-      ]
-    },
-    {
-      "ref": "pkg:npm/find-up@5.0.0?package-id=7649529ac9e630ab",
-      "dependsOn": [
-        "pkg:npm/locate-path@6.0.0?package-id=389d795282ee4fbc",
-        "pkg:npm/path-exists@4.0.0?package-id=68b6da1a51a0f537"
-      ]
-    },
-    {
-      "ref": "pkg:npm/flat-cache@6.1.23?package-id=fb2f77c595ff2470",
-      "dependsOn": [
-        "pkg:npm/cacheable@2.5.0?package-id=421a4d40df9c9017",
-        "pkg:npm/flatted@3.4.4?package-id=c5979509699c6b47",
-        "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-        "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7"
       ]
     },
     {
@@ -70592,22 +67792,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/glob-parent@6.0.2?package-id=d668eff3848ec764",
-      "dependsOn": [
-        "pkg:npm/is-glob@4.0.3?package-id=aff30c41e822d3a2"
-      ]
-    },
-    {
       "ref": "pkg:npm/global-directory@4.0.1?package-id=fb0b750aa86b1b43",
       "dependsOn": [
         "pkg:npm/ini@4.1.1?package-id=9c12d986dc3e9aa0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/hashery@1.5.1?package-id=3011a2ff4a2ab7ea",
-      "dependsOn": [
-        "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-        "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7"
       ]
     },
     {
@@ -70740,19 +67927,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/keyv@5.6.0?package-id=a70ea17673928a8d",
-      "dependsOn": [
-        "pkg:npm/%40keyv/serialize@1.1.1?package-id=b4444d612b9cc4c4"
-      ]
-    },
-    {
-      "ref": "pkg:npm/levn@0.4.1?package-id=a3c579bb12c04b6a",
-      "dependsOn": [
-        "pkg:npm/prelude-ls@1.2.1?package-id=71661b1ebf8f9385",
-        "pkg:npm/type-check@0.4.0?package-id=c34db7c94c2c79eb"
-      ]
-    },
-    {
       "ref": "pkg:npm/lighthouse-logger@2.0.2?package-id=29843cd865e2df0d",
       "dependsOn": [
         "pkg:npm/debug@4.4.3?package-id=177c2653431c78dc",
@@ -70799,12 +67973,6 @@
         "pkg:npm/lightningcss-linux-x64-musl@1.33.0?package-id=941f81fda077ac67",
         "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0?package-id=4d78061ffab8e158",
         "pkg:npm/lightningcss-win32-x64-msvc@1.33.0?package-id=2bd17cab9b0e383c"
-      ]
-    },
-    {
-      "ref": "pkg:npm/locate-path@6.0.0?package-id=389d795282ee4fbc",
-      "dependsOn": [
-        "pkg:npm/p-locate@5.0.0?package-id=cda7c5d640c5e851"
       ]
     },
     {
@@ -71216,13 +68384,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/minimatch@11.0.10?package-id=409a86989804f45f",
-      "dependsOn": [
-        "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0?package-id=a46761086be2fddd",
-        "pkg:npm/brace-expansion@5.1.0?package-id=28072e98f4c4efdf"
-      ]
-    },
-    {
       "ref": "pkg:npm/mutation-server-protocol@0.4.1?package-id=250aee06604884ef",
       "dependsOn": [
         "pkg:npm/zod@4.6.7?package-id=9f63ddeb86e4b2e1"
@@ -71240,17 +68401,6 @@
         "pkg:npm/path-key@3.1.1?package-id=768ebe36dc375b56",
         "pkg:npm/path-key@4.0.0?package-id=7bd174361d1085dc",
         "pkg:npm/unicorn-magic@0.3.0?package-id=b71808738e2b685e"
-      ]
-    },
-    {
-      "ref": "pkg:npm/optionator@0.9.4?package-id=8d1d4e888b0ecb1a",
-      "dependsOn": [
-        "pkg:npm/deep-is@0.1.4?package-id=d98f0a8951885e4c",
-        "pkg:npm/fast-levenshtein@2.0.6?package-id=b8e7daaabad6a5fc",
-        "pkg:npm/levn@0.4.1?package-id=a3c579bb12c04b6a",
-        "pkg:npm/prelude-ls@1.2.1?package-id=71661b1ebf8f9385",
-        "pkg:npm/type-check@0.4.0?package-id=c34db7c94c2c79eb",
-        "pkg:npm/word-wrap@1.2.5?package-id=39e5553d1d821e7a"
       ]
     },
     {
@@ -71330,18 +68480,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/p-limit@3.1.0?package-id=f5ae9db90220aa97",
-      "dependsOn": [
-        "pkg:npm/yocto-queue@0.1.0?package-id=b8dd91b7811ae935"
-      ]
-    },
-    {
-      "ref": "pkg:npm/p-locate@5.0.0?package-id=cda7c5d640c5e851",
-      "dependsOn": [
-        "pkg:npm/p-limit@3.1.0?package-id=f5ae9db90220aa97"
-      ]
-    },
-    {
       "ref": "pkg:npm/parse-entities@4.0.2?package-id=f7335ed9fa15050f",
       "dependsOn": [
         "pkg:npm/%40types/unist@2.0.11?package-id=3811f7a0ce9a8aae",
@@ -71414,13 +68552,6 @@
         "pkg:npm/typed-query-selector@2.12.4?package-id=083d8a977d787fc2",
         "pkg:npm/webdriver-bidi-protocol@1.0.2?package-id=c358d631ad588684",
         "pkg:npm/ws@8.23.1?package-id=04a3587a87f3551f"
-      ]
-    },
-    {
-      "ref": "pkg:npm/qified@0.10.1?package-id=12a13e9c0b601b10",
-      "dependsOn": [
-        "pkg:npm/hookified@1.15.1?package-id=392721e7ebcdeb6e",
-        "pkg:npm/hookified@2.2.0?package-id=1b4d684ae8d386c7"
       ]
     },
     {
@@ -71796,12 +68927,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/type-check@0.4.0?package-id=c34db7c94c2c79eb",
-      "dependsOn": [
-        "pkg:npm/prelude-ls@1.2.1?package-id=71661b1ebf8f9385"
-      ]
-    },
-    {
       "ref": "pkg:npm/type-fest@5.10.0?package-id=5922b735bab0b103",
       "dependsOn": [
         "pkg:npm/tagged-tag@1.0.0?package-id=8e5b421c380b94bf"
@@ -71905,12 +69030,6 @@
       "dependsOn": [
         "pkg:npm/escalade@3.2.0?package-id=ac847b75d35f7a02",
         "pkg:npm/picocolors@1.1.1?package-id=c4e2de535873e51f"
-      ]
-    },
-    {
-      "ref": "pkg:npm/uri-js@4.4.1?package-id=b851b228217d37ef",
-      "dependsOn": [
-        "pkg:npm/punycode@2.3.1?package-id=f62e89bd03f9618f"
       ]
     },
     {

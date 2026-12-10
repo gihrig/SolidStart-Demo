@@ -5,8 +5,8 @@
 # `vp check` (the front-end half of `cgs check`, and the PR CI step). Proves
 # two properties:
 #   1. Planted — each banned pattern, alone in a test file, fails `vp check`
-#      with its own rule id: 5 Oxlint `vitest` rules + 5 `eslint-plugin-playwright`
-#      rules.
+#      with its own rule id: 5 Oxlint `vitest` rules + 5 `playwright` rules
+#      from the local plugin `frontend/lint/playwright.js` (#363).
 #   2. Clean   — the real tree passes `vp check`.
 #
 # Each fixture is copied to a path that the rule's override glob matches

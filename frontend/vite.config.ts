@@ -73,7 +73,7 @@ export default defineConfig({
       },
       {
         files: ["e2e/**/*.ts"],
-        jsPlugins: ["eslint-plugin-playwright"],
+        jsPlugins: ["./lint/playwright.js"],
         rules: {
           "playwright/expect-expect": "error",
           "playwright/no-skipped-test": "error",
