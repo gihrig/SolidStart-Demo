@@ -1,13 +1,13 @@
 import { defineConfig } from "vite-plus";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 import path from "path";
 
 export default defineConfig({
   plugins: [
-    solid({
-      extensions: [".tsx", ".ts", ".jsx", ".js"],
-      ssr: false,
-    }),
+    // Tests compile for the client (DOM output, browser conditions) whatever
+    // the app's `ssr` flag; the plugin inlines solid-js, @solidjs/web and their
+    // users, so one copy of each loads.
+    solid(),
   ],
   resolve: {
     alias: {
@@ -18,7 +18,7 @@ export default defineConfig({
       ),
     },
     conditions: ["browser", "development"],
-    dedupe: ["solid-js"],
+    dedupe: ["solid-js", "@solidjs/web"],
     extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
   },
   test: {
@@ -35,10 +35,5 @@ export default defineConfig({
       // a second copy of each module and break Solid context (#345).
       "**/.stryker-tmp/**",
     ],
-    server: {
-      deps: {
-        inline: [/solid-js/, /@solidjs\//],
-      },
-    },
   },
 });

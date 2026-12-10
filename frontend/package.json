@@ -24,16 +24,17 @@
   },
   "dependencies": {
     "@fontsource/lobster": "5.3.1",
-    "@solidjs/meta": "0.29.4",
-    "@solidjs/router": "1.0.0",
-    "@solidjs/start": "2.2.4",
+    "@solidjs/meta": "2.0.0",
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.5",
     "neosanitize": "0.5.1",
-    "solid-js": "1.9.17"
+    "solid-js": "2.0.5"
   },
   "devDependencies": {
     "@mdx-js/rollup": "3.1.1",
     "@playwright/test": "1.65.2",
-    "@solidjs/testing-library": "0.8.10",
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@swc/core": "1.16.30",
@@ -48,14 +49,13 @@
     "concurrently": "10.1.0",
     "dependency-cruiser": "18.9.0",
     "eslint-plugin-playwright": "2.12.2",
+    "filesystem-routing": "0.5.0",
     "jsdom": "31.0.1",
     "lighthouse": "13.7.0",
-    "nitro": "3.0.261103-rc",
     "postcss": "8.5.34",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "vite-plugin-solid": "2.11.17",
     "vite-plus": "1.9.0"
   },
   "overrides": {
