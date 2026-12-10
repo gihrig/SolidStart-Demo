@@ -34,6 +34,10 @@ tester.run("no-wait-for-timeout", rules["no-wait-for-timeout"], {
       code: "await frame.waitForTimeout(100);",
       errors: [{ messageId: "noWaitForTimeout" }],
     },
+    {
+      code: "await page[`waitForTimeout`](100);",
+      errors: [{ messageId: "noWaitForTimeout" }],
+    },
   ],
 });
 
@@ -61,6 +65,19 @@ tester.run("no-networkidle", rules["no-networkidle"], {
       code: 'await page.waitForURL("/x", { waitUntil: "networkidle" });',
       errors: [{ messageId: "noNetworkidle" }],
     },
+    // These 3 methods take their options as the first argument.
+    {
+      code: 'await page.reload({ waitUntil: "networkidle" });',
+      errors: [{ messageId: "noNetworkidle" }],
+    },
+    {
+      code: 'await page.goBack({ waitUntil: "networkidle" });',
+      errors: [{ messageId: "noNetworkidle" }],
+    },
+    {
+      code: 'await page.goForward({ waitUntil: "networkidle" });',
+      errors: [{ messageId: "noNetworkidle" }],
+    },
   ],
 });
 
@@ -83,6 +100,10 @@ tester.run("no-focused-test", rules["no-focused-test"], {
     },
     {
       code: 'test["only"]("a", async () => {});',
+      errors: [{ messageId: "noFocusedTest" }],
+    },
+    {
+      code: 'test[`only`]("a", async () => {});',
       errors: [{ messageId: "noFocusedTest" }],
     },
   ],
@@ -122,6 +143,8 @@ tester.run("expect-expect", rules["expect-expect"], {
     'test("a", async ({ page }) => { await expect(page).toHaveURL("/"); });',
     'test("a", async () => { await expect.poll(() => 1).toBe(1); });',
     'test("a", async () => { expect.soft(1).toBe(1); });',
+    'test("a", async () => { expect(1).not.toBe(2); });',
+    'test("a", async () => { await expect(Promise.resolve(1)).resolves.toBe(1); });',
     'test("a", async () => { [1].forEach((n) => { expect(n).toBe(1); }); });',
     'test.only("a", async () => { expect(1).toBe(1); });',
     'test.fixme("a", async () => { expect(1).toBe(1); });',
@@ -140,6 +163,19 @@ tester.run("expect-expect", rules["expect-expect"], {
     },
     {
       code: 'test.skip("a", async () => {});',
+      errors: [{ messageId: "noAssertions" }],
+    },
+    // As upstream: an `expect` counts only with a called matcher.
+    {
+      code: 'test("a", async () => { expect(1); });',
+      errors: [{ messageId: "noAssertions" }],
+    },
+    {
+      code: 'test("a", async () => { expect(1).toBe; });',
+      errors: [{ messageId: "noAssertions" }],
+    },
+    {
+      code: 'test("a", async () => { expect.objectContaining({}); });',
       errors: [{ messageId: "noAssertions" }],
     },
     {

@@ -7,12 +7,20 @@
 // use either one, extend the rules and their tests first.
 import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
-/** The name of a member property: `a.b` and `a["b"]` give "b". */
+/** The value of a static string: `"b"` or `` `b` `` (no substitutions). */
+function staticString(node) {
+  if (node.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
+    return node.quasis[0].value.cooked;
+  }
+  return undefined;
+}
+
+/** The name of a member property: `a.b`, `a["b"]` and `` a[`b`] `` give "b". */
 function propertyName(member) {
   const p = member.property;
   if (!member.computed && p.type === "Identifier") return p.name;
-  if (p.type === "Literal" && typeof p.value === "string") return p.value;
-  return "";
+  return staticString(p) ?? "";
 }
 
 /** The innermost identifier of a callee: `a.b(c).d` gives `a`. */
@@ -83,6 +91,18 @@ function isTestDeclaration(call) {
   return body?.type === "ArrowFunctionExpression" || body?.type === "FunctionExpression";
 }
 
+/**
+ * True if `call` is a complete assertion: a matcher called on an `expect` call,
+ * such as `expect(x).toBe(1)`, `expect(x).not.toBe(1)` or `expect.poll(f).toBe(1)`.
+ * As upstream, `expect(x)` alone and `expect.objectContaining(…)` do not count.
+ */
+function isAssertion(call) {
+  if (call.callee.type !== "MemberExpression") return false;
+  let n = call.callee.object;
+  while (n.type === "MemberExpression") n = n.object;
+  return n.type === "CallExpression" && rootIdentifier(n.callee) === "expect";
+}
+
 const expectExpect = defineRule({
   meta: {
     type: "problem",
@@ -96,7 +116,7 @@ const expectExpect = defineRule({
       CallExpression(node) {
         if (isTestDeclaration(node)) {
           openTests.push({ node, asserted: false });
-        } else if (rootIdentifier(node.callee) === "expect") {
+        } else if (isAssertion(node)) {
           for (const entry of openTests) entry.asserted = true;
         }
       },
@@ -168,23 +188,19 @@ const noWaitForTimeout = defineRule({
 
 /** True if `node` is the string "networkidle", as a literal or a template. */
 function isNetworkidle(node) {
-  if (node.type === "Literal") return node.value === "networkidle";
-  return (
-    node.type === "TemplateLiteral" &&
-    node.expressions.length === 0 &&
-    node.quasis[0].value.cooked === "networkidle"
-  );
+  return staticString(node) === "networkidle";
 }
 
-// The page methods that take a `waitUntil` load state.
-const LOAD_STATE_METHODS = new Set([
-  "goBack",
-  "goForward",
-  "goto",
-  "reload",
-  "setContent",
-  "waitForLoadState",
-  "waitForURL",
+// The page methods that take a `waitUntil` option, each with the index of its
+// options argument. Upstream reads only index 1, so it misses `reload`,
+// `goBack` and `goForward`, whose options come first.
+const OPTIONS_INDEX = new Map([
+  ["goBack", 0],
+  ["goForward", 0],
+  ["reload", 0],
+  ["goto", 1],
+  ["setContent", 1],
+  ["waitForURL", 1],
 ]);
 
 const noNetworkidle = defineRule({
@@ -198,7 +214,7 @@ const noNetworkidle = defineRule({
       CallExpression(node) {
         if (node.callee.type !== "MemberExpression") return;
         const method = propertyName(node.callee);
-        if (!LOAD_STATE_METHODS.has(method)) return;
+        if (method !== "waitForLoadState" && !OPTIONS_INDEX.has(method)) return;
         // `waitForLoadState("networkidle")`
         if (method === "waitForLoadState") {
           const state = node.arguments[0];
@@ -207,8 +223,8 @@ const noNetworkidle = defineRule({
           }
           return;
         }
-        // `goto(url, { waitUntil: "networkidle" })`
-        const options = node.arguments[1];
+        // `goto(url, { waitUntil: "networkidle" })`, `reload({ waitUntil: … })`
+        const options = node.arguments[OPTIONS_INDEX.get(method)];
         if (options?.type !== "ObjectExpression") return;
         const hit = options.properties.find((p) => p.type === "Property" && isNetworkidle(p.value));
         if (hit) context.report({ node: hit.value, messageId: "noNetworkidle" });
