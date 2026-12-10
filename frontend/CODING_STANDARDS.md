@@ -132,7 +132,7 @@ browser. A secret is read only in server code: a `"use server"` function, as in
 ## Do not put a side effect in the render path
 
 Rendering is for working out what the output is, not for doing something.
-Anything that touches the outside world belongs in `onMount`, `createEffect`,
+Anything that touches the outside world belongs in `onSettled`, `createEffect`,
 an event handler, or an action.
 
 ## Derive, do not store
