@@ -240,6 +240,28 @@ describe("createLikeState — toggle", () => {
       expect(state.like()).toEqual(like(1, 11, true));
     }));
 
+  // The answer of a send shows until its reread lands. It belongs to its own
+  // target: a move to another target shows that target's read at once.
+  it("shows another target's like state while a send's reread is in flight (#362 review)", () =>
+    withLikeState(async ({ state, select }) => {
+      const reread = deferred<Like>();
+      getLikeMock.mockReturnValueOnce(reread.promise); // the reread of target 1
+      const liking = state.toggle();
+      await tick();
+      await tick();
+      flush();
+      expect(state.like()).toEqual(like(1, 11, true));
+
+      select(2);
+      await tick();
+      await tick();
+      flush();
+      expect(state.like(), "target 2's read, not target 1's answer").toEqual(like(2, 20, false));
+
+      reread.resolve(like(1, 11, true));
+      await liking;
+    }));
+
   it("keeps fast clicks: the last wanted state wins, sent in order", () =>
     withLikeState(async ({ state }) => {
       const first = deferred<Like>();
