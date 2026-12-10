@@ -217,14 +217,22 @@ export default function PostDialog(props: PostDialogProps) {
   const [categories, setCategories] =
     createSignal<Awaited<ReturnType<typeof api.categories.list>>>();
   const [categoryLoadFailed, setCategoryLoadFailed] = createSignal(false);
-  const loadCategories = () =>
-    api.categories.list().then(
+  // Retry clicks can overlap. Only the latest load counts, so an earlier one
+  // that ends later cannot bring the error back or replace the list.
+  let latestLoad = 0;
+  const loadCategories = () => {
+    const load = ++latestLoad;
+    return api.categories.list().then(
       (list) => {
+        if (load !== latestLoad) return;
         setCategories(list);
         setCategoryLoadFailed(false);
       },
-      () => setCategoryLoadFailed(true),
+      () => {
+        if (load === latestLoad) setCategoryLoadFailed(true);
+      },
     );
+  };
   void loadCategories();
   const [categoryError, setCategoryError] = createSignal<string | null>(null);
   // The write of each mode. An edit sends only the changed fields.

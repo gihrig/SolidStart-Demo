@@ -132,6 +132,30 @@ describe("<PostDialog />", () => {
     expect(form.queryByRole("alert")).toBeNull();
   });
 
+  // Two Retry clicks overlap. Only the latest load counts: an earlier load
+  // that ends later must not bring the error back, or replace the list.
+  it("ignores an earlier Retry that ends after a later one (#362 review)", async () => {
+    categoryListMock.mockRejectedValueOnce(new Error("RPC Error: down"));
+    let failFirst!: (e: Error) => void;
+    categoryListMock.mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)));
+    const user = userEvent.setup();
+    render(() => <PostDialog api={api} />);
+    const form = within(screen.getByRole("dialog"));
+    await form.findByRole("alert");
+
+    await user.click(form.getByRole("button", { name: "Retry" }));
+    await user.click(form.getByRole("button", { name: "Retry" }));
+    expect(await form.findByRole("checkbox", { name: "Landscape" })).toBeTruthy();
+    expect(form.queryByRole("alert")).toBeNull();
+
+    failFirst(new Error("RPC Error: late"));
+    await Promise.resolve();
+    await Promise.resolve();
+    flush();
+    expect(form.queryByRole("alert"), "the late failure is ignored").toBeNull();
+    expect(form.getByRole("checkbox", { name: "Landscape" })).toBeTruthy();
+  });
+
   it("blocks a submit with no Category and does not call the RPC", async () => {
     const { user, form } = await openAndFill();
     await form.findByRole("checkbox", { name: "Animals" });
