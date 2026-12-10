@@ -9,7 +9,7 @@
     "dev": "vp dev",
     "lighthouse": "./src/lib/lighthouse.sh",
     "prepare": "vp config --no-agent",
-    "start": "node .output/server/index.mjs",
+    "start": "node dist/server/node.js",
     "test": "vp test",
     "test:comp": "vp test src/components",
     "test:comp:watch": "vp test src/components --watch",

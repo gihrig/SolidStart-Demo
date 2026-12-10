@@ -731,7 +731,7 @@ jobs:
 
       - name: Start front-end
         working-directory: frontend
-        run: nohup node .output/server/index.mjs > "$RUNNER_TEMP/frontend.log" 2>&1 &
+        run: nohup node dist/server/node.js > "$RUNNER_TEMP/frontend.log" 2>&1 &
 
       - name: Wait for front-end (port 3000)
         run: |

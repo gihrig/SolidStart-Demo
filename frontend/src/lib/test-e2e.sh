@@ -132,7 +132,7 @@ vp build
 
 # Start Front-End server in the background
 echo "Starting Front-End server..."
-node .output/server/index.mjs &
+node dist/server/node.js &
 FE_PID=$!
 
 # Wait for the Front-End to be ready (with timeout)
