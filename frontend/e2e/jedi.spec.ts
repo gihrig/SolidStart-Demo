@@ -103,6 +103,34 @@ test.describe("Jedi Page", () => {
     }
   });
 
+  // A logged-in User's actions sit at the right of the line. When they share
+  // the line with the toggle, at least 16 px separate the Comments count from
+  // the fire-heart at every width (#30). The sweep finds the widths where the
+  // line only just fits. The page reflows while it resizes, so one in-page call
+  // reads both boxes from the same layout.
+  test("logged in, the Comments count never touches the fire-heart", async ({ page }) => {
+    await page.goto("/");
+    await loginAs(page, "demo1", "welcome");
+    const article = page.locator("article").first();
+    for (let width = 320; width <= 1024; width += 4) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const toggleName of [/^Post Comments, /i, /^Caption Comments, /i]) {
+        const toggle = article.getByRole("button", { name: toggleName });
+        const { count, heart } = await toggle.evaluate((button) => {
+          const heartIcon = button.parentElement!.querySelector('use[href$="#icon-fire-heart"]');
+          const box = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
+          return {
+            count: box(button.querySelector("span")!),
+            heart: box(heartIcon!.parentElement!),
+          };
+        });
+        const sameLine = heart.top < count.bottom && count.top < heart.bottom;
+        if (!sameLine) continue;
+        expect(heart.left - count.right, `${toggleName} at ${width} px`).toBeGreaterThanOrEqual(16);
+      }
+    }
+  });
+
   // The seeded back-end Likes match the fixture likeCount (#177), so Top Photos
   // ranks Posts [1, 3, 2, 4] and Post 1's Top Captions rank [1, 2].
   test("should rank Top Photos and Top Captions by the seeded like counts", async ({ page }) => {

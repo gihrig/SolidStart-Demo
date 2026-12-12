@@ -137,14 +137,15 @@ interface ActionsLineProps {
  * toggle's name says the count in words, and neither toggle's name starts the
  * other's. For a logged-in User, the other actions sit at the right, and on a
  * narrow screen they wrap under the toggle. A visitor's fire-heart and count
- * sit right after the toggle. One alert per failed action goes under the line,
- * so one error never hides another.
+ * sit right after the toggle. At least 16 px always separate the count from the
+ * fire-heart, so they never touch when the line only just fits (#30). One alert
+ * per failed action goes under the line, so one error never hides another.
  */
 function ActionsLine(props: ActionsLineProps) {
   return (
     <div class={props.class}>
       <div
-        class={`flex flex-wrap items-center gap-y-2 text-sm px-2 ${props.loggedIn ? "justify-between" : "gap-x-4"}`}
+        class={`flex flex-wrap items-center gap-x-4 gap-y-2 text-sm px-2 ${props.loggedIn ? "justify-between" : ""}`}
       >
         <button
           ref={(el) => props.toggleRef?.(el)}
