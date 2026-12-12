@@ -124,7 +124,7 @@ it blocks. `cgs check` runs rustfmt and clippy locally.
 | `uninlined_format_args` is allowed  | clippy          | `Cargo.toml` override                  |
 | A test does not assert `is_ok()`    | clippy          | `assertions_on_result_states`          |
 | An `#[ignore]` gives a reason       | clippy          | `ignore_without_reason`                |
-| Hard tabs, width 85                 | rustfmt         | `rustfmt.toml`                         |
+| Tabs (2 columns), width 100         | stable rustfmt  | `rustfmt.toml`; ADR-0036               |
 | No advisory, unmaintained or yanked | `cgs audit`     | `--deny warnings`; `.cargo/audit.toml` |
 | Each license is on the allow list   | `cgs deny`      | `deny.toml` `[licenses] allow`         |
 | No wildcard version                 | `cgs deny`      | `deny.toml`: `wildcards = "deny"`      |
