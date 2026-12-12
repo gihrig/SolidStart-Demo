@@ -33,31 +33,30 @@ pub async fn mw_response_map(
 	let client_status_error = web_error.map(|se| se.client_status_and_error());
 
 	// Build Error Response
-	let error_response =
-		client_status_error
-			.as_ref()
-			.map(|(status_code, client_error)| {
-				let client_error = to_value(client_error).ok();
-				let message = client_error.as_ref().and_then(|v| v.get("message"));
-				let detail = client_error.as_ref().and_then(|v| v.get("detail"));
+	let error_response = client_status_error
+		.as_ref()
+		.map(|(status_code, client_error)| {
+			let client_error = to_value(client_error).ok();
+			let message = client_error.as_ref().and_then(|v| v.get("message"));
+			let detail = client_error.as_ref().and_then(|v| v.get("detail"));
 
-				// Error Response JSON Structure
-				let client_error_body = json!({
-					"id": rpc_info.as_ref().map(|rpc| rpc.id.clone()),
-					"error": {
-						"message": message, // Variant name
-						"data": {
-							"req_uuid": uuid.to_string(),
-							"detail": detail
-						},
-					}
-				});
+			// Error Response JSON Structure
+			let client_error_body = json!({
+				"id": rpc_info.as_ref().map(|rpc| rpc.id.clone()),
+				"error": {
+					"message": message, // Variant name
+					"data": {
+						"req_uuid": uuid.to_string(),
+						"detail": detail
+					},
+				}
+			});
 
-				debug!("CLIENT ERROR BODY:\n{client_error_body}");
+			debug!("CLIENT ERROR BODY:\n{client_error_body}");
 
-				// Build the new response from the client_error_body
-				(*status_code, Json(client_error_body)).into_response()
-			}); // -- end Build Error Response
+			// Build the new response from the client_error_body
+			(*status_code, Json(client_error_body)).into_response()
+		}); // -- end Build Error Response
 
 	// Request Logging
 	// -- Build and log the server log line.

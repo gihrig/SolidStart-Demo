@@ -1,17 +1,13 @@
 use crate::ctx::Ctx;
 use crate::generate_common_bmc_fns;
 use crate::model::base::{self, Access, CommonIden, DbBmc, FieldHygiene};
-use crate::model::comment::{
-	self, CommentParts, CommentSource, CommentTarget, CommentView,
-};
+use crate::model::comment::{self, CommentParts, CommentSource, CommentTarget, CommentView};
 use crate::model::modql_utils::time_to_sea_value;
 use crate::model::post::PostBmc;
 use crate::model::ModelManager;
 use crate::model::Result;
 use modql::field::Fields;
-use modql::filter::{
-	FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue,
-};
+use modql::filter::{FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue};
 use sea_query::{Condition, Expr, ExprTrait};
 use serde::Deserialize;
 use sqlx::FromRow;
@@ -99,10 +95,7 @@ impl DbBmc for PostCommentBmc {
 	fn access_scope(ctx: &Ctx, access: Access) -> Option<Condition> {
 		match access {
 			Access::Read => None,
-			Access::Write => Some(
-				Condition::all()
-					.add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id())),
-			),
+			Access::Write => Some(Condition::all().add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id()))),
 		}
 	}
 
@@ -159,20 +152,12 @@ impl PostCommentBmc {
 	}
 
 	/// Read one Comment as its `CommentView` (#125).
-	pub async fn get_comment(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<CommentView> {
+	pub async fn get_comment(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<CommentView> {
 		comment::get_comment::<Self>(ctx, mm, id).await
 	}
 
 	/// Read the stored text of the caller's own Comment (#126).
-	pub async fn get_source(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<CommentSource> {
+	pub async fn get_source(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<CommentSource> {
 		comment::get_source::<Self>(ctx, mm, id).await
 	}
 
@@ -212,12 +197,8 @@ mod tests {
 		let root = Ctx::root_ctx();
 		let post_owner_id = seed_user(&root, &mm, "test_pc_list-post-owner").await?;
 		let author_id = seed_user(&root, &mm, "test_pc_list-author").await?;
-		let post_id =
-			seed_post(&Ctx::new(post_owner_id)?, &mm, "test_pc_list post", &[1])
-				.await?;
-		let other_post =
-			seed_post(&Ctx::new(post_owner_id)?, &mm, "test_pc_list other", &[1])
-				.await?;
+		let post_id = seed_post(&Ctx::new(post_owner_id)?, &mm, "test_pc_list post", &[1]).await?;
+		let other_post = seed_post(&Ctx::new(post_owner_id)?, &mm, "test_pc_list other", &[1]).await?;
 		let ctx = Ctx::new(author_id)?;
 		let lisa = Ctx::new(1)?; // the seeded author User with an avatar
 
@@ -381,16 +362,14 @@ mod tests {
 		let b_id = seed_user(&root, &mm, "test_pc_owner_only-B").await?;
 		let ctx_a = Ctx::new(a_id)?;
 		let ctx_b = Ctx::new(b_id)?;
-		let post_id =
-			seed_post(&ctx_a, &mm, "test_pc_owner_only post", &[1]).await?;
+		let post_id = seed_post(&ctx_a, &mm, "test_pc_owner_only post", &[1]).await?;
 		let id = seed_post_comment(&ctx_a, &mm, post_id, "A's comment").await?;
 		let edit = |content: &str| PostCommentForUpdate {
 			content: content.to_string(),
 		};
 
 		// -- Check: B reads A's Comment (public read).
-		let thread =
-			PostCommentBmc::list_for_post(&ctx_b, &mm, post_id, None).await?;
+		let thread = PostCommentBmc::list_for_post(&ctx_b, &mm, post_id, None).await?;
 		assert_eq!(thread.len(), 1);
 
 		// -- Check: B cannot edit or delete A's Comment.

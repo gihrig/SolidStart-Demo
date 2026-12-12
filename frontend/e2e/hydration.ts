@@ -7,5 +7,5 @@ import { expect, type Page } from "@playwright/test";
  * that an element is visible and enabled, not that its handlers are attached.
  */
 export async function waitForHydration(page: Page) {
-  await expect(page.locator("html[data-hydrated]")).toBeAttached();
+	await expect(page.locator("html[data-hydrated]")).toBeAttached();
 }

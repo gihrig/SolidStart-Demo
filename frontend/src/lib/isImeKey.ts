@@ -3,5 +3,5 @@
  *  confirms a composed character with `isComposing === false` and
  *  `keyCode === 229` (WebKit bug 165004). */
 export function isImeKey(e: KeyboardEvent): boolean {
-  return e.isComposing || e.keyCode === 229;
+	return e.isComposing || e.keyCode === 229;
 }

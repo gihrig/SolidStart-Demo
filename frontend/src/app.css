@@ -8,167 +8,167 @@
 @source "../src";
 
 @theme {
-  --font-hero: "Lobster", sans-serif;
-  --spacing-5pct: 5%;
-  --spacing-10pct: 10%;
-  --spacing-20pct: 20%;
-  --animate-fade-in: fadeIn 1s ease-out;
-  @keyframes fadeIn {
-    0%,
-    10% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
+	--font-hero: "Lobster", sans-serif;
+	--spacing-5pct: 5%;
+	--spacing-10pct: 10%;
+	--spacing-20pct: 20%;
+	--animate-fade-in: fadeIn 1s ease-out;
+	@keyframes fadeIn {
+		0%,
+		10% {
+			opacity: 0;
+		}
+		100% {
+			opacity: 1;
+		}
+	}
 }
 
 @layer base {
-  /* CSS, not a script, sets color-scheme (#203): with no data-theme (System
+	/* CSS, not a script, sets color-scheme (#203): with no data-theme (System
      Theme), the browser follows the OS. */
-  :root {
-    color-scheme: light dark;
-    --theme-accent: var(--color-sky-700);
-    --theme-highlight: var(--color-indigo-100);
-    --theme-btn-primary: rgb(88, 40, 244);
-    --theme-btn-primary-hover: rgb(69, 29, 200);
-    --theme-foreground: var(--color-zinc-800);
-    --theme-background: var(--color-zinc-100);
-    --theme-hover-fg: var(--color-gray-100);
-    --theme-hover-bg: var(--color-gray-500);
-    --theme-card-fg: var(--color-gray-900);
-    --theme-card-bg: var(--color-zinc-200);
-    --theme-muted: var(--color-gray-500);
-    --theme-check: var(--color-green-700);
-  }
+	:root {
+		color-scheme: light dark;
+		--theme-accent: var(--color-sky-700);
+		--theme-highlight: var(--color-indigo-100);
+		--theme-btn-primary: rgb(88, 40, 244);
+		--theme-btn-primary-hover: rgb(69, 29, 200);
+		--theme-foreground: var(--color-zinc-800);
+		--theme-background: var(--color-zinc-100);
+		--theme-hover-fg: var(--color-gray-100);
+		--theme-hover-bg: var(--color-gray-500);
+		--theme-card-fg: var(--color-gray-900);
+		--theme-card-bg: var(--color-zinc-200);
+		--theme-muted: var(--color-gray-500);
+		--theme-check: var(--color-green-700);
+	}
 
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
+	:root[data-theme="light"] {
+		color-scheme: light;
+	}
 
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --theme-accent: var(--color-sky-500);
-    --theme-highlight: color-mix(in oklch, var(--color-indigo-100), transparent 50%);
-    --theme-foreground: var(--color-zinc-100);
-    --theme-background: var(--color-zinc-800);
-    --theme-hover-fg: var(--color-gray-100);
-    --theme-hover-bg: var(--color-gray-500);
-    --theme-card-fg: var(--color-zinc-200);
-    --theme-card-bg: var(--color-gray-900);
-    --theme-muted: var(--color-gray-200);
-    --theme-check: var(--color-green-500);
-  }
+	:root[data-theme="dark"] {
+		color-scheme: dark;
+		--theme-accent: var(--color-sky-500);
+		--theme-highlight: color-mix(in oklch, var(--color-indigo-100), transparent 50%);
+		--theme-foreground: var(--color-zinc-100);
+		--theme-background: var(--color-zinc-800);
+		--theme-hover-fg: var(--color-gray-100);
+		--theme-hover-bg: var(--color-gray-500);
+		--theme-card-fg: var(--color-zinc-200);
+		--theme-card-bg: var(--color-gray-900);
+		--theme-muted: var(--color-gray-200);
+		--theme-check: var(--color-green-500);
+	}
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --theme-accent: var(--color-sky-500);
-      --theme-highlight: color-mix(in oklch, var(--color-indigo-100), transparent 50%);
-      --theme-foreground: var(--color-zinc-100);
-      --theme-background: var(--color-zinc-800);
-      --theme-hover-fg: var(--color-gray-100);
-      --theme-hover-bg: var(--color-gray-500);
-      --theme-card-fg: var(--color-zinc-200);
-      --theme-card-bg: var(--color-gray-900);
-      --theme-muted: var(--color-gray-200);
-      --theme-check: var(--color-green-500);
-    }
-  }
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme="light"]) {
+			--theme-accent: var(--color-sky-500);
+			--theme-highlight: color-mix(in oklch, var(--color-indigo-100), transparent 50%);
+			--theme-foreground: var(--color-zinc-100);
+			--theme-background: var(--color-zinc-800);
+			--theme-hover-fg: var(--color-gray-100);
+			--theme-hover-bg: var(--color-gray-500);
+			--theme-card-fg: var(--color-zinc-200);
+			--theme-card-bg: var(--color-gray-900);
+			--theme-muted: var(--color-gray-200);
+			--theme-check: var(--color-green-500);
+		}
+	}
 
-  body {
-    background: var(--theme-background);
-    color: var(--theme-foreground);
-  }
+	body {
+		background: var(--theme-background);
+		color: var(--theme-foreground);
+	}
 
-  .demo main {
-    @apply mx-auto p-4 text-center text-xl text-(--theme-foreground);
-  }
+	.demo main {
+		@apply mx-auto p-4 text-center text-xl text-(--theme-foreground);
+	}
 
-  .demo h1 {
-    @apply mx-6 my-16 text-6xl font-thin text-(--theme-accent) uppercase;
-  }
+	.demo h1 {
+		@apply mx-6 my-16 text-6xl font-thin text-(--theme-accent) uppercase;
+	}
 
-  .demo h2 {
-    @apply ml-8 text-left text-2xl font-thin text-(--theme-accent) uppercase;
-  }
+	.demo h2 {
+		@apply ml-8 text-left text-2xl font-thin text-(--theme-accent) uppercase;
+	}
 
-  .demo p {
-    @apply mx-8 mb-6 text-justify;
-  }
+	.demo p {
+		@apply mx-8 mb-6 text-justify;
+	}
 
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    @apply ring-2 ring-(--theme-accent) outline-none;
-  }
+	button:focus-visible,
+	a:focus-visible,
+	input:focus-visible,
+	select:focus-visible,
+	textarea:focus-visible {
+		@apply ring-2 ring-(--theme-accent) outline-none;
+	}
 }
 
 @layer components {
-  .theme-button {
-    @apply bg-(--theme-card-bg) text-(--theme-card-fg) rounded-full px-3 py-1;
-    @apply hover:bg-(--theme-hover-bg) hover:text-(--theme-hover-fg);
-  }
+	.theme-button {
+		@apply bg-(--theme-card-bg) text-(--theme-card-fg) rounded-full px-3 py-1;
+		@apply hover:bg-(--theme-hover-bg) hover:text-(--theme-hover-fg);
+	}
 
-  .theme-button-primary {
-    @apply rounded-full px-3 py-1 text-white bg-(--theme-btn-primary);
-    @apply hover:bg-(--theme-btn-primary-hover);
-  }
+	.theme-button-primary {
+		@apply rounded-full px-3 py-1 text-white bg-(--theme-btn-primary);
+		@apply hover:bg-(--theme-btn-primary-hover);
+	}
 
-  .theme-dialog {
-    @apply m-auto w-full rounded-2xl p-6 shadow-lg bg-(--theme-card-bg) text-(--theme-card-fg) backdrop:bg-black/50;
-  }
+	.theme-dialog {
+		@apply m-auto w-full rounded-2xl p-6 shadow-lg bg-(--theme-card-bg) text-(--theme-card-fg) backdrop:bg-black/50;
+	}
 
-  .theme-input {
-    @apply block w-full rounded border border-(--theme-muted) bg-(--theme-background) px-3 py-2 text-(--theme-foreground);
-  }
+	.theme-input {
+		@apply block w-full rounded border border-(--theme-muted) bg-(--theme-background) px-3 py-2 text-(--theme-foreground);
+	}
 
-  .card-style {
-    @apply flex flex-col overflow-hidden relative rounded-2xl shadow-lg mb-8 pb-4 bg-(--theme-card-bg) text-(--theme-card-fg);
-  }
+	.card-style {
+		@apply flex flex-col overflow-hidden relative rounded-2xl shadow-lg mb-8 pb-4 bg-(--theme-card-bg) text-(--theme-card-fg);
+	}
 
-  .hoverlist > * {
-    @apply rounded-md transition-colors duration-150;
-  }
+	.hoverlist > * {
+		@apply rounded-md transition-colors duration-150;
+	}
 
-  .hoverlist > *:hover {
-    @apply bg-(--theme-hover-bg);
-  }
+	.hoverlist > *:hover {
+		@apply bg-(--theme-hover-bg);
+	}
 
-  /* The row's link or button fills the row, so a click anywhere on the
+	/* The row's link or button fills the row, so a click anywhere on the
      highlight runs it, as on a Theme item (#241). Its corners match the row,
      so the focus ring is round too. */
-  .hoverlist > * > :is(a, button) {
-    @apply flex w-full cursor-pointer items-center rounded-md p-2;
-  }
+	.hoverlist > * > :is(a, button) {
+		@apply flex w-full cursor-pointer items-center rounded-md p-2;
+	}
 
-  /* A Theme item in the Profile menu (#200). The radio is visually hidden, so
+	/* A Theme item in the Profile menu (#200). The radio is visually hidden, so
      the row shows its keyboard focus. CSS, not a script, shows the check mark
      on the checked item only; on a hovered row it takes the hover color, so it
      keeps 3:1 contrast. */
-  .theme-item {
-    @apply flex cursor-pointer items-center gap-2 p-2 whitespace-nowrap;
-  }
+	.theme-item {
+		@apply flex cursor-pointer items-center gap-2 p-2 whitespace-nowrap;
+	}
 
-  .theme-item:has(:focus-visible) {
-    @apply ring-2 ring-(--theme-accent);
-  }
+	.theme-item:has(:focus-visible) {
+		@apply ring-2 ring-(--theme-accent);
+	}
 
-  .theme-item .theme-check {
-    @apply invisible text-(--theme-check);
-  }
+	.theme-item .theme-check {
+		@apply invisible text-(--theme-check);
+	}
 
-  .theme-item:has(:checked) .theme-check {
-    @apply visible;
-  }
+	.theme-item:has(:checked) .theme-check {
+		@apply visible;
+	}
 
-  .theme-item:hover .theme-check {
-    @apply text-(--theme-hover-fg);
-  }
+	.theme-item:hover .theme-check {
+		@apply text-(--theme-hover-fg);
+	}
 
-  /* A Comment body (#126): the server's sanitized markdown render. It styles
+	/* A Comment body (#126): the server's sanitized markdown render. It styles
      the tags and the six heading classes of `CommentHtmlPolicy.ts` (`p` and
      `br` need no rule of their own). A single
      newline renders as a space (CommonMark), so `pre-line` shows it as a line
@@ -177,106 +177,106 @@
      `pre-line` would show it as an empty line. Its text is then in a `p`.
      The body is `text-base`, one step above the panel's `text-sm` (#245); the
      headings move up one step with it, so each stays larger than the body. */
-  .comment-body {
-    @apply text-base;
-  }
+	.comment-body {
+		@apply text-base;
+	}
 
-  .comment-body > * + * {
-    @apply mt-2;
-  }
+	.comment-body > * + * {
+		@apply mt-2;
+	}
 
-  .comment-body :is(p, li:not(:has(> :is(p, pre, blockquote, ul, ol, hr)))) {
-    @apply whitespace-pre-line;
-  }
+	.comment-body :is(p, li:not(:has(> :is(p, pre, blockquote, ul, ol, hr)))) {
+		@apply whitespace-pre-line;
+	}
 
-  .comment-body strong {
-    @apply font-bold;
-  }
+	.comment-body strong {
+		@apply font-bold;
+	}
 
-  .comment-body em {
-    @apply italic;
-  }
+	.comment-body em {
+		@apply italic;
+	}
 
-  .comment-body code {
-    @apply rounded bg-(--theme-background) px-1 font-mono text-base;
-  }
+	.comment-body code {
+		@apply rounded bg-(--theme-background) px-1 font-mono text-base;
+	}
 
-  .comment-body pre {
-    @apply overflow-x-auto rounded bg-(--theme-background) p-2;
-  }
+	.comment-body pre {
+		@apply overflow-x-auto rounded bg-(--theme-background) p-2;
+	}
 
-  /* A code block's `code` is inline: its padding would move only the first
+	/* A code block's `code` is inline: its padding would move only the first
      line, and break the indentation. The `pre` gives the padding. */
-  .comment-body pre code {
-    @apply p-0;
-  }
+	.comment-body pre code {
+		@apply p-0;
+	}
 
-  .comment-body blockquote {
-    @apply border-l-4 border-(--theme-muted) pl-3 text-(--theme-muted);
-  }
+	.comment-body blockquote {
+		@apply border-l-4 border-(--theme-muted) pl-3 text-(--theme-muted);
+	}
 
-  .comment-body ul {
-    @apply list-disc pl-6;
-  }
+	.comment-body ul {
+		@apply list-disc pl-6;
+	}
 
-  .comment-body ol {
-    @apply list-decimal pl-6;
-  }
+	.comment-body ol {
+		@apply list-decimal pl-6;
+	}
 
-  .comment-body a {
-    @apply text-(--theme-accent) underline;
-  }
+	.comment-body a {
+		@apply text-(--theme-accent) underline;
+	}
 
-  .comment-body hr {
-    @apply border-(--theme-muted);
-  }
+	.comment-body hr {
+		@apply border-(--theme-muted);
+	}
 
-  .comment-body .md-h1 {
-    @apply text-2xl font-bold;
-  }
+	.comment-body .md-h1 {
+		@apply text-2xl font-bold;
+	}
 
-  .comment-body .md-h2 {
-    @apply text-xl font-bold;
-  }
+	.comment-body .md-h2 {
+		@apply text-xl font-bold;
+	}
 
-  .comment-body :is(.md-h3, .md-h4, .md-h5, .md-h6) {
-    @apply text-lg font-bold;
-  }
+	.comment-body :is(.md-h3, .md-h4, .md-h5, .md-h6) {
+		@apply text-lg font-bold;
+	}
 
-  .top-nav {
-    @apply bg-gray-800 text-white sticky top-0 z-50;
-  }
+	.top-nav {
+		@apply bg-gray-800 text-white sticky top-0 z-50;
+	}
 
-  /* The Top Nav is dark in every Theme (.top-nav), so its links take the
+	/* The Top Nav is dark in every Theme (.top-nav), so its links take the
      Dark Theme accent in every Theme: sky-500 is 5.41:1 on gray-800, and
      sky-700 is 2.51:1. The override is not on .top-nav: the Profile menu
      panel inside it follows the Theme, and sky-500 on its Light Theme card
      (zinc-200) is 2.14:1 (#247). */
-  .site-nav,
-  .brand-link {
-    --theme-accent: var(--color-sky-500);
-  }
+	.site-nav,
+	.brand-link {
+		--theme-accent: var(--color-sky-500);
+	}
 
-  /* A transparent underline holds the space, so a hover or the current page
+	/* A transparent underline holds the space, so a hover or the current page
      colors it without a shift. The top corners only are round, so the
      underline stays straight. */
-  .site-nav > li > .nav-link {
-    @apply flex h-12 items-center gap-2 rounded-t-lg border-b-4 border-transparent px-4;
-  }
+	.site-nav > li > .nav-link {
+		@apply flex h-12 items-center gap-2 rounded-t-lg border-b-4 border-transparent px-4;
+	}
 
-  /* The negative margin keeps the logo where it was before the padding. */
-  .brand-link {
-    @apply -ml-4 flex h-12 items-center gap-1 rounded-t-lg border-b-4 border-transparent px-4;
-  }
+	/* The negative margin keeps the logo where it was before the padding. */
+	.brand-link {
+		@apply -ml-4 flex h-12 items-center gap-1 rounded-t-lg border-b-4 border-transparent px-4;
+	}
 
-  .site-nav > li > .nav-link:hover,
-  .brand-link:hover {
-    @apply border-(--theme-accent) bg-gray-700;
-  }
+	.site-nav > li > .nav-link:hover,
+	.brand-link:hover {
+		@apply border-(--theme-accent) bg-gray-700;
+	}
 
-  /* Only a Nav link marks the current page. The Brand link never does: the
+	/* Only a Nav link marks the current page. The Brand link never does: the
      Home Nav link marks /. */
-  .site-nav > li > .nav-link[aria-current="page"] {
-    @apply border-(--theme-accent);
-  }
+	.site-nav > li > .nav-link[aria-current="page"] {
+		@apply border-(--theme-accent);
+	}
 }

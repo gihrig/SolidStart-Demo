@@ -100,12 +100,7 @@ impl HeroBmc {
 
 	/// Update the Hero singleton. `id` must be the singleton's id (the one
 	/// `get_hero` returns); any other id is `EntityNotFound`.
-	pub async fn update(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-		hero_u: HeroForUpdate,
-	) -> Result<()> {
+	pub async fn update(ctx: &Ctx, mm: &ModelManager, id: i64, hero_u: HeroForUpdate) -> Result<()> {
 		base::update::<Self, _>(ctx, mm, id, hero_u).await
 	}
 }
@@ -224,10 +219,7 @@ mod tests {
 			(
 				"background_image",
 				HeroForUpdate {
-					background_image: Some(format!(
-						"https://example.com/{}",
-						"a".repeat(1005)
-					)),
+					background_image: Some(format!("https://example.com/{}", "a".repeat(1005))),
 					..Default::default()
 				},
 				"max length 1024",

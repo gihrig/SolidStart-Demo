@@ -127,8 +127,7 @@ impl CategoryBmc {
 		filter: Option<Vec<CategoryFilter>>,
 		list_options: Option<ListOptions>,
 	) -> Result<Vec<CategoryPublic>> {
-		base::list_public::<Self, CategoryPublic, _>(ctx, mm, filter, list_options)
-			.await
+		base::list_public::<Self, CategoryPublic, _>(ctx, mm, filter, list_options).await
 	}
 }
 
@@ -142,9 +141,7 @@ mod tests {
 	type Result<T> = core::result::Result<T, Error>; // For tests.
 
 	use super::*;
-	use crate::_dev_utils::{
-		self, clean_categories, seed_categories, seed_category,
-	};
+	use crate::_dev_utils::{self, clean_categories, seed_categories, seed_category};
 	use crate::model;
 	use serde_json::json;
 	use serial_test::serial;
@@ -247,8 +244,7 @@ mod tests {
 				"name": {"$contains": "test_list_ok cat"}
 			}
 		))?;
-		let categories =
-			CategoryBmc::list(&ctx, &mm, Some(vec![category_filter]), None).await?;
+		let categories = CategoryBmc::list(&ctx, &mm, Some(vec![category_filter]), None).await?;
 
 		// -- Check
 		assert_eq!(categories.len(), 2);
@@ -279,8 +275,7 @@ mod tests {
 				"name": {"$contains": "test_count's"}
 			}
 		))?;
-		let count =
-			CategoryBmc::count(&ctx, &mm, Some(vec![category_filter])).await?;
+		let count = CategoryBmc::count(&ctx, &mm, Some(vec![category_filter])).await?;
 
 		// -- Check
 		assert_eq!(count, 2);

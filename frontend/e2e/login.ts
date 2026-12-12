@@ -10,13 +10,13 @@ import { waitForHydration } from "./hydration";
  * must stay in-app.
  */
 export async function loginAs(page: Page, username: string, password: string) {
-  await waitForHydration(page);
-  const topNav = page.getByRole("banner");
-  await topNav.getByRole("button", { name: "Profile menu" }).click();
-  await topNav.getByRole("button", { name: "Log In" }).click();
-  const dialog = page.getByRole("dialog", { name: "Log In" });
-  await dialog.getByLabel("Username").fill(username);
-  await dialog.getByLabel("Password").fill(password);
-  await dialog.getByRole("button", { name: /^log in$/i }).click();
-  await expect(topNav.getByText(username, { exact: true })).toBeVisible({ timeout: 10000 });
+	await waitForHydration(page);
+	const topNav = page.getByRole("banner");
+	await topNav.getByRole("button", { name: "Profile menu" }).click();
+	await topNav.getByRole("button", { name: "Log In" }).click();
+	const dialog = page.getByRole("dialog", { name: "Log In" });
+	await dialog.getByLabel("Username").fill(username);
+	await dialog.getByLabel("Password").fill(password);
+	await dialog.getByRole("button", { name: /^log in$/i }).click();
+	await expect(topNav.getByText(username, { exact: true })).toBeVisible({ timeout: 10000 });
 }

@@ -9,16 +9,16 @@ export const DEFAULT_AVATAR_SIZE: AvatarSize = 32;
 
 // The circle and its text, per size: the initials scale with the circle.
 const CIRCLE_CLASS: Record<AvatarSize, string> = {
-  24: "h-6 w-6 text-xs",
-  32: "h-8 w-8 text-sm",
+	24: "h-6 w-6 text-xs",
+	32: "h-8 w-8 text-sm",
 };
 
 export interface InitialsAvatarProps {
-  /** The name whose first characters fill the circle. */
-  name: string;
-  /** The circle's diameter in px; defaults to `DEFAULT_AVATAR_SIZE`. */
-  size?: AvatarSize;
-  "data-testid"?: string;
+	/** The name whose first characters fill the circle. */
+	name: string;
+	/** The circle's diameter in px; defaults to `DEFAULT_AVATAR_SIZE`. */
+	size?: AvatarSize;
+	"data-testid"?: string;
 }
 
 /**
@@ -28,15 +28,15 @@ export interface InitialsAvatarProps {
  * itself is shown beside it.
  */
 export default function InitialsAvatar(props: InitialsAvatarProps) {
-  const initials = () => Array.from(props.name).slice(0, AVATAR_INITIALS).join("").toUpperCase();
+	const initials = () => Array.from(props.name).slice(0, AVATAR_INITIALS).join("").toUpperCase();
 
-  return (
-    <span
-      data-testid={props["data-testid"]}
-      aria-hidden="true"
-      class={`flex shrink-0 items-center justify-center ${CIRCLE_CLASS[props.size ?? DEFAULT_AVATAR_SIZE]} rounded-full bg-teal-200 text-gray-900 font-bold overflow-hidden`}
-    >
-      {initials()}
-    </span>
-  );
+	return (
+		<span
+			data-testid={props["data-testid"]}
+			aria-hidden="true"
+			class={`flex shrink-0 items-center justify-center ${CIRCLE_CLASS[props.size ?? DEFAULT_AVATAR_SIZE]} rounded-full bg-teal-200 text-gray-900 font-bold overflow-hidden`}
+		>
+			{initials()}
+		</span>
+	);
 }

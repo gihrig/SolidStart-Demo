@@ -108,12 +108,7 @@ pub async fn list_caption_comments(
 	mm: ModelManager,
 	params: ParamsIdedList,
 ) -> Result<DataRpcResult<Vec<CommentView>>> {
-	let comments = CaptionCommentBmc::list_for_caption(
-		&ctx,
-		&mm,
-		params.id,
-		params.list_options,
-	)
-	.await?;
+	let comments =
+		CaptionCommentBmc::list_for_caption(&ctx, &mm, params.id, params.list_options).await?;
 	Ok(comments.into())
 }

@@ -7,6 +7,6 @@
  * stays the authoritative check.
  */
 export function hygieneLength(value: string): number {
-  const cleaned = value.normalize("NFC").replace(/\r\n?/g, "\n").trim();
-  return Array.from(cleaned).length;
+	const cleaned = value.normalize("NFC").replace(/\r\n?/g, "\n").trim();
+	return Array.from(cleaned).length;
 }

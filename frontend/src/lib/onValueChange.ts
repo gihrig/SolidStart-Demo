@@ -9,10 +9,10 @@ import { createEffect } from "solid-js";
  * an unchanged value does nothing.
  */
 export function onValueChange<T>(source: () => T, fn: () => void): void {
-  let last: { value: T } | undefined;
-  createEffect(source, (value) => {
-    const changed = last !== undefined && last.value !== value;
-    last = { value };
-    if (changed) fn();
-  });
+	let last: { value: T } | undefined;
+	createEffect(source, (value) => {
+		const changed = last !== undefined && last.value !== value;
+		last = { value };
+		if (changed) fn();
+	});
 }
