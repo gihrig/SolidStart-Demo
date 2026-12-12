@@ -1,5 +1,8 @@
 # Coding standards - Frontend
 
+The shared rules are in the root `CODING_STANDARDS.md`. The rules below apply
+to the front-end only. Paths are relative to `frontend/`.
+
 ## Fail with a thrown error, not a return value
 
 A call that cannot continue throws. It does not return an error shape for the
@@ -50,29 +53,12 @@ One exception: when no seam exists yet, the test may `vi.mock` the module.
 Put the mock at the top of the test file, with a comment that names the
 missing seam. The change that adds the seam replaces the mock in every test.
 
-The rule applies to every test. Any module mocks in existing tests are old
-breaches. A change that edits one of those files does not have to fix them.
-
-## A move carries its old breaches
-
-A change that only moves code does not have to fix the rules that code
-already broke. Report them as one finding that names the moved files and the
-rules, not one finding per breach, and fix them in a follow-up ticket once
-the code has tests. A breach on a line the change wrote or edited is new, and
-gets its own finding.
-
 ## A ticket about looks changes only the looks
 
 A ticket that says a page looks wrong may change behavior only when the new
 look cannot work without it. A new module is fine if the behavior in it
 passes that test. Leave any other behavior change out, file it as a new
 ticket, and link that ticket under "Left out on purpose".
-
-## List each behavior change in the PR body
-
-A PR that changes what a user can do has a `## behavior changes` heading.
-Each change is one bullet that says what happened before and what happens
-now.
 
 ## Reuse a block before you copy its look
 
@@ -82,10 +68,6 @@ class list is not a block. If the source block can be extracted with no
 change to how it looks or behaves, extracting it is in scope. If not, copy
 it, name the copy in the PR body, and file a follow-up ticket. An old copy
 is not a breach until a change edits that block.
-
-## Keep files under 5000 tokens
-
-Keep every file under 5000 tokens.
 
 ## Make related writes one back-end call
 
@@ -98,30 +80,18 @@ them, and then you have invented a state nothing knows how to read.
 One RPC per item is N requests. Ask for the list in one call, or add a
 back-end call that returns it.
 
-## Limit anything that can grow
+## Ask for a bounded list
 
 A list with no limit is fine on a seeded database and fatal on a real one.
 If the row count is a function of how long the product has been alive, the
 list has a bound: the request sends a limit, or the back-end applies its
 default cap. Paging, so that a user can reach every row, is #176.
 
-## A delete follows ADR-0032
+## After a delete, drop its rows
 
 A delete is a hard delete, and the database cascades it to every row under it
 (ADR-0032). After a delete succeeds, the UI drops the row and everything that
 hangs under it. It does not keep a deleted row and filter it on read.
-
-## A fixed set of values lives in one place
-
-A string set that the code compares against comes from one source, not a
-literal repeated in six places. A set the back-end owns comes from its
-bindings (`~/types/backend`). A set the front-end owns is one `as const` array
-with a type derived from it, as `THEMES` and `Theme` are in `src/lib/theme.ts`.
-
-## Inject the clock
-
-A function that calls `Date.now()` or `new Date()` cannot be tested at a fixed
-moment. Take the time as an argument.
 
 ## Keep secrets on the server
 
@@ -134,21 +104,6 @@ browser. A secret is read only in server code: a `"use server"` function, as in
 Rendering is for working out what the output is, not for doing something.
 Anything that touches the outside world belongs in `onSettled`, `createEffect`,
 an event handler, or an action.
-
-## Derive, do not store
-
-If a value can be worked out from another value you already hold, work it out.
-Storing it gives you two things that must agree, and one day they will not.
-
-```ts
-// Bad
-const [items, setItems] = createSignal(rows);
-const [count, setCount] = createSignal(rows.length);
-
-// Good
-const [items, setItems] = createSignal(rows);
-const count = () => items().length;
-```
 
 ## A screen reader hears each thing once, and every control has a name
 
@@ -167,15 +122,7 @@ code, and test it with no rows.
 
 Buttons, links, headings and page titles capitalize only the first word and
 proper names: "Keep editing", not "Keep Editing". A term from `GLOSSARY.md`
-keeps its capitals: "Add Caption". Old title-case text is not a breach until a
-change edits that line.
-
-## A comment explains why
-
-Name and extract until a comment is unnecessary. A comment earns its place
-only for a _why_ the code cannot express: a constraint, a decision, a link to
-the ADR behind it. A comment that restates _what_ the code does goes stale the
-first time the code changes.
+keeps its capitals: "Add Caption".
 
 ## Show each screenshot once
 
@@ -184,3 +131,26 @@ screenshot goes in the issue, because the issue describes the page as it is
 now. The PR body holds the after screenshot and links to the issue for the
 before. A later step, such as a review, adds a screenshot only when the page
 changed after the previous one.
+
+## Rules the tools enforce
+
+These tools check the front-end. ADR-0035 says when each tool runs and
+whether it blocks. `vp check` runs the formatter, the linter and the type
+check locally.
+
+| Rule                               | Tool        | Config                                         |
+| ---------------------------------- | ----------- | ---------------------------------------------- |
+| Format (see the note below)        | oxfmt       | `vite.config.ts`: `fmt`                        |
+| Lint and type check pass           | oxlint      | `lint.options`: `typeAware`, `typeCheck`       |
+| TypeScript strict mode             | oxlint      | `tsconfig.json`: `"strict": true`              |
+| 5 Vitest hygiene rules             | oxlint      | `vitest/expect-expect`, `no-focused-tests`, …  |
+| 5 Playwright rules                 | oxlint      | `lint/playwright.js`: `no-wait-for-timeout`, … |
+| Staged files pass `vp check --fix` | `vp staged` | `vite.config.ts`: `staged`                     |
+| depcruise reads modules with swc   | depcruise   | `scripts/depcruise.sh guard`                   |
+
+Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`. That
+key is `{}` today, so oxfmt uses its defaults. `.oxfmtrc.jsonc` is not read;
+#366 aligns the format with the back-end.
+
+Report-only: the depcruise cycle report, `fallow` and Stryker. They report and
+do not block.
