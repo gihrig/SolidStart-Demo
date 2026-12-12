@@ -54,7 +54,11 @@ promotion path; they stay report-only (#331).
 | cargo-deny, cargo-auditable              | PR CI                   | blocking    |
 | front-end, back-end jobs                 | PR CI                   | blocking    |
 | bindings, ADR index, SBOM drift guards   | PR CI                   | blocking    |
+| depcruise guard                          | PR CI                   | blocking    |
 | cargo-udeps, cargo-geiger, e2e           | PR CI                   | report-only |
+| fallow, cargo-fallow                     | PR CI                   | report-only |
+| depcruise cycle report                   | PR CI                   | report-only |
+| Stryker, cargo-mutants                   | daily                   | report-only |
 | CodeQL                                   | vendor (PR + weekly)    | report-only |
 | GitGuardian, Greptile, HeyDeer           | vendor (PR)             | report-only |
 
