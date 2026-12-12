@@ -15,70 +15,75 @@ and one generated contract ([ADR-0010][0010]).
 
 **Index.**
 
-| Term                          | Group                             |
-| ----------------------------- | --------------------------------- |
-| Admin user                    | [Domain](#domain)                 |
-| Announcement                  | [User interface](#user-interface) |
-| Audit columns                 | [Contract seam](#contract-seam)   |
-| Author line                   | [User interface](#user-interface) |
-| Brand link                    | [User interface](#user-interface) |
-| Caption                       | [Domain](#domain)                 |
-| Caption actions               | [User interface](#user-interface) |
-| Caption hold                  | [User interface](#user-interface) |
-| Caption line                  | [User interface](#user-interface) |
-| Caption lock                  | [User interface](#user-interface) |
-| Caption shown                 | [User interface](#user-interface) |
-| Category                      | [Domain](#domain)                 |
-| Channel                       | [Real-time feed](#real-time-feed) |
-| Comment                       | [Domain](#domain)                 |
-| Comments panel                | [User interface](#user-interface) |
-| Comments toggle               | [User interface](#user-interface) |
-| Compose box                   | [User interface](#user-interface) |
-| Draft                         | [User interface](#user-interface) |
-| Draft guard                   | [User interface](#user-interface) |
-| Draft scope                   | [User interface](#user-interface) |
-| Event                         | [Real-time feed](#real-time-feed) |
-| Feed                          | [Real-time feed](#real-time-feed) |
-| Focus ring                    | [User interface](#user-interface) |
-| Guarded move                  | [User interface](#user-interface) |
-| Hero                          | [Domain](#domain)                 |
-| `IconName`                    | [Contract seam](#contract-seam)   |
-| Jedi                          | [Domain](#domain)                 |
-| Like                          | [Domain](#domain)                 |
-| Nav links                     | [User interface](#user-interface) |
-| Notice                        | [User interface](#user-interface) |
-| Owner                         | [Domain](#domain)                 |
-| photographer                  | [Domain](#domain)                 |
-| Poke rule                     | [Real-time feed](#real-time-feed) |
-| Post                          | [Domain](#domain)                 |
-| Post actions                  | [User interface](#user-interface) |
-| Post card                     | [User interface](#user-interface) |
-| Post dialog                   | [User interface](#user-interface) |
-| Post hold                     | [User interface](#user-interface) |
-| Post shown                    | [User interface](#user-interface) |
-| Profile menu                  | [User interface](#user-interface) |
-| Public projection             | [Contract seam](#contract-seam)   |
-| RPC contract                  | [Contract seam](#contract-seam)   |
-| RPC surfaces                  | [Contract seam](#contract-seam)   |
-| `SafeUrl`                     | [Contract seam](#contract-seam)   |
-| Sanitization boundary         | [Contract seam](#contract-seam)   |
-| Selection highlight           | [User interface](#user-interface) |
-| Sidebar                       | [User interface](#user-interface) |
-| Sidebar cards                 | [User interface](#user-interface) |
-| Site menu                     | [User interface](#user-interface) |
-| Standard user                 | [Domain](#domain)                 |
-| Subject                       | [User interface](#user-interface) |
-| Subscription                  | [Real-time feed](#real-time-feed) |
-| Theme                         | [User interface](#user-interface) |
-| Top Nav                       | [User interface](#user-interface) |
-| Top Photos / Top Captions     | [Domain](#domain)                 |
-| ts-rs bindings                | [Contract seam](#contract-seam)   |
-| `~/types/backend` barrel      | [Contract seam](#contract-seam)   |
-| `useAuth` identity            | [Contract seam](#contract-seam)   |
-| User                          | [Domain](#domain)                 |
-| View                          | [Contract seam](#contract-seam)   |
-| View-model                    | [User interface](#user-interface) |
-| Visitor                       | [User interface](#user-interface) |
+| Term                      | Group                                       |
+| ------------------------- | ------------------------------------------- |
+| Admin user                | [Domain](#domain)                           |
+| Announcement              | [User interface](#user-interface)           |
+| Audit columns             | [Contract seam](#contract-seam)             |
+| Author line               | [User interface](#user-interface)           |
+| Bmc                       | [Back-end code names](#back-end-code-names) |
+| Brand link                | [User interface](#user-interface)           |
+| Caption                   | [Domain](#domain)                           |
+| Caption actions           | [User interface](#user-interface)           |
+| Caption hold              | [User interface](#user-interface)           |
+| Caption line              | [User interface](#user-interface)           |
+| Caption lock              | [User interface](#user-interface)           |
+| Caption shown             | [User interface](#user-interface)           |
+| Category                  | [Domain](#domain)                           |
+| Channel                   | [Real-time feed](#real-time-feed)           |
+| Comment                   | [Domain](#domain)                           |
+| Comments panel            | [User interface](#user-interface)           |
+| Comments toggle           | [User interface](#user-interface)           |
+| Compose box               | [User interface](#user-interface)           |
+| `Ctx` (`ctx`)             | [Back-end code names](#back-end-code-names) |
+| Draft                     | [User interface](#user-interface)           |
+| Draft guard               | [User interface](#user-interface)           |
+| Draft scope               | [User interface](#user-interface)           |
+| Event                     | [Real-time feed](#real-time-feed)           |
+| Feed                      | [Real-time feed](#real-time-feed)           |
+| Focus ring                | [User interface](#user-interface)           |
+| Guarded move              | [User interface](#user-interface)           |
+| Hero                      | [Domain](#domain)                           |
+| `IconName`                | [Contract seam](#contract-seam)             |
+| Jedi                      | [Domain](#domain)                           |
+| Like                      | [Domain](#domain)                           |
+| Middleware (`mw`)         | [Back-end code names](#back-end-code-names) |
+| `ModelManager` (`mm`)     | [Back-end code names](#back-end-code-names) |
+| Nav links                 | [User interface](#user-interface)           |
+| Notice                    | [User interface](#user-interface)           |
+| Owner                     | [Domain](#domain)                           |
+| photographer              | [Domain](#domain)                           |
+| Poke rule                 | [Real-time feed](#real-time-feed)           |
+| Post                      | [Domain](#domain)                           |
+| Post actions              | [User interface](#user-interface)           |
+| Post card                 | [User interface](#user-interface)           |
+| Post dialog               | [User interface](#user-interface)           |
+| Post hold                 | [User interface](#user-interface)           |
+| Post shown                | [User interface](#user-interface)           |
+| Profile menu              | [User interface](#user-interface)           |
+| Public projection         | [Contract seam](#contract-seam)             |
+| RPC contract              | [Contract seam](#contract-seam)             |
+| RPC surfaces              | [Contract seam](#contract-seam)             |
+| `SafeUrl`                 | [Contract seam](#contract-seam)             |
+| Sanitization boundary     | [Contract seam](#contract-seam)             |
+| Selection highlight       | [User interface](#user-interface)           |
+| Sidebar                   | [User interface](#user-interface)           |
+| Sidebar cards             | [User interface](#user-interface)           |
+| Site menu                 | [User interface](#user-interface)           |
+| Standard user             | [Domain](#domain)                           |
+| Subject                   | [User interface](#user-interface)           |
+| Subscription              | [Real-time feed](#real-time-feed)           |
+| Theme                     | [User interface](#user-interface)           |
+| Top Nav                   | [User interface](#user-interface)           |
+| Top Photos / Top Captions | [Domain](#domain)                           |
+| ts-rs bindings            | [Contract seam](#contract-seam)             |
+| `~/types/backend` barrel  | [Contract seam](#contract-seam)             |
+| `useAuth` identity        | [Contract seam](#contract-seam)             |
+| User                      | [Domain](#domain)                           |
+| View                      | [Contract seam](#contract-seam)             |
+| View-model                | [User interface](#user-interface)           |
+| Visitor                   | [User interface](#user-interface)           |
+| WebSocket (`ws`)          | [Back-end code names](#back-end-code-names) |
 
 ## Domain
 
@@ -758,6 +763,63 @@ A person who uses the site and is not logged in. A Visitor can read every
 Post, Caption and Comment, and can choose a Theme. A Visitor cannot write.
 
 _Avoid_: viewer, anonymous user, guest.
+
+## Back-end code names
+
+Short names in the back-end code. The doc comment on each type gives a
+one-line definition and points here.
+
+**Bmc** (Backend Model Controller):
+The model type for one entity, such as `PostBmc` or `CategoryBmc`. Its
+functions hold the entity's SQL and rules. Each function takes a `Ctx` and a
+`ModelManager`. An RPC handler calls a Bmc, and never runs SQL itself.
+
+- The shared functions in `base` apply each Bmc's row scope (`access_scope`)
+  and its text rules (`hygiene_rules`).
+
+_BE_: `backend/crates/libs/lib-core/src/model/`, one file for each entity.
+_See_: [ADR-0014][0014], [ADR-0019][0019].
+
+**`Ctx`** (`ctx` in code):
+The request context: the id of the User who makes the request. A Bmc reads it
+to scope the rows and to fill the audit columns.
+
+- `mw_ctx_resolver` builds it from the auth-token cookie.
+- `Ctx::root_ctx()` (user id 0) is the system identity, used for seeding and
+  internal calls. It is never scoped.
+
+_BE_: `backend/crates/libs/lib-core/src/ctx/`.
+_See_: [ADR-0014][0014].
+
+**Middleware** (`mw` in names):
+An Axum function that runs on each request, before or after its handler.
+`app()` in `backend/crates/services/web-server/src/app.rs` mounts these:
+
+- `mw_req_stamp_resolver` stamps each request with a uuid and its arrival time.
+- `mw_ctx_resolver` resolves the `Ctx` from the auth-token cookie. It never
+  fails; it stores the result for later layers.
+- `mw_ctx_require` rejects a request with no valid `Ctx`. The RPC and
+  WebSocket routes use it; `/api/rpc-public` does not.
+- `mw_response_map` turns a server error into the client error, and logs the
+  request.
+
+_BE_: `backend/crates/libs/lib-web/src/middleware/`.
+
+**`ModelManager`** (`mm` in code):
+The model's handle to the database. Every Bmc function takes it.
+
+- `mm.new_with_txn()` returns a copy whose writes can run in one transaction,
+  between `begin_txn()` and `commit_txn()`.
+
+_BE_: `backend/crates/libs/lib-core/src/model/model_manager.rs`.
+
+**WebSocket** (`ws` in names):
+The connection that carries each Feed from the back-end to the browser.
+`WsState` is the broadcast hub: it sends each Event to every connected socket.
+A mutation pokes its Feed through a `broadcast_*` helper on `WsState`.
+
+_BE_: `backend/crates/libs/lib-web/src/ws/`.
+_See_: Feed, Poke rule; [ADR-0015][0015], [ADR-0016][0016].
 
 ## Pending renames
 

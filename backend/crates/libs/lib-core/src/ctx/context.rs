@@ -1,5 +1,7 @@
 use super::{Error, Result};
 
+/// The request context (`ctx` in code): the id of the User who makes the
+/// request. See GLOSSARY.md "`Ctx`".
 #[cfg_attr(feature = "with-rpc", derive(rpc_router::RpcResource))]
 #[derive(Clone, Debug)]
 pub struct Ctx {
