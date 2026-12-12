@@ -32,8 +32,9 @@ CoreConfig::load_from_env().unwrap_or_else(|ex| {
 
 Each Bmc that stores free text declares `hygiene_rules`: one `FieldHygiene`
 for each field, with its `max_len` and `required` flag. `base` applies them on
-each create and update. A control character, an invisible character or an
-over-cap value fails with `Error::Validation` (ADR-0019).
+each create and update. A C0 or C1 control character, a zero-width or
+bidi-override character, or an over-cap value fails with `Error::Validation`
+(ADR-0019). Tab, newline and the joiners ZWJ and ZWNJ are allowed.
 
 ## Authorization goes through `access_scope`
 
@@ -59,8 +60,9 @@ model tests then stop covering it.
 ## A public read returns a public projection
 
 A read on `/api/rpc-public` returns a type that implements `PublicProjection`,
-such as `PostView` (ADR-0021). It carries no audit columns (`cid`, `mid`,
-`ctime`, `mtime`).
+such as `PostView` (ADR-0021). It never carries the actor ids (`cid`, `mid`).
+It carries a time (`ctime`, `mtime`) only when the UI shows that time, as
+`CommentView` does.
 
 ## Related writes run in one transaction
 
