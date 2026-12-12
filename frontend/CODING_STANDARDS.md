@@ -135,3 +135,26 @@ screenshot goes in the issue, because the issue describes the page as it is
 now. The PR body holds the after screenshot and links to the issue for the
 before. A later step, such as a review, adds a screenshot only when the page
 changed after the previous one.
+
+## Rules the tools enforce
+
+These tools check the front-end. ADR-0035 says when each tool runs and
+whether it blocks. `vp check` runs the formatter, the linter and the type
+check locally.
+
+| Rule                               | Tool         | Config                                         |
+| ---------------------------------- | ------------ | ---------------------------------------------- |
+| Format (see the note below)        | oxfmt        | `vite.config.ts`: `fmt`                        |
+| Lint and type check pass           | oxlint       | `lint.options`: `typeAware`, `typeCheck`       |
+| TypeScript strict mode             | tsc          | `tsconfig.json`: `"strict": true`              |
+| 5 Vitest hygiene rules             | oxlint       | `vitest/expect-expect`, `no-focused-tests`, …  |
+| 5 Playwright rules                 | oxlint       | `lint/playwright.js`: `no-wait-for-timeout`, … |
+| Staged files pass `vp check --fix` | `vp staged`  | `vite.config.ts`: `staged`                     |
+| depcruise reads modules with swc   | CI depcruise | `scripts/depcruise.sh guard`                   |
+
+Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`. That
+key is `{}` today, so oxfmt uses its defaults. `.oxfmtrc.jsonc` is not read;
+#366 aligns the format with the back-end.
+
+Report-only: the depcruise cycle report, `fallow` and Stryker. They report and
+do not block. ADR-0035 says when each tool runs.
