@@ -1,7 +1,20 @@
 # Coding standards - Back-end
 
 The shared rules are in the root `CODING_STANDARDS.md`. The rules below apply
-to the back-end only.
+to the back-end only. Paths are relative to `backend/`.
+
+Short names in the code:
+
+- A Bmc (Backend Model Controller) holds the SQL and rules for one entity,
+  such as `PostBmc`.
+- `ctx` is a `Ctx`: the id of the User who makes the request.
+- `mm` is a `ModelManager`: the model's handle to the database.
+- `mw` starts the name of an Axum middleware: a function that runs on each
+  request.
+- `ws` is the WebSocket that carries each Feed to the browser.
+
+The root `GLOSSARY.md` defines these names in full. It also defines the domain
+words, such as Post, Feed and poke.
 
 ## Return a `Result`, do not panic
 
@@ -31,8 +44,9 @@ it cannot see.
 
 ## An RPC handler calls a Bmc, not SQL
 
-A handler in `web-server/src/web/rpcs/` unpacks the params, calls the Bmc and
-builds the result. The SQL and the entity rules live in `lib-core/src/model/`.
+A handler in `crates/services/web-server/src/web/rpcs/` unpacks the params,
+calls the Bmc and builds the result. The SQL and the entity rules live in
+`crates/libs/lib-core/src/model/`.
 `create_post` shows the shape:
 
 ```rust
@@ -61,14 +75,14 @@ insert_category_links(ctx, &mm, post_id, &category_ids).await?;
 mm.dbx().commit_txn().await?;
 ```
 
-## Limit anything that can grow
+## Cap every list query
 
 A list has a bound. If a request sends no limit, `base` applies
 `LIST_LIMIT_DEFAULT` (1000). A limit over `LIST_LIMIT_MAX` (5000) fails with
 `ListLimitOverMax`. A list query outside `base` applies the same caps.
 Paging is #176.
 
-## A delete follows ADR-0032
+## A delete is a hard delete
 
 A delete is a hard delete. The database cascades it to every row under it,
 other Users' rows too (ADR-0032). The model does not mark a row deleted, and
@@ -100,21 +114,21 @@ only.
 These tools check the back-end. ADR-0035 says when each tool runs and whether
 it blocks. `cgs check` runs rustfmt and clippy locally.
 
-| Rule                                     | Tool             | Config                                   |
-| ---------------------------------------- | ---------------- | ---------------------------------------- |
-| No `unsafe` code                         | rustc            | `Cargo.toml`: `unsafe_code = "forbid"`   |
-| Each clippy lint passes                  | clippy           | `all = "warn"`, run with `-D warnings`   |
-| `result_large_err` is allowed            | clippy           | `Cargo.toml` override                    |
-| `uninlined_format_args` is allowed       | clippy           | `Cargo.toml` override                    |
-| A test does not assert `is_ok()`         | clippy           | `assertions_on_result_states`            |
-| An `#[ignore]` gives a reason            | clippy           | `ignore_without_reason`                  |
-| Hard tabs, width 85                      | rustfmt          | `rustfmt.toml`                           |
-| No advisory, unmaintained or yanked crate| `cgs audit`      | `--deny warnings`; `.cargo/audit.toml`   |
-| Each license is on the allow list        | `cgs deny`       | `deny.toml` `[licenses] allow`           |
-| No wildcard version                      | `cgs deny`       | `deny.toml`: `wildcards = "deny"`        |
-| Crates come from crates.io only          | `cgs deny`       | `unknown-registry`, `unknown-git` deny   |
-| Committed bindings match the types       | CI bindings-drift| `cargo test export_bindings` + diff      |
-| The release binary lists its crates      | CI cargo-auditable | `cgs auditable`                        |
+| Rule                                | Tool            | Config                                 |
+| ----------------------------------- | --------------- | -------------------------------------- |
+| No `unsafe` code                    | rustc           | `Cargo.toml`: `unsafe_code = "forbid"` |
+| Each clippy lint passes             | clippy          | `all = "warn"`, run with `-D warnings` |
+| `result_large_err` is allowed       | clippy          | `Cargo.toml` override                  |
+| `uninlined_format_args` is allowed  | clippy          | `Cargo.toml` override                  |
+| A test does not assert `is_ok()`    | clippy          | `assertions_on_result_states`          |
+| An `#[ignore]` gives a reason       | clippy          | `ignore_without_reason`                |
+| Hard tabs, width 85                 | rustfmt         | `rustfmt.toml`                         |
+| No advisory, unmaintained or yanked | `cgs audit`     | `--deny warnings`; `.cargo/audit.toml` |
+| Each license is on the allow list   | `cgs deny`      | `deny.toml` `[licenses] allow`         |
+| No wildcard version                 | `cgs deny`      | `deny.toml`: `wildcards = "deny"`      |
+| Crates come from crates.io only     | `cgs deny`      | `unknown-registry`, `unknown-git` deny |
+| Committed bindings match the types  | bindings-drift  | `cargo test export_bindings` + diff    |
+| The release binary lists its crates | cargo-auditable | `cgs auditable`                        |
 
 Report-only: `cargo-udeps`, `cargo-geiger`, `cargo-fallow` and `cargo-mutants`.
-They report and do not block. ADR-0035 says when each tool runs.
+They report and do not block.

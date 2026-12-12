@@ -2,6 +2,7 @@
 
 These rules apply to the front-end and the back-end. Each side adds its own
 rules in `frontend/CODING_STANDARDS.md` and `backend/CODING_STANDARDS.md`.
+Paths are relative to the repo root.
 
 ## Old code is not a breach until a change edits it
 
@@ -44,7 +45,8 @@ const [items, setItems] = createSignal(rows);
 const count = () => items().length;
 ```
 
-The back-end counts likes when it reads a Post. `post.rs` says: "`like` /
+The back-end counts likes when it reads a Post.
+`backend/crates/libs/lib-core/src/model/post.rs` says: "`like` /
 `comment` counts are derived by COUNT, never stored here."
 
 ## Inject the clock
@@ -57,10 +59,11 @@ Take the time as an argument. In TypeScript, the calls are `Date.now()` and
 
 A string set that the code compares against comes from one source, not a
 literal repeated in six places. A set the back-end owns is a Rust enum with
-`#[derive(TS)]`, such as `Channel` (`lib-core/src/realtime/channel.rs`). The
-front-end reads it from `~/types/backend`. A set the front-end owns is one
-`as const` array with a type derived from it, as `THEMES` and `Theme` are in
-`src/lib/theme.ts`.
+`#[derive(TS)]`, such as `Channel`
+(`backend/crates/libs/lib-core/src/realtime/channel.rs`). The front-end reads
+it from `~/types/backend`. A set the front-end owns is one `as const` array
+with a type derived from it, as `THEMES` and `Theme` are in
+`frontend/src/lib/theme.ts`.
 
 ## A comment explains why
 

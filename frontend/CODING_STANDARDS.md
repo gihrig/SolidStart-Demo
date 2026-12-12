@@ -1,7 +1,7 @@
 # Coding standards - Frontend
 
 The shared rules are in the root `CODING_STANDARDS.md`. The rules below apply
-to the front-end only.
+to the front-end only. Paths are relative to `frontend/`.
 
 ## Fail with a thrown error, not a return value
 
@@ -53,9 +53,6 @@ One exception: when no seam exists yet, the test may `vi.mock` the module.
 Put the mock at the top of the test file, with a comment that names the
 missing seam. The change that adds the seam replaces the mock in every test.
 
-The rule applies to every test. Any module mocks in existing tests are old
-breaches. A change that edits one of those files does not have to fix them.
-
 ## A ticket about looks changes only the looks
 
 A ticket that says a page looks wrong may change behavior only when the new
@@ -83,14 +80,14 @@ them, and then you have invented a state nothing knows how to read.
 One RPC per item is N requests. Ask for the list in one call, or add a
 back-end call that returns it.
 
-## Limit anything that can grow
+## Ask for a bounded list
 
 A list with no limit is fine on a seeded database and fatal on a real one.
 If the row count is a function of how long the product has been alive, the
 list has a bound: the request sends a limit, or the back-end applies its
 default cap. Paging, so that a user can reach every row, is #176.
 
-## A delete follows ADR-0032
+## After a delete, drop its rows
 
 A delete is a hard delete, and the database cascades it to every row under it
 (ADR-0032). After a delete succeeds, the UI drops the row and everything that
@@ -125,8 +122,7 @@ code, and test it with no rows.
 
 Buttons, links, headings and page titles capitalize only the first word and
 proper names: "Keep editing", not "Keep Editing". A term from `GLOSSARY.md`
-keeps its capitals: "Add Caption". Old title-case text is not a breach until a
-change edits that line.
+keeps its capitals: "Add Caption".
 
 ## Show each screenshot once
 
@@ -142,19 +138,19 @@ These tools check the front-end. ADR-0035 says when each tool runs and
 whether it blocks. `vp check` runs the formatter, the linter and the type
 check locally.
 
-| Rule                               | Tool         | Config                                         |
-| ---------------------------------- | ------------ | ---------------------------------------------- |
-| Format (see the note below)        | oxfmt        | `vite.config.ts`: `fmt`                        |
-| Lint and type check pass           | oxlint       | `lint.options`: `typeAware`, `typeCheck`       |
-| TypeScript strict mode             | tsc          | `tsconfig.json`: `"strict": true`              |
-| 5 Vitest hygiene rules             | oxlint       | `vitest/expect-expect`, `no-focused-tests`, …  |
-| 5 Playwright rules                 | oxlint       | `lint/playwright.js`: `no-wait-for-timeout`, … |
-| Staged files pass `vp check --fix` | `vp staged`  | `vite.config.ts`: `staged`                     |
-| depcruise reads modules with swc   | CI depcruise | `scripts/depcruise.sh guard`                   |
+| Rule                               | Tool        | Config                                         |
+| ---------------------------------- | ----------- | ---------------------------------------------- |
+| Format (see the note below)        | oxfmt       | `vite.config.ts`: `fmt`                        |
+| Lint and type check pass           | oxlint      | `lint.options`: `typeAware`, `typeCheck`       |
+| TypeScript strict mode             | oxlint      | `tsconfig.json`: `"strict": true`              |
+| 5 Vitest hygiene rules             | oxlint      | `vitest/expect-expect`, `no-focused-tests`, …  |
+| 5 Playwright rules                 | oxlint      | `lint/playwright.js`: `no-wait-for-timeout`, … |
+| Staged files pass `vp check --fix` | `vp staged` | `vite.config.ts`: `staged`                     |
+| depcruise reads modules with swc   | depcruise   | `scripts/depcruise.sh guard`                   |
 
 Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`. That
 key is `{}` today, so oxfmt uses its defaults. `.oxfmtrc.jsonc` is not read;
 #366 aligns the format with the back-end.
 
 Report-only: the depcruise cycle report, `fallow` and Stryker. They report and
-do not block. ADR-0035 says when each tool runs.
+do not block.
