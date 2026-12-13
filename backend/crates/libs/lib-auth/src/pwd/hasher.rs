@@ -28,10 +28,7 @@ pub async fn hash_pwd(to_hash: ContentToHash) -> Result<String> {
 }
 
 /// Validate if an ContentToHash matches.
-pub async fn validate_pwd(
-	to_hash: ContentToHash,
-	pwd_ref: String,
-) -> Result<SchemeStatus> {
+pub async fn validate_pwd(to_hash: ContentToHash, pwd_ref: String) -> Result<SchemeStatus> {
 	let PwdParts { scheme, hashed } = pwd_ref.parse()?;
 
 	// Determine status before validating, from the parsed scheme.
@@ -39,11 +36,9 @@ pub async fn validate_pwd(
 
 	// Note: Since validate might take some time depending on algo
 	//       doing a spawn_blocking to avoid
-	tokio::task::spawn_blocking(move || {
-		validate_for_scheme(scheme, to_hash, hashed)
-	})
-	.await
-	.map_err(|_| Error::FailSpawnBlockForValidate)??;
+	tokio::task::spawn_blocking(move || validate_for_scheme(scheme, to_hash, hashed))
+		.await
+		.map_err(|_| Error::FailSpawnBlockForValidate)??;
 
 	Ok(scheme_status)
 }
@@ -57,11 +52,7 @@ fn hash_for_scheme(scheme: SchemeName, to_hash: ContentToHash) -> Result<String>
 	Ok(PwdParts { scheme, hashed }.to_string())
 }
 
-fn validate_for_scheme(
-	scheme: SchemeName,
-	to_hash: ContentToHash,
-	pwd_ref: String,
-) -> Result<()> {
+fn validate_for_scheme(scheme: SchemeName, to_hash: ContentToHash, pwd_ref: String) -> Result<()> {
 	get_scheme(scheme).validate(&to_hash, &pwd_ref)?;
 	Ok(())
 }

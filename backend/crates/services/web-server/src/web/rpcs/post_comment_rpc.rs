@@ -1,7 +1,5 @@
 use lib_core::model::comment::{CommentRemoval, CommentSource, CommentView};
-use lib_core::model::post_comment::{
-	PostCommentBmc, PostCommentForCreate, PostCommentForUpdate,
-};
+use lib_core::model::post_comment::{PostCommentBmc, PostCommentForCreate, PostCommentForUpdate};
 use lib_rpc_core::prelude::*;
 use lib_web::ws::poke::{self, PokedRpcResult};
 use lib_web::ws::WsState;
@@ -102,8 +100,6 @@ pub async fn list_post_comments(
 	mm: ModelManager,
 	params: ParamsIdedList,
 ) -> Result<DataRpcResult<Vec<CommentView>>> {
-	let comments =
-		PostCommentBmc::list_for_post(&ctx, &mm, params.id, params.list_options)
-			.await?;
+	let comments = PostCommentBmc::list_for_post(&ctx, &mm, params.id, params.list_options).await?;
 	Ok(comments.into())
 }

@@ -78,11 +78,7 @@ mod tests {
 
 	/// Test sugar: the subscribe resolution `handle_socket` performs
 	/// (`authorize` → `key`). `None` on a scope miss.
-	async fn authorize_to_key(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		channel: Channel,
-	) -> Option<String> {
+	async fn authorize_to_key(ctx: &Ctx, mm: &ModelManager, channel: Channel) -> Option<String> {
 		channel.authorize(ctx, mm).await.then(|| channel.key())
 	}
 

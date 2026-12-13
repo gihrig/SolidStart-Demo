@@ -66,9 +66,7 @@ pub async fn init_dev_db() -> Result<(), Box<dyn std::error::Error>> {
 	for path in paths {
 		let path_str = path.to_string_lossy();
 
-		if path_str.ends_with(".sql")
-			&& !path_str.ends_with(SQL_RECREATE_DB_FILE_NAME)
-		{
+		if path_str.ends_with(".sql") && !path_str.ends_with(SQL_RECREATE_DB_FILE_NAME) {
 			pexec(&app_db, &path).await?;
 		}
 	}

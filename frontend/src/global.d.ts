@@ -2,11 +2,11 @@
 // icons) that Solid's JSX types omit. Teach TS about it. The JSX namespace is
 // declared in @solidjs/web's `types/jsx` module, so the augmentation names it.
 declare module "@solidjs/web/types/jsx.js" {
-  namespace JSX {
-    interface SvgSVGAttributes<T> {
-      focusable?: "true" | "false";
-    }
-  }
+	namespace JSX {
+		interface SvgSVGAttributes<T> {
+			focusable?: "true" | "false";
+		}
+	}
 }
 
 export {};

@@ -15,21 +15,21 @@ export type FeedHandler = (event?: WsEvent) => void;
  * seam (ADR-0028).
  */
 export interface Feed {
-  connected: Accessor<boolean>;
-  /**
-   * Make a **Subscription**: `handler` gets each Event on the Channel that
-   * `channel` returns. When the accessor changes, the Subscription moves to the new
-   * Channel; `undefined` subscribes to nothing. The caller's reactive scope releases it.
-   */
-  subscribe: (channel: Accessor<Channel | undefined>, handler: FeedHandler) => void;
-  /** Hold an error handler for the caller's reactive scope. */
-  onError: (handler: (error: string) => void) => void;
+	connected: Accessor<boolean>;
+	/**
+	 * Make a **Subscription**: `handler` gets each Event on the Channel that
+	 * `channel` returns. When the accessor changes, the Subscription moves to the new
+	 * Channel; `undefined` subscribes to nothing. The caller's reactive scope releases it.
+	 */
+	subscribe: (channel: Accessor<Channel | undefined>, handler: FeedHandler) => void;
+	/** Hold an error handler for the caller's reactive scope. */
+	onError: (handler: (error: string) => void) => void;
 }
 
 /** Where a transport delivers what arrives on its wire. */
 export interface FeedSink {
-  event: (event: WsEvent) => void;
-  error: (message: string) => void;
+	event: (event: WsEvent) => void;
+	error: (message: string) => void;
 }
 
 /** A subscription request's action on the wire. */
@@ -37,9 +37,9 @@ export type WireAction = "subscribe" | "unsubscribe";
 
 /** What a transport gives the core: its connection state and a wire send. */
 export interface FeedWire {
-  connected: Accessor<boolean>;
-  /** Send a subscription request. The core calls it only while connected. */
-  send: (action: WireAction, channel: Channel) => void;
+	connected: Accessor<boolean>;
+	/** Send a subscription request. The core calls it only while connected. */
+	send: (action: WireAction, channel: Channel) => void;
 }
 
 /**
@@ -50,27 +50,27 @@ export type FeedTransport = (sink: FeedSink) => FeedWire;
 
 /** The routing key of a Channel: `kind:id`, or `kind:` for an id-less poke. */
 export const channelKey = (channel: Channel): string =>
-  `${channel.kind}:${"id" in channel ? channel.id : ""}`;
+	`${channel.kind}:${"id" in channel ? channel.id : ""}`;
 
 // The Channel an Event is addressed to, as the back-end `event.channel()`
 // derives it: a poke carries its Channel; a payload Event reads it from its
 // payload. A new payload variant adds one case here.
 const channelOf = (event: WsEvent): Channel => {
-  switch (event.event_type) {
-    case "post_comment":
-    case "post_comment_removal":
-      return Channel.postComment(event.payload.parent_id);
-    case "caption_comment":
-    case "caption_comment_removal":
-      return Channel.captionComment(event.payload.parent_id);
-    case "poke":
-      return event;
-  }
+	switch (event.event_type) {
+		case "post_comment":
+		case "post_comment_removal":
+			return Channel.postComment(event.payload.parent_id);
+		case "caption_comment":
+		case "caption_comment_removal":
+			return Channel.captionComment(event.payload.parent_id);
+		case "poke":
+			return event;
+	}
 };
 
 /** One holder: the identity the refcount counts. */
 interface Subscription {
-  handler: FeedHandler;
+	handler: FeedHandler;
 }
 
 /**
@@ -79,89 +79,89 @@ interface Subscription {
  * inside a reactive scope; the scope owns the core's connection effect.
  */
 export function createFeed(transport: FeedTransport): Feed {
-  // Held Channels by key, each with its holders. The server hears one
-  // `subscribe` at the first holder and one `unsubscribe` at the last, so one
-  // view-model never cuts a Channel another still holds (ADR-0028).
-  const heldChannels = new Map<string, { channel: Channel; subs: Set<Subscription> }>();
-  const errorHandlers = new Set<(error: string) => void>();
+	// Held Channels by key, each with its holders. The server hears one
+	// `subscribe` at the first holder and one `unsubscribe` at the last, so one
+	// view-model never cuts a Channel another still holds (ADR-0028).
+	const heldChannels = new Map<string, { channel: Channel; subs: Set<Subscription> }>();
+	const errorHandlers = new Set<(error: string) => void>();
 
-  const wire = transport({
-    event: (event) => {
-      const entry = heldChannels.get(channelKey(channelOf(event)));
-      if (!entry) return;
-      for (const sub of entry.subs) sub.handler(event);
-    },
-    error: (message) => {
-      console.error(message);
-      for (const handler of errorHandlers) handler(message);
-    },
-  });
+	const wire = transport({
+		event: (event) => {
+			const entry = heldChannels.get(channelKey(channelOf(event)));
+			if (!entry) return;
+			for (const sub of entry.subs) sub.handler(event);
+		},
+		error: (message) => {
+			console.error(message);
+			for (const handler of errorHandlers) handler(message);
+		},
+	});
 
-  // True from the replay of a connect until the next drop. A subscribe sends only
-  // while live; before that, the replay sends it. So a Subscription made in the
-  // same update as the connect reaches the wire once, not twice.
-  let live = false;
-  const send = (action: WireAction, channel: Channel) => {
-    if (live) wire.send(action, channel);
-  };
+	// True from the replay of a connect until the next drop. A subscribe sends only
+	// while live; before that, the replay sends it. So a Subscription made in the
+	// same update as the connect reaches the wire once, not twice.
+	let live = false;
+	const send = (action: WireAction, channel: Channel) => {
+		if (live) wire.send(action, channel);
+	};
 
-  const hold = (channel: Channel, sub: Subscription) => {
-    const key = channelKey(channel);
-    const entry = heldChannels.get(key);
-    if (entry) {
-      entry.subs.add(sub);
-      return;
-    }
-    heldChannels.set(key, { channel, subs: new Set([sub]) });
-    send("subscribe", channel);
-  };
+	const hold = (channel: Channel, sub: Subscription) => {
+		const key = channelKey(channel);
+		const entry = heldChannels.get(key);
+		if (entry) {
+			entry.subs.add(sub);
+			return;
+		}
+		heldChannels.set(key, { channel, subs: new Set([sub]) });
+		send("subscribe", channel);
+	};
 
-  const release = (channel: Channel, sub: Subscription) => {
-    const key = channelKey(channel);
-    const entry = heldChannels.get(key);
-    if (!entry?.subs.delete(sub) || entry.subs.size > 0) return;
-    heldChannels.delete(key);
-    send("unsubscribe", channel);
-  };
+	const release = (channel: Channel, sub: Subscription) => {
+		const key = channelKey(channel);
+		const entry = heldChannels.get(key);
+		if (!entry?.subs.delete(sub) || entry.subs.size > 0) return;
+		heldChannels.delete(key);
+		send("unsubscribe", channel);
+	};
 
-  // On each (re)connect: the server authorizes per connection and
-  // default-denies (ADR-0015), so replay every held Channel first. A poke sent
-  // while the wire was down is lost, so then ask each holder to resync.
-  // A handler is an imperative callback, as an event handler is: the state it
-  // reads is a one-time snapshot by design, so the resync calls run untracked.
-  createEffect(wire.connected, (connected) => {
-    live = connected;
-    if (!connected) return;
-    for (const { channel } of heldChannels.values()) wire.send("subscribe", channel);
-    untrack(() => {
-      for (const { subs } of heldChannels.values()) {
-        for (const sub of subs) sub.handler(undefined);
-      }
-    });
-  });
+	// On each (re)connect: the server authorizes per connection and
+	// default-denies (ADR-0015), so replay every held Channel first. A poke sent
+	// while the wire was down is lost, so then ask each holder to resync.
+	// A handler is an imperative callback, as an event handler is: the state it
+	// reads is a one-time snapshot by design, so the resync calls run untracked.
+	createEffect(wire.connected, (connected) => {
+		live = connected;
+		if (!connected) return;
+		for (const { channel } of heldChannels.values()) wire.send("subscribe", channel);
+		untrack(() => {
+			for (const { subs } of heldChannels.values()) {
+				for (const sub of subs) sub.handler(undefined);
+			}
+		});
+	});
 
-  const subscribe = (channel: Accessor<Channel | undefined>, handler: FeedHandler) => {
-    const sub: Subscription = { handler };
-    let current: Channel | undefined;
-    // Move the Subscription only when the key changes: an accessor that returns an
-    // equal Channel (e.g. a refetched Post with the same id) must not churn the
-    // wire.
-    createEffect(channel, (next) => {
-      if ((next && channelKey(next)) === (current && channelKey(current))) return;
-      if (current) release(current, sub);
-      if (next) hold(next, sub);
-      current = next;
-    });
-    onCleanup(() => {
-      if (current) release(current, sub);
-      current = undefined;
-    });
-  };
+	const subscribe = (channel: Accessor<Channel | undefined>, handler: FeedHandler) => {
+		const sub: Subscription = { handler };
+		let current: Channel | undefined;
+		// Move the Subscription only when the key changes: an accessor that returns an
+		// equal Channel (e.g. a refetched Post with the same id) must not churn the
+		// wire.
+		createEffect(channel, (next) => {
+			if ((next && channelKey(next)) === (current && channelKey(current))) return;
+			if (current) release(current, sub);
+			if (next) hold(next, sub);
+			current = next;
+		});
+		onCleanup(() => {
+			if (current) release(current, sub);
+			current = undefined;
+		});
+	};
 
-  const onError = (handler: (error: string) => void) => {
-    errorHandlers.add(handler);
-    onCleanup(() => errorHandlers.delete(handler));
-  };
+	const onError = (handler: (error: string) => void) => {
+		errorHandlers.add(handler);
+		onCleanup(() => errorHandlers.delete(handler));
+	};
 
-  return { connected: wire.connected, subscribe, onError };
+	return { connected: wire.connected, subscribe, onError };
 }

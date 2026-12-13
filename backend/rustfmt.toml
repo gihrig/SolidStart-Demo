@@ -1,9 +1,12 @@
 # rustfmt doc - https://rust-lang.github.io/rustfmt/
+# ADR-0036: one format rule for Rust and TypeScript.
 
-hard_tabs = true
 edition = "2021"
 
-# For recording
-max_width = 85
-# chain_width = 40
-# array_width = 40
+hard_tabs = true
+tab_spaces = 2
+max_width = 100
+
+# rustfmt has no option for quotes or semicolons. Its `trailing_comma` is
+# unstable, and stable rustfmt ignores it with a warning. The default
+# (`Vertical`: a trailing comma on multi-line lists only) matches oxfmt.

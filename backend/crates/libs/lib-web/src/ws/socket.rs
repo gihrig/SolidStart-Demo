@@ -96,12 +96,7 @@ async fn ws_handler(
 	ws.on_upgrade(move |socket| handle_socket(socket, state.ws, state.mm, ctx))
 }
 
-async fn handle_socket(
-	socket: WebSocket,
-	ws: Arc<WsState>,
-	mm: ModelManager,
-	ctx: Ctx,
-) {
+async fn handle_socket(socket: WebSocket, ws: Arc<WsState>, mm: ModelManager, ctx: Ctx) {
 	let (mut sender, mut receiver) = socket.split();
 	let mut rx = ws.tx.subscribe();
 
@@ -124,8 +119,7 @@ async fn handle_socket(
 					}
 					match serde_json::to_string(&event) {
 						Ok(msg) => {
-							if sender.send(Message::Text(msg.into())).await.is_err()
-							{
+							if sender.send(Message::Text(msg.into())).await.is_err() {
 								break;
 							}
 						}
@@ -151,9 +145,7 @@ async fn handle_socket(
 		while let Some(Ok(msg)) = receiver.next().await {
 			match msg {
 				Message::Text(text) => {
-					if let Ok(req) =
-						serde_json::from_str::<SubscriptionRequest>(&text)
-					{
+					if let Ok(req) = serde_json::from_str::<SubscriptionRequest>(&text) {
 						debug!(
 							"Subscription request: action={}, channel={:?}",
 							req.action, req.channel
@@ -172,13 +164,8 @@ async fn handle_socket(
 									let subs = recv_subs.read().await;
 									has_subscription_capacity(&subs)
 								};
-								if has_capacity
-									&& req.channel.authorize(&ctx, &mm).await
-								{
-									recv_subs
-										.write()
-										.await
-										.insert(req.channel.key());
+								if has_capacity && req.channel.authorize(&ctx, &mm).await {
+									recv_subs.write().await.insert(req.channel.key());
 								}
 							}
 							"unsubscribe" => {
@@ -230,26 +217,18 @@ mod tests {
 		)
 		.unwrap();
 		// The id-less feed deserializes with no id.
-		serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"posts"}"#,
-		)
-		.unwrap();
+		serde_json::from_str::<SubscriptionRequest>(r#"{"action":"subscribe","kind":"posts"}"#)
+			.unwrap();
 		// An id-bearing kind needs an id.
-		serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"post_like"}"#,
-		)
-		.unwrap_err();
+		serde_json::from_str::<SubscriptionRequest>(r#"{"action":"subscribe","kind":"post_like"}"#)
+			.unwrap_err();
 		// A stray id on an id-less kind is rejected: adjacent tagging requires the
 		// content (`id`) to be absent for a unit variant.
-		serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"posts","id":7}"#,
-		)
-		.unwrap_err();
+		serde_json::from_str::<SubscriptionRequest>(r#"{"action":"subscribe","kind":"posts","id":7}"#)
+			.unwrap_err();
 		// An unknown kind is rejected.
-		serde_json::from_str::<SubscriptionRequest>(
-			r#"{"action":"subscribe","kind":"nope","id":1}"#,
-		)
-		.unwrap_err();
+		serde_json::from_str::<SubscriptionRequest>(r#"{"action":"subscribe","kind":"nope","id":1}"#)
+			.unwrap_err();
 	}
 
 	/// A deserialized request resolves to its variant's `key()`.

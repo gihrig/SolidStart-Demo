@@ -28,7 +28,7 @@ bindings = { command = "(cd backend && cgs bindings)", info = "Regenerate ts-rs 
 build = { command = "(cd frontend && cgs build) && (cd backend && cgs build)", info = "Build both subtrees" }
 caddy = { command = "./scripts/caddy.sh run", info = "Run only the HTTPS edge (pinned Caddy); for caddy:trust, or with each server in its own terminal" }
 "caddy:trust" = { command = "./scripts/caddy.sh trust", info = "Add the edge's local CA to the system trust stores (edge must be running)" }
-check = { command = "(cd frontend && cgs check) && (cd backend && cgs check)", info = "Format + lint + type-check both. Front-end: vp check --fix; back-end: cargo fmt + clippy" }
+check = { command = "(cd frontend && cgs check) && (cd backend && cgs check)", info = "Format + lint + type-check both. Front-end: vp check --fix; back-end: stable cargo fmt + clippy" }
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "Run both test suites with coverage" }
 depcruise = { command = "./scripts/depcruise.sh guard && ./scripts/depcruise.sh report", info = "Front-end import-cycle check (dependency-cruiser, no-circular; guard fails on 0 modules, or swc missing or unused)" }
 dev = { command = "(cd frontend && vpx concurrently -k -n backend,frontend,edge -c blue,green,magenta '(cd ../backend && cgs dev)' 'cgs dev' '(cd .. && cgs caddy)')", info = "Start both dev servers + the HTTPS edge at https://localhost:3443 (concurrently, kill-all)" }

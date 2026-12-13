@@ -13,8 +13,8 @@ use crate::model::ModelManager;
 use crate::model::Result;
 use modql::filter::{FilterGroups, ListOptions};
 use sea_query::{
-	Alias, Asterisk, Condition, Expr, ExprTrait, Order, PostgresQueryBuilder, Query,
-	SimpleExpr, SubQueryStatement,
+	Alias, Asterisk, Condition, Expr, ExprTrait, Order, PostgresQueryBuilder, Query, SimpleExpr,
+	SubQueryStatement,
 };
 use sea_query_sqlx::SqlxBinder;
 use sqlx::FromRow;
@@ -131,9 +131,7 @@ pub async fn counts_by_parent<MC: DbBmc>(
 		.from(MC::table_ref())
 		.expr_as(Expr::col(Alias::new(parent_col)), Alias::new("parent_id"))
 		.expr_as(Expr::col(Asterisk).count(), Alias::new("cnt"))
-		.and_where(
-			Expr::col(Alias::new(parent_col)).is_in(parent_ids.iter().copied()),
-		)
+		.and_where(Expr::col(Alias::new(parent_col)).is_in(parent_ids.iter().copied()))
 		.add_group_by([Expr::col(Alias::new(parent_col))]);
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);

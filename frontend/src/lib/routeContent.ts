@@ -8,10 +8,10 @@ export const ROUTE_CONTENT_ID = "route-content";
  *  `fallback` (#248). An item that a style hides refuses focus, so the next one
  *  gets it. */
 export function focusRouteContent(fallback: HTMLElement | undefined) {
-  const root = document.getElementById(ROUTE_CONTENT_ID);
-  for (const el of root ? tabStops(root) : []) {
-    el.focus();
-    if (document.activeElement === el) return;
-  }
-  fallback?.focus();
+	const root = document.getElementById(ROUTE_CONTENT_ID);
+	for (const el of root ? tabStops(root) : []) {
+		el.focus();
+		if (document.activeElement === el) return;
+	}
+	fallback?.focus();
 }

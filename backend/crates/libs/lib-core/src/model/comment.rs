@@ -61,24 +61,12 @@ pub struct CommentParts {
 /// write); any logged-in User may comment on any parent (every Post and Caption
 /// is public). An unknown parent is a `Validation` error on its parent column,
 /// rejected before the insert, not a foreign-key failure.
-pub async fn create<T, E>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	parent_id: i64,
-	comment_c: E,
-) -> Result<i64>
+pub async fn create<T, E>(ctx: &Ctx, mm: &ModelManager, parent_id: i64, comment_c: E) -> Result<i64>
 where
 	T: CommentTarget,
 	E: HasSeaFields,
 {
-	base::require_exists::<T::Parent>(
-		ctx,
-		mm,
-		parent_id,
-		T::PARENT_COL,
-		T::UNKNOWN_PARENT,
-	)
-	.await?;
+	base::require_exists::<T::Parent>(ctx, mm, parent_id, T::PARENT_COL, T::UNKNOWN_PARENT).await?;
 
 	base::create::<T, _>(ctx, mm, comment_c).await
 }
@@ -149,12 +137,11 @@ async fn assemble_views<T: CommentTarget>(
 
 	let parts: Vec<CommentParts> = comments.into_iter().map(T::parts).collect();
 	let owner_ids = base::dedup(parts.iter().map(|c| c.owner_id));
-	let author_by_id: HashMap<i64, AuthorRef> =
-		UserBmc::author_refs_by_ids(ctx, mm, &owner_ids)
-			.await?
-			.into_iter()
-			.map(|a| (a.id, a))
-			.collect();
+	let author_by_id: HashMap<i64, AuthorRef> = UserBmc::author_refs_by_ids(ctx, mm, &owner_ids)
+		.await?
+		.into_iter()
+		.map(|a| (a.id, a))
+		.collect();
 
 	let views = parts
 		.into_iter()
@@ -323,7 +310,8 @@ pub fn render_comment_html(content: &str) -> String {
 /// `markdown` pin and the render tests guard its output format.
 fn headings_to_paragraphs(html: &str) -> String {
 	(1..=6).fold(html.to_string(), |html, n| {
-		html.replace(&format!("<h{n}>"), &format!("<p class=\"md-h{n}\">"))
+		html
+			.replace(&format!("<h{n}>"), &format!("<p class=\"md-h{n}\">"))
 			.replace(&format!("</h{n}>"), "</p>")
 	})
 }
@@ -387,7 +375,10 @@ mod tests {
 	/// has no scheme, so it is removed.
 	#[test]
 	fn test_render_relative_link_has_no_href() {
-		assert_eq!(render_comment_html("[x](/y)"), "<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow ugc\">x</a></p>");
+		assert_eq!(
+			render_comment_html("[x](/y)"),
+			"<p><a target=\"_blank\" rel=\"noopener noreferrer nofollow ugc\">x</a></p>"
+		);
 	}
 
 	#[test]
@@ -460,8 +451,7 @@ mod tests {
 	/// runs it, and the CI bindings-drift guard checks the file, so a change on
 	/// one side only fails CI.
 	#[test]
-	fn export_bindings_comment_html_policy(
-	) -> std::result::Result<(), Box<dyn std::error::Error>> {
+	fn export_bindings_comment_html_policy() -> std::result::Result<(), Box<dyn std::error::Error>> {
 		let policy = &COMMENT_HTML_POLICY;
 		let per_tag = |lists: &[(&str, &[&str])]| -> serde_json::Map<String, serde_json::Value> {
 			lists

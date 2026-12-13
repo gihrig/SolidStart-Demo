@@ -48,18 +48,10 @@ impl WsEvent {
 	/// set (ADR-0015).
 	pub fn channel(&self) -> Channel {
 		match self {
-			WsEvent::PostComment { payload } => {
-				Channel::PostComment(payload.parent_id)
-			}
-			WsEvent::PostCommentRemoval { payload } => {
-				Channel::PostComment(payload.parent_id)
-			}
-			WsEvent::CaptionComment { payload } => {
-				Channel::CaptionComment(payload.parent_id)
-			}
-			WsEvent::CaptionCommentRemoval { payload } => {
-				Channel::CaptionComment(payload.parent_id)
-			}
+			WsEvent::PostComment { payload } => Channel::PostComment(payload.parent_id),
+			WsEvent::PostCommentRemoval { payload } => Channel::PostComment(payload.parent_id),
+			WsEvent::CaptionComment { payload } => Channel::CaptionComment(payload.parent_id),
+			WsEvent::CaptionCommentRemoval { payload } => Channel::CaptionComment(payload.parent_id),
 			WsEvent::Poke(channel) => *channel,
 		}
 	}

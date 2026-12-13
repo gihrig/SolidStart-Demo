@@ -13,9 +13,7 @@ use crate::model::store::sea_sql;
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use modql::field::SeaFields;
-use sea_query::{
-	Alias, Asterisk, Expr, ExprTrait, Func, OnConflict, PostgresQueryBuilder, Query,
-};
+use sea_query::{Alias, Asterisk, Expr, ExprTrait, Func, OnConflict, PostgresQueryBuilder, Query};
 use sea_query_sqlx::SqlxBinder;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -97,12 +95,9 @@ impl LikeBmc {
 				.columns(columns)
 				.values(sea_values)?
 				.on_conflict(
-					OnConflict::columns([
-						Alias::new(T::PARENT_COL),
-						Alias::new(USER_ID),
-					])
-					.do_nothing()
-					.to_owned(),
+					OnConflict::columns([Alias::new(T::PARENT_COL), Alias::new(USER_ID)])
+						.do_nothing()
+						.to_owned(),
 				);
 			query.build_sqlx(PostgresQueryBuilder)
 		} else {
@@ -125,11 +120,7 @@ impl LikeBmc {
 	/// Read the caller's `LikeView` of one `T` parent: the derived like count and
 	/// whether the caller likes it. An unknown parent is the same `Validation`
 	/// error as `toggle`, not a silent zero view.
-	pub async fn get<T: LikeTarget>(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<LikeView> {
+	pub async fn get<T: LikeTarget>(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<LikeView> {
 		// One statement reads the count and the caller's Like, so both come from
 		// one snapshot: a Like that changes mid-read cannot pair a count of 0
 		// with `liked: true` (#122 review).
@@ -139,20 +130,17 @@ impl LikeBmc {
 			.expr(Expr::col(Asterisk).count())
 			.expr(Func::coalesce([
 				Expr::from(
-					Func::cust(Alias::new("BOOL_OR"))
-						.arg(Expr::col(Alias::new(USER_ID)).eq(ctx.user_id())),
+					Func::cust(Alias::new("BOOL_OR")).arg(Expr::col(Alias::new(USER_ID)).eq(ctx.user_id())),
 				),
 				Expr::val(false),
 			]))
 			.and_where(Expr::col(Alias::new(T::PARENT_COL)).eq(id));
 		let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-		let sqlx_query =
-			sqlx::query_as_with::<_, (i64, bool), _>(sea_sql(sql), values);
+		let sqlx_query = sqlx::query_as_with::<_, (i64, bool), _>(sea_sql(sql), values);
 
-		let ((), (like_count, liked)) =
-			tokio::try_join!(require_parent::<T>(ctx, mm, id), async {
-				mm.dbx().fetch_one(sqlx_query).await.map_err(Error::from)
-			},)?;
+		let ((), (like_count, liked)) = tokio::try_join!(require_parent::<T>(ctx, mm, id), async {
+			mm.dbx().fetch_one(sqlx_query).await.map_err(Error::from)
+		},)?;
 
 		Ok(LikeView {
 			id,
@@ -164,13 +152,8 @@ impl LikeBmc {
 
 /// Reject an unknown `T` parent as a `Validation` error on its parent column
 /// (400), so a Like never reaches a foreign-key failure.
-async fn require_parent<T: LikeTarget>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	id: i64,
-) -> Result<()> {
-	base::require_exists::<T::Parent>(ctx, mm, id, T::PARENT_COL, T::UNKNOWN_PARENT)
-		.await
+async fn require_parent<T: LikeTarget>(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<()> {
+	base::require_exists::<T::Parent>(ctx, mm, id, T::PARENT_COL, T::UNKNOWN_PARENT).await
 }
 
 // endregion: --- LikeBmc
@@ -190,11 +173,7 @@ mod tests {
 
 	/// One Post and one Caption on it, owned by `ctx`: the parents of the two
 	/// Like targets. Cleanup rides the owner delete, which cascades.
-	async fn fx_parents(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		title: &str,
-	) -> Result<(i64, i64)> {
+	async fn fx_parents(ctx: &Ctx, mm: &ModelManager, title: &str) -> Result<(i64, i64)> {
 		let post_id = seed_post(ctx, mm, title, &[1]).await?;
 		let caption_id = seed_caption(ctx, mm, post_id, "liked caption").await?;
 		Ok((post_id, caption_id))
@@ -287,8 +266,7 @@ mod tests {
 		let mm = _dev_utils::init_test().await;
 		let root = Ctx::root_ctx();
 		let ctx = Ctx::new(seed_user(&root, &mm, "test_like_toggle-owner").await?)?;
-		let (post_id, caption_id) =
-			fx_parents(&ctx, &mm, "test_like_toggle post").await?;
+		let (post_id, caption_id) = fx_parents(&ctx, &mm, "test_like_toggle post").await?;
 
 		// -- Exec & Check
 		check_toggle_idempotent::<PostLikeBmc>(&ctx, &mm, post_id).await?;
@@ -309,17 +287,12 @@ mod tests {
 		let ctx_a = Ctx::new(seed_user(&root, &mm, "test_like_count-a").await?)?;
 		let ctx_b = Ctx::new(seed_user(&root, &mm, "test_like_count-b").await?)?;
 		let ctx_c = Ctx::new(seed_user(&root, &mm, "test_like_count-c").await?)?;
-		let (post_id, caption_id) =
-			fx_parents(&ctx_a, &mm, "test_like_count post").await?;
+		let (post_id, caption_id) = fx_parents(&ctx_a, &mm, "test_like_count post").await?;
 		let ctxs = [&ctx_a, &ctx_b, &ctx_c];
 
 		// -- Exec & Check
-		check_count_all_users_liked_per_caller::<PostLikeBmc>(ctxs, &mm, post_id)
-			.await?;
-		check_count_all_users_liked_per_caller::<CaptionLikeBmc>(
-			ctxs, &mm, caption_id,
-		)
-		.await?;
+		check_count_all_users_liked_per_caller::<PostLikeBmc>(ctxs, &mm, post_id).await?;
+		check_count_all_users_liked_per_caller::<CaptionLikeBmc>(ctxs, &mm, caption_id).await?;
 
 		// -- Check: the public projections derive the same counts.
 		let post = PostBmc::get_post(&ctx_c, &mm, post_id).await?;

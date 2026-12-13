@@ -8,10 +8,7 @@ pub fn rpc_router_builder() -> RouterBuilder {
 
 /// The current User's profile as an `AuthorRef` (`id`, `name`, `avatar_url`).
 /// The nav avatar reads it.
-pub async fn get_profile(
-	ctx: Ctx,
-	mm: ModelManager,
-) -> Result<DataRpcResult<AuthorRef>> {
+pub async fn get_profile(ctx: Ctx, mm: ModelManager) -> Result<DataRpcResult<AuthorRef>> {
 	let profile = UserBmc::get_profile(&ctx, &mm).await?;
 	Ok(profile.into())
 }
