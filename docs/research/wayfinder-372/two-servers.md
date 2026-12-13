@@ -27,10 +27,10 @@ Back-end start-up and listen, `backend/crates/services/web-server/src/main.rs`:
 - The back-end does NOT handle SIGTERM gracefully today. `axum::serve(...)`
   has no `.with_graceful_shutdown(...)`, and `main.rs` has no `tokio::signal`
   (a grep of `web-server/src` for `signal` and `graceful` found nothing).
-  As PID 1 or as a child, SIGTERM falls to the default action: the process
-  ends at once, with no drain of in-flight requests. As a non-PID-1 child the
-  default action applies; as PID 1 the kernel ignores a signal with no
-  handler (see section 2), so SIGTERM would do nothing.
+  As a child (not PID 1), SIGTERM takes the default action: the process
+  ends at once, with no drain of in-flight requests. As PID 1, the kernel
+  ignores a signal with no handler (see section 2), so SIGTERM does nothing,
+  and Docker sends SIGKILL after the stop timeout.
 - The listener binds `127.0.0.1:8080`. Inside the container this suits the
   SSR calls to `http://localhost:8080`. A reach from outside the container
   (the edge, or a published port) would not work. Not in this ticket's scope;
