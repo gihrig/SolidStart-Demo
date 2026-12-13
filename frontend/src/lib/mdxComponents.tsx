@@ -8,34 +8,34 @@ import { dynamic, type JSX } from "@solidjs/web";
 // file is not affected. The list is every tag CommonMark Markdown produces; a
 // remark plugin that adds tags (for example GFM tables) must add them here.
 const MARKDOWN_TAGS = [
-  "a",
-  "blockquote",
-  "br",
-  "code",
-  "em",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "hr",
-  "img",
-  "li",
-  "ol",
-  "p",
-  "pre",
-  "strong",
-  "ul",
+	"a",
+	"blockquote",
+	"br",
+	"code",
+	"em",
+	"h1",
+	"h2",
+	"h3",
+	"h4",
+	"h5",
+	"h6",
+	"hr",
+	"img",
+	"li",
+	"ol",
+	"p",
+	"pre",
+	"strong",
+	"ul",
 ] as const;
 
 type MarkdownTag = (typeof MARKDOWN_TAGS)[number];
 type MarkdownComponents = Record<MarkdownTag, Component<JSX.HTMLAttributes<HTMLElement>>>;
 
 const components = Object.fromEntries(
-  MARKDOWN_TAGS.map((tag) => [tag, dynamic(() => tag)]),
+	MARKDOWN_TAGS.map((tag) => [tag, dynamic(() => tag)]),
 ) as MarkdownComponents;
 
 export function useMDXComponents(): MarkdownComponents {
-  return components;
+	return components;
 }

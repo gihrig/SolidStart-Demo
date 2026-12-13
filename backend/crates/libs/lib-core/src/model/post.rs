@@ -1,8 +1,6 @@
 use crate::ctx::Ctx;
 use crate::generate_common_bmc_fns;
-use crate::model::base::{
-	self, Access, CommonIden, DbBmc, FieldHygiene, PublicProjection,
-};
+use crate::model::base::{self, Access, CommonIden, DbBmc, FieldHygiene, PublicProjection};
 use crate::model::category::{CategoryBmc, CategoryFilter, CategoryPublic};
 use crate::model::like::LikeTarget;
 use crate::model::modql_utils::time_to_sea_value;
@@ -12,12 +10,8 @@ use crate::model::user::{AuthorRef, UserBmc};
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use modql::field::{Fields, HasSeaFields};
-use modql::filter::{
-	FilterNodes, ListOptions, OpValInt64, OpValsInt64, OpValsString, OpValsValue,
-};
-use sea_query::{
-	Alias, Condition, Expr, ExprTrait, Order, PostgresQueryBuilder, Query,
-};
+use modql::filter::{FilterNodes, ListOptions, OpValInt64, OpValsInt64, OpValsString, OpValsValue};
+use sea_query::{Alias, Condition, Expr, ExprTrait, Order, PostgresQueryBuilder, Query};
 use sea_query_sqlx::SqlxBinder;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
@@ -195,10 +189,7 @@ impl DbBmc for PostBmc {
 	fn access_scope(ctx: &Ctx, access: Access) -> Option<Condition> {
 		match access {
 			Access::Read => None,
-			Access::Write => Some(
-				Condition::all()
-					.add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id())),
-			),
+			Access::Write => Some(Condition::all().add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id()))),
 		}
 	}
 
@@ -266,14 +257,9 @@ impl PostBmc {
 	/// without its mandatory Category. `owner_id` is `ctx.user_id()` (owner-only
 	/// write). Repeated `category_ids` link once; an empty list or an unknown id
 	/// is a `Validation` error, rejected before any insert.
-	pub async fn create(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		mut post_c: PostForCreate,
-	) -> Result<i64> {
+	pub async fn create(ctx: &Ctx, mm: &ModelManager, mut post_c: PostForCreate) -> Result<i64> {
 		let category_ids =
-			check_category_ids(ctx, mm, std::mem::take(&mut post_c.category_ids))
-				.await?;
+			check_category_ids(ctx, mm, std::mem::take(&mut post_c.category_ids)).await?;
 
 		let mm = mm.new_with_txn()?;
 		mm.dbx().begin_txn().await?;
@@ -306,8 +292,7 @@ impl PostBmc {
 			}
 			None => None,
 		};
-		let no_row_field =
-			post_u.clone().not_none_sea_fields().into_vec().is_empty();
+		let no_row_field = post_u.clone().not_none_sea_fields().into_vec().is_empty();
 		if category_ids.is_none() && no_row_field {
 			return Err(base::no_field_to_change());
 		}
@@ -327,11 +312,7 @@ impl PostBmc {
 	}
 
 	/// Read a single Post as its enriched `PostView` (public read, unscoped).
-	pub async fn get_post(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<PostView> {
+	pub async fn get_post(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<PostView> {
 		let post = base::get::<Self, Post>(ctx, mm, id).await?;
 		let mut views = Self::assemble_views(ctx, mm, vec![post]).await?;
 		views.pop().ok_or(Error::EntityNotFound {
@@ -360,13 +341,9 @@ impl PostBmc {
 		list_options: Option<ListOptions>,
 	) -> Result<Vec<PostView>> {
 		// 1. Rank + window at the DB: the ordered ids for this page only.
-		let ranked_ids = base::ranked_ids_by_like_count::<Self, PostLikeBmc, _>(
-			mm,
-			POST_ID,
-			filter,
-			list_options,
-		)
-		.await?;
+		let ranked_ids =
+			base::ranked_ids_by_like_count::<Self, PostLikeBmc, _>(mm, POST_ID, filter, list_options)
+				.await?;
 		if ranked_ids.is_empty() {
 			return Ok(Vec::new());
 		}
@@ -391,10 +368,12 @@ impl PostBmc {
 			.into_iter()
 			.map(|v| (v.id, v))
 			.collect();
-		Ok(ranked_ids
-			.into_iter()
-			.filter_map(|id| by_id.remove(&id))
-			.collect())
+		Ok(
+			ranked_ids
+				.into_iter()
+				.filter_map(|id| by_id.remove(&id))
+				.collect(),
+		)
 	}
 
 	/// The single featured Post: the top-ranked Post (most likes). Ranked and
@@ -424,11 +403,7 @@ impl PostBmc {
 	/// `post_category` link read, one Category resolve (`CategoryBmc::list_public`),
 	/// and one COUNT per derived count. Category resolution uses portable `IN`
 	/// reads, never `array_agg`, so the Postgres/Turso DB-swap seam holds (ADR-0012).
-	async fn assemble_views(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		posts: Vec<Post>,
-	) -> Result<Vec<PostView>> {
+	async fn assemble_views(ctx: &Ctx, mm: &ModelManager, posts: Vec<Post>) -> Result<Vec<PostView>> {
 		if posts.is_empty() {
 			return Ok(Vec::new());
 		}
@@ -448,8 +423,7 @@ impl PostBmc {
 			base::counts_by_parent::<PostCommentBmc>(mm, POST_ID, &post_ids),
 		)?;
 
-		let author_by_id: HashMap<i64, AuthorRef> =
-			authors.into_iter().map(|a| (a.id, a)).collect();
+		let author_by_id: HashMap<i64, AuthorRef> = authors.into_iter().map(|a| (a.id, a)).collect();
 
 		// -- Categories: resolve the linked ids to the public projection, grouped by
 		//    post_id. The links came back ordered by (post_id, category_id), so each
@@ -587,10 +561,7 @@ async fn delete_category_links(mm: &ModelManager, post_id: i64) -> Result<()> {
 /// Read every `post_category` link for a set of Post ids, ordered by
 /// `(post_id, category_id)`. One portable `IN` read — the batched Category
 /// resolution the model seam needs (#117), never `array_agg`.
-async fn post_category_links(
-	mm: &ModelManager,
-	post_ids: &[i64],
-) -> Result<Vec<PostCategoryLink>> {
+async fn post_category_links(mm: &ModelManager, post_ids: &[i64]) -> Result<Vec<PostCategoryLink>> {
 	if post_ids.is_empty() {
 		return Ok(Vec::new());
 	}
@@ -605,8 +576,7 @@ async fn post_category_links(
 		.order_by(Alias::new("category_id"), Order::Asc);
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query =
-		sqlx::query_as_with::<_, PostCategoryLink, _>(sea_sql(sql), values);
+	let sqlx_query = sqlx::query_as_with::<_, PostCategoryLink, _>(sea_sql(sql), values);
 	let links = mm.dbx().fetch_all(sqlx_query).await?;
 
 	Ok(links)
@@ -629,11 +599,7 @@ mod tests {
 	/// Insert one `post_like` row directly (test-only). The ranking tests seed
 	/// likes at the SQL layer, so they do not depend on the `LikeBmc::toggle`
 	/// write path (#122); the unique-constraint test needs a raw double insert.
-	async fn seed_post_like(
-		mm: &ModelManager,
-		post_id: i64,
-		user_id: i64,
-	) -> Result<()> {
+	async fn seed_post_like(mm: &ModelManager, post_id: i64, user_id: i64) -> Result<()> {
 		sqlx::query(
 			"INSERT INTO post_like (post_id, user_id, cid, ctime, mid, mtime) \
 			 VALUES ($1, $2, 0, now(), 0, now())",
@@ -654,12 +620,10 @@ mod tests {
 		// -- Setup & Fixtures
 		let mm = _dev_utils::init_test().await;
 		let root = Ctx::root_ctx();
-		let owner_id =
-			seed_user(&root, &mm, "test_get_post_assembles-owner").await?;
+		let owner_id = seed_user(&root, &mm, "test_get_post_assembles-owner").await?;
 		let ctx = Ctx::new(owner_id)?;
 		// Category ids 3 (Animals) and 6 (Cute) are seeded; order by id.
-		let post_id =
-			seed_post(&ctx, &mm, "test_get_post_assembles post", &[6, 3]).await?;
+		let post_id = seed_post(&ctx, &mm, "test_get_post_assembles post", &[6, 3]).await?;
 
 		// -- Exec
 		let view = PostBmc::get_post(&ctx, &mm, post_id).await?;
@@ -868,11 +832,7 @@ mod tests {
 	}
 
 	/// The Category ids of one Post, read through its view.
-	async fn category_ids_of(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		post_id: i64,
-	) -> Result<Vec<i64>> {
+	async fn category_ids_of(ctx: &Ctx, mm: &ModelManager, post_id: i64) -> Result<Vec<i64>> {
 		let view = PostBmc::get_post(ctx, mm, post_id).await?;
 		Ok(view.categories.iter().map(|c| c.id).collect())
 	}
@@ -949,8 +909,7 @@ mod tests {
 		let root = Ctx::root_ctx();
 		let owner_id = seed_user(&root, &mm, "test_update_bad_cats-owner").await?;
 		let ctx = Ctx::new(owner_id)?;
-		let post_id =
-			seed_post(&ctx, &mm, "test_update_bad_cats post", &[1, 3]).await?;
+		let post_id = seed_post(&ctx, &mm, "test_update_bad_cats post", &[1, 3]).await?;
 
 		for (category_ids, reason) in [
 			(vec![], "a Post requires at least one Category"),
@@ -1003,8 +962,7 @@ mod tests {
 		let post_id = seed_post(&ctx, &mm, "test_update_empty post", &[1]).await?;
 
 		// -- Exec
-		let res =
-			PostBmc::update(&ctx, &mm, post_id, PostForUpdate::default()).await;
+		let res = PostBmc::update(&ctx, &mm, post_id, PostForUpdate::default()).await;
 
 		// -- Check
 		assert!(
@@ -1032,10 +990,8 @@ mod tests {
 				"{data} must not parse"
 			);
 		}
-		let ok: PostForUpdate = serde_json::from_value(
-			serde_json::json!({ "title": "t", "category_ids": [1] }),
-		)
-		.unwrap();
+		let ok: PostForUpdate =
+			serde_json::from_value(serde_json::json!({ "title": "t", "category_ids": [1] })).unwrap();
 		assert_eq!(ok.title.as_deref(), Some("t"));
 		assert_eq!(ok.category_ids, Some(vec![1]));
 	}
@@ -1043,11 +999,7 @@ mod tests {
 	/// The number of rows `sql` counts for `id` (test-only). The cascade test
 	/// reads the child tables directly: no model read reaches the rows of a
 	/// deleted parent.
-	async fn count_rows(
-		mm: &ModelManager,
-		sql: &'static str,
-		id: i64,
-	) -> Result<i64> {
+	async fn count_rows(mm: &ModelManager, sql: &'static str, id: i64) -> Result<i64> {
 		let (count,): (i64,) = sqlx::query_as(sql)
 			.bind(id)
 			.fetch_one(mm.dbx().db())
@@ -1068,18 +1020,14 @@ mod tests {
 		let b_id = seed_user(&root, &mm, "test_post_cascade-B").await?;
 		let ctx_a = Ctx::new(a_id)?;
 		let ctx_b = Ctx::new(b_id)?;
-		let post_id =
-			seed_post(&ctx_a, &mm, "test_post_cascade post", &[1, 3]).await?;
-		let other_post =
-			seed_post(&ctx_a, &mm, "test_post_cascade other", &[1]).await?;
+		let post_id = seed_post(&ctx_a, &mm, "test_post_cascade post", &[1, 3]).await?;
+		let other_post = seed_post(&ctx_a, &mm, "test_post_cascade other", &[1]).await?;
 
 		// A's and B's rows under the Post; B's rows under the other Post.
 		seed_post_like(&mm, post_id, b_id).await?;
 		_dev_utils::seed_post_comment(&ctx_b, &mm, post_id, "B's comment").await?;
-		let caption_a =
-			_dev_utils::seed_caption(&ctx_a, &mm, post_id, "A's caption").await?;
-		let caption_b =
-			_dev_utils::seed_caption(&ctx_b, &mm, post_id, "B's caption").await?;
+		let caption_a = _dev_utils::seed_caption(&ctx_a, &mm, post_id, "A's caption").await?;
+		let caption_b = _dev_utils::seed_caption(&ctx_b, &mm, post_id, "B's caption").await?;
 		for caption_id in [caption_a, caption_b] {
 			sqlx::query(
 				"INSERT INTO caption_like (caption_id, user_id, cid, ctime, mid, mtime) \
@@ -1089,17 +1037,10 @@ mod tests {
 			.bind(b_id)
 			.execute(mm.dbx().db())
 			.await?;
-			_dev_utils::seed_caption_comment(
-				&ctx_b,
-				&mm,
-				caption_id,
-				"B's Caption Comment",
-			)
-			.await?;
+			_dev_utils::seed_caption_comment(&ctx_b, &mm, caption_id, "B's Caption Comment").await?;
 		}
 		seed_post_like(&mm, other_post, b_id).await?;
-		let other_caption =
-			_dev_utils::seed_caption(&ctx_b, &mm, other_post, "stays").await?;
+		let other_caption = _dev_utils::seed_caption(&ctx_b, &mm, other_post, "stays").await?;
 
 		// -- Exec
 		PostBmc::delete(&ctx_a, &mm, post_id).await?;
@@ -1141,10 +1082,9 @@ mod tests {
 		// -- Check: the other Post's rows stay.
 		let other = PostBmc::get_post(&ctx_a, &mm, other_post).await?;
 		assert_eq!(other.like_count, 1);
-		let captions = crate::model::caption::CaptionBmc::list_captions_for_post(
-			&ctx_a, &mm, other_post, None,
-		)
-		.await?;
+		let captions =
+			crate::model::caption::CaptionBmc::list_captions_for_post(&ctx_a, &mm, other_post, None)
+				.await?;
 		assert_eq!(
 			captions.iter().map(|c| c.id).collect::<Vec<_>>(),
 			vec![other_caption]
@@ -1181,9 +1121,7 @@ mod tests {
 		let ctx = Ctx::new(owner_id)?;
 
 		// -- Exec
-		let post_id =
-			PostBmc::create(&ctx, &mm, fx_post_c("test_create_ok", vec![6, 3]))
-				.await?;
+		let post_id = PostBmc::create(&ctx, &mm, fx_post_c("test_create_ok", vec![6, 3])).await?;
 
 		// -- Check
 		let view = PostBmc::get_post(&ctx, &mm, post_id).await?;
@@ -1211,8 +1149,7 @@ mod tests {
 		let ctx = Ctx::new(owner_id)?;
 
 		// -- Check: a 37-character title is over the cap; 36 is accepted.
-		let res =
-			PostBmc::create(&ctx, &mm, fx_post_c(&"t".repeat(37), vec![1])).await;
+		let res = PostBmc::create(&ctx, &mm, fx_post_c(&"t".repeat(37), vec![1])).await;
 		assert!(
 			matches!(&res, Err(model::Error::Validation { field, reason })
 				if field == "title" && reason.contains("max length 36")),
@@ -1280,12 +1217,7 @@ mod tests {
 		assert!(owned.is_empty(), "no Post persists on a rejected create");
 
 		// -- Check: a repeated id links once.
-		let post_id = PostBmc::create(
-			&ctx,
-			&mm,
-			fx_post_c("test_create_cats dup", vec![3, 3]),
-		)
-		.await?;
+		let post_id = PostBmc::create(&ctx, &mm, fx_post_c("test_create_cats dup", vec![3, 3])).await?;
 		let view = PostBmc::get_post(&ctx, &mm, post_id).await?;
 		let cat_ids: Vec<i64> = view.categories.iter().map(|c| c.id).collect();
 		assert_eq!(cat_ids, vec![3]);
@@ -1308,8 +1240,7 @@ mod tests {
 		let ctx = Ctx::new(owner_id)?;
 
 		// -- Exec
-		let res =
-			PostBmc::create(&ctx, &mm, fx_post_c("no categories", Vec::new())).await;
+		let res = PostBmc::create(&ctx, &mm, fx_post_c("no categories", Vec::new())).await;
 
 		// -- Check
 		assert!(
@@ -1372,8 +1303,7 @@ mod tests {
 		// -- Exec & Check: the first Like commits; a second by the same User fails.
 		//    Collapse to a bool so the non-Send error is not held across the await.
 		seed_post_like(&mm, post_id, owner_id).await?;
-		let duplicate_rejected =
-			seed_post_like(&mm, post_id, owner_id).await.is_err();
+		let duplicate_rejected = seed_post_like(&mm, post_id, owner_id).await.is_err();
 		assert!(
 			duplicate_rejected,
 			"a second Like by the same User must violate the unique constraint"

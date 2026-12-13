@@ -1,0 +1,6 @@
+# Commits that `git blame` skips. Each one changes format only.
+# GitHub reads this file. For local git, run once per clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# #366: reformat to the ADR-0036 format rule
+fe3231864296aa16858cc9df1589c6a8b2fdac42

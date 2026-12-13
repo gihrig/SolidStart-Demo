@@ -7,18 +7,18 @@ import { Channel } from "./channel";
 // test locks the same shape from Rust; together they guard the two sides against
 // drift.
 describe("Channel constructors mirror the wire kinds", () => {
-  test("posts is the id-less list poke", () => {
-    expect(Channel.posts).toEqual({ kind: "posts" });
-  });
+	test("posts is the id-less list poke", () => {
+		expect(Channel.posts).toEqual({ kind: "posts" });
+	});
 
-  test("the five id-bearing Jedi channels carry their id", () => {
-    expect(Channel.postComment(1)).toEqual({ kind: "post_comment", id: 1 });
-    expect(Channel.captionComment(2)).toEqual({
-      kind: "caption_comment",
-      id: 2,
-    });
-    expect(Channel.postLike(3)).toEqual({ kind: "post_like", id: 3 });
-    expect(Channel.captionLike(4)).toEqual({ kind: "caption_like", id: 4 });
-    expect(Channel.postCaption(5)).toEqual({ kind: "post_caption", id: 5 });
-  });
+	test("the five id-bearing Jedi channels carry their id", () => {
+		expect(Channel.postComment(1)).toEqual({ kind: "post_comment", id: 1 });
+		expect(Channel.captionComment(2)).toEqual({
+			kind: "caption_comment",
+			id: 2,
+		});
+		expect(Channel.postLike(3)).toEqual({ kind: "post_like", id: 3 });
+		expect(Channel.captionLike(4)).toEqual({ kind: "caption_like", id: 4 });
+		expect(Channel.postCaption(5)).toEqual({ kind: "post_caption", id: 5 });
+	});
 });

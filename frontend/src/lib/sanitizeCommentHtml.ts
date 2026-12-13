@@ -7,26 +7,26 @@ const URL_SCHEMES: readonly string[] = POLICY.url_schemes;
 
 /** The scheme of a URL, lower-cased; undefined for a relative URL. */
 const schemeOf = (url: string): string | undefined =>
-  /^([a-z][a-z\d+.-]*):/i.exec(url.trim())?.[1].toLowerCase();
+	/^([a-z][a-z\d+.-]*):/i.exec(url.trim())?.[1].toLowerCase();
 
 const builder = Sanitizer.builder().allow([...POLICY.tags]);
 for (const [tag, attrs] of Object.entries(POLICY.tag_attributes)) builder.allow(tag, attrs);
 for (const tag of Object.keys(CLASSES)) builder.allow(tag, ["class"]);
 builder.allow("a", ["rel", "target"]).transformAttribute(({ tag, name, value }) => {
-  switch (name) {
-    case "class":
-      return CLASSES[tag]?.includes(value) ? undefined : null;
-    case "href": {
-      const scheme = schemeOf(value);
-      return scheme !== undefined && URL_SCHEMES.includes(scheme) ? undefined : null;
-    }
-    case "rel":
-      return POLICY.link_rel;
-    case "target":
-      return POLICY.link_target;
-    default:
-      return undefined;
-  }
+	switch (name) {
+		case "class":
+			return CLASSES[tag]?.includes(value) ? undefined : null;
+		case "href": {
+			const scheme = schemeOf(value);
+			return scheme !== undefined && URL_SCHEMES.includes(scheme) ? undefined : null;
+		}
+		case "rel":
+			return POLICY.link_rel;
+		case "target":
+			return POLICY.link_target;
+		default:
+			return undefined;
+	}
 });
 const sanitizer = builder.build();
 

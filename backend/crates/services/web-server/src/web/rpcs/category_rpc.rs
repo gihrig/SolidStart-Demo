@@ -17,8 +17,6 @@ pub async fn list_categories(
 	mm: ModelManager,
 	params: ParamsList<CategoryFilter>,
 ) -> Result<DataRpcResult<Vec<CategoryPublic>>> {
-	let entities =
-		CategoryBmc::list_public(&ctx, &mm, params.filters, params.list_options)
-			.await?;
+	let entities = CategoryBmc::list_public(&ctx, &mm, params.filters, params.list_options).await?;
 	Ok(entities.into())
 }

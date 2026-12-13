@@ -15,11 +15,7 @@ use tower_cookies::{Cookie, Cookies};
 use tracing::debug;
 use ts_rs::TS;
 
-pub async fn mw_ctx_require(
-	ctx: Result<CtxW>,
-	req: Request<Body>,
-	next: Next,
-) -> Result<Response> {
+pub async fn mw_ctx_require(ctx: Result<CtxW>, req: Request<Body>, next: Next) -> Result<Response> {
 	debug!("{:<12} - mw_ctx_require - {ctx:?}", "MIDDLEWARE");
 
 	ctx?;
@@ -44,9 +40,7 @@ pub async fn mw_ctx_resolver(
 
 	let ctx_ext_result = ctx_resolve(mm, &cookies).await;
 
-	if ctx_ext_result.is_err()
-		&& !matches!(ctx_ext_result, Err(CtxExtError::TokenNotInCookie))
-	{
+	if ctx_ext_result.is_err() && !matches!(ctx_ext_result, Err(CtxExtError::TokenNotInCookie)) {
 		cookies.remove(Cookie::from(AUTH_TOKEN))
 	}
 
@@ -68,15 +62,13 @@ async fn ctx_resolve(mm: ModelManager, cookies: &Cookies) -> CtxExtResult {
 	let token: Token = token.parse().map_err(|_| CtxExtError::TokenWrongFormat)?;
 
 	// -- User Lookup
-	let user: UserForAuth =
-		UserBmc::first_by_username(&Ctx::root_ctx(), &mm, &token.ident)
-			.await
-			.map_err(|ex| CtxExtError::ModelAccessError(ex.to_string()))?
-			.ok_or(CtxExtError::UserNotFound)?;
+	let user: UserForAuth = UserBmc::first_by_username(&Ctx::root_ctx(), &mm, &token.ident)
+		.await
+		.map_err(|ex| CtxExtError::ModelAccessError(ex.to_string()))?
+		.ok_or(CtxExtError::UserNotFound)?;
 
 	// -- Token Validation
-	validate_web_token(&token, user.token_salt)
-		.map_err(|_| CtxExtError::FailValidate)?;
+	validate_web_token(&token, user.token_salt).map_err(|_| CtxExtError::FailValidate)?;
 
 	// -- Token Update
 	set_token_cookie(cookies, &user.username, user.token_salt)

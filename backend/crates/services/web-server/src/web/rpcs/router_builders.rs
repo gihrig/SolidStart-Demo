@@ -1,6 +1,5 @@
 use super::{
-	caption_comment_rpc, caption_rpc, category_rpc, hero_rpc, post_comment_rpc,
-	post_rpc, profile_rpc,
+	caption_comment_rpc, caption_rpc, category_rpc, hero_rpc, post_comment_rpc, post_rpc, profile_rpc,
 };
 use rpc_router::{Router, RouterBuilder};
 

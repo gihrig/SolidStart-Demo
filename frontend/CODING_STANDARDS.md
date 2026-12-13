@@ -148,9 +148,9 @@ check locally.
 | Staged files pass `vp check --fix` | `vp staged` | `vite.config.ts`: `staged`                     |
 | depcruise reads modules with swc   | depcruise   | `scripts/depcruise.sh guard`                   |
 
-Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`. That
-key is `{}` today, so oxfmt uses its defaults. `.oxfmtrc.jsonc` is not read;
-#366 aligns the format with the back-end.
+Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`: tabs
+(2 columns), width 100, trailing commas, semicolons, double quotes. Markdown
+keeps 2 spaces. The back-end uses the same rule (ADR-0036).
 
 Report-only: the depcruise cycle report, `fallow` and Stryker. They report and
 do not block.

@@ -3,9 +3,7 @@
 //! `Handler` bound: `()` for a handler with no params, `(P,)` for one with
 //! params `P`.
 
-use crate::rpc_params::{
-	ParamsForCreate, ParamsForUpdate, ParamsIded, ParamsIdedList, ParamsList,
-};
+use crate::rpc_params::{ParamsForCreate, ParamsForUpdate, ParamsIded, ParamsIdedList, ParamsList};
 use serde::de::DeserializeOwned;
 use ts_rs::{Config, Dependency, TS};
 

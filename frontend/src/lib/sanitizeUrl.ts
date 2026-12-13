@@ -10,11 +10,11 @@ const BREAK_CHARS = /['"()\\]/;
 export type SafeUrl = string & { readonly __brand: "SafeUrl" };
 
 export function sanitizeUrl(url: string): SafeUrl | undefined {
-  if (!SAFE_URL_PATTERN.test(url) || BREAK_CHARS.test(url)) {
-    console.warn(`[sanitizeUrl] Blocked unsafe URL: ${url}`);
-    return undefined;
-  }
-  return url as SafeUrl;
+	if (!SAFE_URL_PATTERN.test(url) || BREAK_CHARS.test(url)) {
+		console.warn(`[sanitizeUrl] Blocked unsafe URL: ${url}`);
+		return undefined;
+	}
+	return url as SafeUrl;
 }
 
 /**
@@ -23,5 +23,5 @@ export function sanitizeUrl(url: string): SafeUrl | undefined {
  * `sanitizeUrl` for that. Greppable so a reviewer can spot a misuse at a glance.
  */
 export function trustedUrl(url: string): SafeUrl {
-  return url as SafeUrl;
+	return url as SafeUrl;
 }

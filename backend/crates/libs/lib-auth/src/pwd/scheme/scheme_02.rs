@@ -2,8 +2,7 @@ use super::{Error, Result};
 use crate::config::auth_config;
 use crate::pwd::scheme::Scheme;
 use argon2::{
-	Algorithm, Argon2, Params, PasswordHash, PasswordHasher as _,
-	PasswordVerifier as _, Version,
+	Algorithm, Argon2, Params, PasswordHash, PasswordHasher as _, PasswordVerifier as _, Version,
 };
 use std::sync::OnceLock;
 
@@ -14,21 +13,14 @@ impl Scheme for Scheme02 {
 		let argon2 = get_argon2();
 
 		let pwd = argon2
-			.hash_password_with_salt(
-				to_hash.content.as_bytes(),
-				to_hash.salt.as_bytes(),
-			)
+			.hash_password_with_salt(to_hash.content.as_bytes(), to_hash.salt.as_bytes())
 			.map_err(|_| Error::Hash)?
 			.to_string();
 
 		Ok(pwd)
 	}
 
-	fn validate(
-		&self,
-		to_hash: &crate::pwd::ContentToHash,
-		pwd_ref: &str,
-	) -> Result<()> {
+	fn validate(&self, to_hash: &crate::pwd::ContentToHash, pwd_ref: &str) -> Result<()> {
 		let argon2 = get_argon2();
 
 		let parsed_hash_ref = PasswordHash::new(pwd_ref).map_err(|_| Error::Hash)?;

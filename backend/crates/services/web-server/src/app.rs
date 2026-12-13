@@ -28,8 +28,8 @@ pub fn app(mm: ModelManager, ws_state: Arc<WsState>) -> Router {
 
 	// WebSocket routes require auth like the RPC routes; the handler then captures
 	// the caller's identity at the upgrade to authorize per-connection subscriptions.
-	let routes_ws = ws::routes(ws_state.clone(), mm.clone())
-		.route_layer(middleware::from_fn(mw_ctx_require));
+	let routes_ws =
+		ws::routes(ws_state.clone(), mm.clone()).route_layer(middleware::from_fn(mw_ctx_require));
 
 	// No CORS layer: the browser reaches this server on its own origin, through
 	// the HTTPS edge (ADR-0034), so no other origin needs access.
@@ -53,8 +53,8 @@ mod tests {
 	use super::app;
 	use axum_test::TestServer;
 	use lib_core::_dev_utils::{
-		self, clean_posts, clean_users, seed_admin_user, seed_caption,
-		seed_caption_comment, seed_post, seed_post_comment, seed_user,
+		self, clean_posts, clean_users, seed_admin_user, seed_caption, seed_caption_comment, seed_post,
+		seed_post_comment, seed_user,
 	};
 	use lib_core::ctx::Ctx;
 	use lib_web::ws::WsState;
@@ -117,7 +117,8 @@ mod tests {
 			.ok_or("create_post: missing /result/data/id")?;
 		assert!(post_id > 0, "expected a positive post id");
 		assert_eq!(
-			body.pointer("/result/data/author/name")
+			body
+				.pointer("/result/data/author/name")
 				.and_then(Value::as_str),
 			Some("demo1")
 		);
@@ -442,7 +443,8 @@ mod tests {
 			Some("demo1")
 		);
 		assert!(
-			body.pointer("/result/data/avatar_url")
+			body
+				.pointer("/result/data/avatar_url")
 				.is_some_and(Value::is_null),
 			"demo1 has no avatar: got {body}"
 		);
@@ -469,7 +471,8 @@ mod tests {
 			.await
 			.json();
 		assert_eq!(
-			body.pointer("/result/data/cta_text")
+			body
+				.pointer("/result/data/cta_text")
 				.and_then(Value::as_str),
 			Some("Get Started")
 		);
@@ -517,12 +520,14 @@ mod tests {
 			.await
 			.json();
 		assert_eq!(
-			body.pointer("/result/data/cta_text")
+			body
+				.pointer("/result/data/cta_text")
 				.and_then(Value::as_str),
 			Some("Join now")
 		);
 		assert_eq!(
-			body.pointer("/result/data/background_image")
+			body
+				.pointer("/result/data/background_image")
 				.and_then(Value::as_str),
 			Some("https://live.staticflickr.com/65535/49909538937_3255dcf9e7_b.jpg")
 		);
@@ -574,7 +579,8 @@ mod tests {
 			.assert_status_ok();
 
 		// -- Exec & Check: an anonymous caller is rejected.
-		anon.post("/api/rpc")
+		anon
+			.post("/api/rpc")
 			.json(&json!({
 				"jsonrpc": "2.0", "id": 1, "method": "create_post",
 				"params": { "data": post_data("https://example.com/a.jpg") }
@@ -610,7 +616,8 @@ mod tests {
 			"got {body}"
 		);
 		assert_eq!(
-			body.pointer("/result/data/author/name")
+			body
+				.pointer("/result/data/author/name")
 				.and_then(Value::as_str),
 			Some("demo1")
 		);
@@ -618,7 +625,8 @@ mod tests {
 			.pointer("/result/data/categories")
 			.and_then(Value::as_array)
 			.map(|cats| {
-				cats.iter()
+				cats
+					.iter()
 					.filter_map(|c| c.pointer("/id").and_then(Value::as_i64))
 					.collect()
 			})
@@ -638,12 +646,7 @@ mod tests {
 
 	/// Post one JSON-RPC call on `/api/rpc` and assert a 400 whose body names
 	/// `error_kind`. The caller then checks that nothing was poked.
-	async fn assert_rpc_rejected(
-		server: &TestServer,
-		method: &str,
-		params: Value,
-		error_kind: &str,
-	) {
+	async fn assert_rpc_rejected(server: &TestServer, method: &str, params: Value, error_kind: &str) {
 		let res = server
 			.post("/api/rpc")
 			.json(&json!({
@@ -668,9 +671,7 @@ mod tests {
 		// -- Setup & Fixtures
 		let mm = _dev_utils::init_test().await;
 		let fx_title = "test_web_update_delete_post_ok";
-		let others_post =
-			seed_post(&Ctx::root_ctx(), &mm, "test_web_upd_post other", &[1])
-				.await?;
+		let others_post = seed_post(&Ctx::root_ctx(), &mm, "test_web_upd_post other", &[1]).await?;
 		let ws_state = Arc::new(WsState::new());
 		let mut server = TestServer::new(app(mm.clone(), ws_state.clone()));
 		server.save_cookies();
@@ -756,12 +757,14 @@ mod tests {
 			"got {body}"
 		);
 		assert_eq!(
-			body.pointer("/result/data/image_src")
+			body
+				.pointer("/result/data/image_src")
 				.and_then(Value::as_str),
 			Some("https://example.com/a.jpg")
 		);
 		assert_eq!(
-			body.pointer("/result/data/categories/0/id")
+			body
+				.pointer("/result/data/categories/0/id")
 				.and_then(Value::as_i64),
 			Some(2)
 		);
@@ -837,7 +840,8 @@ mod tests {
 				.await
 				.json();
 			caption_ids.push(
-				body.pointer("/result/data/id")
+				body
+					.pointer("/result/data/id")
 					.and_then(Value::as_i64)
 					.ok_or("add_caption returns the new id")?,
 			);
@@ -976,7 +980,8 @@ mod tests {
 			.assert_status_ok();
 
 		// -- Exec & Check: an anonymous caller is rejected.
-		anon.post("/api/rpc")
+		anon
+			.post("/api/rpc")
 			.json(&add(post_id, "anon caption"))
 			.await
 			.assert_status(axum::http::StatusCode::UNAUTHORIZED);
@@ -1013,7 +1018,8 @@ mod tests {
 			Some(post_id)
 		);
 		assert_eq!(
-			body.pointer("/result/data/author/name")
+			body
+				.pointer("/result/data/author/name")
 				.and_then(Value::as_str),
 			Some("demo1")
 		);
@@ -1060,7 +1066,8 @@ mod tests {
 			.assert_status_ok();
 
 		// -- Exec & Check: an anonymous caller is rejected.
-		anon.post("/api/rpc")
+		anon
+			.post("/api/rpc")
 			.json(&toggle(post_id, true))
 			.await
 			.assert_status(axum::http::StatusCode::UNAUTHORIZED);
@@ -1144,8 +1151,7 @@ mod tests {
 		let fx_title = "test_web_post_comment_thread_ok";
 		let post_id = seed_post(&root, &mm, fx_title, &[1]).await?;
 		let other_id = seed_user(&root, &mm, "test_web_pc_thread-other").await?;
-		let other_comment =
-			seed_post_comment(&Ctx::new(other_id)?, &mm, post_id, "other's").await?;
+		let other_comment = seed_post_comment(&Ctx::new(other_id)?, &mm, post_id, "other's").await?;
 		let rpc = |method: &str, params: Value| json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
 		let ws_state = Arc::new(WsState::new());
 		let mut rx = ws_state.tx.subscribe();
@@ -1163,7 +1169,8 @@ mod tests {
 		);
 
 		// -- Exec & Check: an anonymous caller cannot add.
-		anon.post("/api/rpc")
+		anon
+			.post("/api/rpc")
 			.json(&add)
 			.await
 			.assert_status(axum::http::StatusCode::UNAUTHORIZED);
@@ -1177,17 +1184,20 @@ mod tests {
 			.and_then(Value::as_i64)
 			.ok_or(format!("add_post_comment: missing id in {body}"))?;
 		assert_eq!(
-			body.pointer("/result/data/content_html")
+			body
+				.pointer("/result/data/content_html")
 				.and_then(Value::as_str),
 			Some("<p>hello</p>")
 		);
 		assert_eq!(
-			body.pointer("/result/data/author/name")
+			body
+				.pointer("/result/data/author/name")
 				.and_then(Value::as_str),
 			Some("demo1")
 		);
 		assert_eq!(
-			body.pointer("/result/data/parent_id")
+			body
+				.pointer("/result/data/parent_id")
 				.and_then(Value::as_i64),
 			Some(post_id)
 		);
@@ -1214,7 +1224,8 @@ mod tests {
 			.await
 			.json();
 		assert_eq!(
-			body.pointer("/result/data/content_html")
+			body
+				.pointer("/result/data/content_html")
 				.and_then(Value::as_str),
 			Some("<p><strong>edited</strong></p>"),
 			"got {body}"
@@ -1328,7 +1339,8 @@ mod tests {
 			Some(other_comment)
 		);
 		assert_eq!(
-			body.pointer("/result/data")
+			body
+				.pointer("/result/data")
 				.and_then(Value::as_array)
 				.map(Vec::len),
 			Some(1)
@@ -1358,8 +1370,7 @@ mod tests {
 		let caption_id = seed_caption(&root, &mm, post_id, "a caption").await?;
 		let other_id = seed_user(&root, &mm, "test_web_cc_thread-other").await?;
 		let other_comment =
-			seed_caption_comment(&Ctx::new(other_id)?, &mm, caption_id, "other's")
-				.await?;
+			seed_caption_comment(&Ctx::new(other_id)?, &mm, caption_id, "other's").await?;
 		let rpc = |method: &str, params: Value| json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
 		let ws_state = Arc::new(WsState::new());
 		let mut rx = ws_state.tx.subscribe();
@@ -1387,7 +1398,8 @@ mod tests {
 			.and_then(Value::as_i64)
 			.ok_or(format!("add_caption_comment: missing id in {body}"))?;
 		assert_eq!(
-			body.pointer("/result/data/parent_id")
+			body
+				.pointer("/result/data/parent_id")
 				.and_then(Value::as_i64),
 			Some(caption_id)
 		);
@@ -1412,7 +1424,8 @@ mod tests {
 			.await
 			.json();
 		assert_eq!(
-			body.pointer("/result/data/content_html")
+			body
+				.pointer("/result/data/content_html")
 				.and_then(Value::as_str),
 			Some("<p><strong>edited</strong></p>"),
 			"got {body}"
@@ -1526,7 +1539,8 @@ mod tests {
 			.assert_status_ok();
 
 		// -- Exec & Check: an anonymous caller is rejected.
-		anon.post("/api/rpc")
+		anon
+			.post("/api/rpc")
 			.json(&toggle(caption_id, true))
 			.await
 			.assert_status(axum::http::StatusCode::UNAUTHORIZED);

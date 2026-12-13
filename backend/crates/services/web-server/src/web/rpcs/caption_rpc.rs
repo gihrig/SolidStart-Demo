@@ -130,12 +130,6 @@ pub async fn list_captions_for_post(
 	mm: ModelManager,
 	params: ParamsIdedList,
 ) -> Result<DataRpcResult<Vec<CaptionView>>> {
-	let views = CaptionBmc::list_captions_for_post(
-		&ctx,
-		&mm,
-		params.id,
-		params.list_options,
-	)
-	.await?;
+	let views = CaptionBmc::list_captions_for_post(&ctx, &mm, params.id, params.list_options).await?;
 	Ok(views.into())
 }

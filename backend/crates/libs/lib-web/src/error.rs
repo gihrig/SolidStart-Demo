@@ -88,19 +88,13 @@ impl From<rpc_router::CallError> for Error {
 		let rpc_router::CallError { id, method, error } = call_error;
 		match error {
 			rpc_router::Error::Handler(mut rpc_handler_error) => {
-				if let Some(lib_rpc_error) =
-					rpc_handler_error.remove::<lib_rpc_core::Error>()
-				{
+				if let Some(lib_rpc_error) = rpc_handler_error.remove::<lib_rpc_core::Error>() {
 					// Flatten the known handler error into our own concrete
 					// variants, so the client mapping matches each kind once
 					// (a wrapped `Model(..)` is not a 500).
 					match lib_rpc_error {
-						lib_rpc_core::Error::Model(model_error) => {
-							Error::Model(model_error)
-						}
-						lib_rpc_core::Error::SerdeJson(serde_error) => {
-							Error::SerdeJson(serde_error)
-						}
+						lib_rpc_core::Error::Model(model_error) => Error::Model(model_error),
+						lib_rpc_core::Error::SerdeJson(serde_error) => Error::SerdeJson(serde_error),
 					}
 				}
 				// report the unhandled error for debugging and completing code.
@@ -139,10 +133,7 @@ impl IntoResponse for Error {
 
 // region:    --- Error Boilerplate
 impl core::fmt::Display for Error {
-	fn fmt(
-		&self,
-		fmt: &mut core::fmt::Formatter,
-	) -> core::result::Result<(), core::fmt::Error> {
+	fn fmt(&self, fmt: &mut core::fmt::Formatter) -> core::result::Result<(), core::fmt::Error> {
 		write!(fmt, "{self:?}")
 	}
 }
@@ -159,9 +150,7 @@ impl Error {
 
 		match self {
 			// -- Login
-			LoginFailUsernameNotFound
-			| LoginFailUserHasNoPwd { .. }
-			| LoginFailPwdNotMatching { .. } => {
+			LoginFailUsernameNotFound | LoginFailUserHasNoPwd { .. } | LoginFailPwdNotMatching { .. } => {
 				(StatusCode::UNAUTHORIZED, ClientError::LOGIN_FAIL)
 			}
 
@@ -196,9 +185,7 @@ impl Error {
 				..
 			} => (
 				StatusCode::BAD_REQUEST,
-				ClientError::RPC_REQUEST_METHOD_UNKNOWN(format!(
-					"rpc method '{method}' unknown"
-				)),
+				ClientError::RPC_REQUEST_METHOD_UNKNOWN(format!("rpc method '{method}' unknown")),
 			),
 			RpcRouter {
 				error: rpc_router::Error::ParamsParsing(params_parsing_err),
@@ -277,12 +264,11 @@ mod tests {
 	/// fallback. Before the flatten this wrapped form fell through to a 500 (#114).
 	#[test]
 	fn rpc_wrapped_model_error_flattens_to_400() {
-		let handler_error = rpc_router::HandlerError::new(
-			lib_rpc_core::Error::Model(model::Error::EntityNotFound {
+		let handler_error =
+			rpc_router::HandlerError::new(lib_rpc_core::Error::Model(model::Error::EntityNotFound {
 				entity: "post",
 				id: 42,
-			}),
-		);
+			}));
 		let call_error = rpc_router::CallError {
 			id: rpc_router::RpcId::Null,
 			method: "get_post".to_string(),

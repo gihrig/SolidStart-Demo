@@ -1,8 +1,6 @@
 use crate::ctx::Ctx;
 use crate::generate_common_bmc_fns;
-use crate::model::base::{
-	self, Access, CommonIden, DbBmc, FieldHygiene, PublicProjection,
-};
+use crate::model::base::{self, Access, CommonIden, DbBmc, FieldHygiene, PublicProjection};
 use crate::model::caption_comment::CaptionCommentBmc;
 use crate::model::like::LikeTarget;
 use crate::model::modql_utils::time_to_sea_value;
@@ -11,9 +9,7 @@ use crate::model::user::{AuthorRef, UserBmc};
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use modql::field::Fields;
-use modql::filter::{
-	FilterNodes, ListOptions, OpValInt64, OpValsInt64, OpValsString, OpValsValue,
-};
+use modql::filter::{FilterNodes, ListOptions, OpValInt64, OpValsInt64, OpValsString, OpValsValue};
 use sea_query::{Alias, Condition, Expr, ExprTrait, Query, SimpleExpr};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
@@ -143,10 +139,7 @@ impl DbBmc for CaptionBmc {
 	fn access_scope(ctx: &Ctx, access: Access) -> Option<Condition> {
 		match access {
 			Access::Read => None,
-			Access::Write => Some(
-				Condition::all()
-					.add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id())),
-			),
+			Access::Write => Some(Condition::all().add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id()))),
 		}
 	}
 
@@ -177,19 +170,8 @@ impl CaptionBmc {
 	/// write); any logged-in User may caption any Post (every Post is public). An
 	/// unknown `post_id` is a `Validation` error, rejected before the insert, not
 	/// a foreign-key failure.
-	pub async fn create(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		caption_c: CaptionForCreate,
-	) -> Result<i64> {
-		base::require_exists::<PostBmc>(
-			ctx,
-			mm,
-			caption_c.post_id,
-			"post_id",
-			"unknown Post",
-		)
-		.await?;
+	pub async fn create(ctx: &Ctx, mm: &ModelManager, caption_c: CaptionForCreate) -> Result<i64> {
+		base::require_exists::<PostBmc>(ctx, mm, caption_c.post_id, "post_id", "unknown Post").await?;
 
 		base::create::<Self, _>(ctx, mm, caption_c).await
 	}
@@ -209,15 +191,12 @@ impl CaptionBmc {
 		if caption_u.text.is_none() {
 			return Err(base::no_field_to_change());
 		}
-		match base::update_where::<Self, _>(ctx, mm, id, caption_u, Some(unlocked()))
-			.await
-		{
+		match base::update_where::<Self, _>(ctx, mm, id, caption_u, Some(unlocked())).await {
 			Err(Error::EntityNotFound { .. }) => {
 				base::get_writable::<Self, Caption>(ctx, mm, id).await?;
 				Err(Error::Validation {
 					field: "text".to_string(),
-					reason: "a Caption with Likes or Comments cannot be edited"
-						.to_string(),
+					reason: "a Caption with Likes or Comments cannot be edited".to_string(),
 				})
 			}
 			res => res,
@@ -245,11 +224,7 @@ impl CaptionBmc {
 	}
 
 	/// Read a single Caption as its enriched `CaptionView` (public read, unscoped).
-	pub async fn get_caption(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<CaptionView> {
+	pub async fn get_caption(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<CaptionView> {
 		let caption = base::get::<Self, Caption>(ctx, mm, id).await?;
 		let mut views = Self::assemble_views(ctx, mm, vec![caption]).await?;
 		views.pop().ok_or(Error::EntityNotFound {
@@ -305,16 +280,17 @@ impl CaptionBmc {
 		.await?;
 
 		// 3. Assemble, then restore the ranked order.
-		let mut by_id: HashMap<i64, CaptionView> =
-			Self::assemble_views(ctx, mm, captions)
-				.await?
-				.into_iter()
-				.map(|v| (v.id, v))
-				.collect();
-		Ok(ranked_ids
+		let mut by_id: HashMap<i64, CaptionView> = Self::assemble_views(ctx, mm, captions)
+			.await?
 			.into_iter()
-			.filter_map(|id| by_id.remove(&id))
-			.collect())
+			.map(|v| (v.id, v))
+			.collect();
+		Ok(
+			ranked_ids
+				.into_iter()
+				.filter_map(|id| by_id.remove(&id))
+				.collect(),
+		)
 	}
 
 	/// Assemble `CaptionView`s from base `Caption` rows with a fixed number of
@@ -335,15 +311,10 @@ impl CaptionBmc {
 		let (authors, likes_by_caption, comments_by_caption) = tokio::try_join!(
 			UserBmc::author_refs_by_ids(ctx, mm, &owner_ids),
 			base::counts_by_parent::<CaptionLikeBmc>(mm, CAPTION_ID, &caption_ids),
-			base::counts_by_parent::<CaptionCommentBmc>(
-				mm,
-				CAPTION_ID,
-				&caption_ids
-			),
+			base::counts_by_parent::<CaptionCommentBmc>(mm, CAPTION_ID, &caption_ids),
 		)?;
 
-		let author_by_id: HashMap<i64, AuthorRef> =
-			authors.into_iter().map(|a| (a.id, a)).collect();
+		let author_by_id: HashMap<i64, AuthorRef> = authors.into_iter().map(|a| (a.id, a)).collect();
 
 		// -- Compose the views (a missing caption in a count map defaults to 0).
 		let views = captions
@@ -410,11 +381,7 @@ mod tests {
 	/// Insert one `caption_like` row directly (test-only). The ranking tests seed
 	/// likes at the SQL layer, so they do not depend on the `LikeBmc::toggle`
 	/// write path (#123); the unique-constraint test needs a raw double insert.
-	async fn seed_caption_like(
-		mm: &ModelManager,
-		caption_id: i64,
-		user_id: i64,
-	) -> Result<()> {
+	async fn seed_caption_like(mm: &ModelManager, caption_id: i64, user_id: i64) -> Result<()> {
 		sqlx::query(
 			"INSERT INTO caption_like (caption_id, user_id, cid, ctime, mid, mtime) \
 			 VALUES ($1, $2, 0, now(), 0, now())",
@@ -449,8 +416,7 @@ mod tests {
 		seed_caption_like(&mm, high, 1).await?;
 
 		// -- Exec
-		let views =
-			CaptionBmc::list_captions_for_post(&ctx, &mm, post_id, None).await?;
+		let views = CaptionBmc::list_captions_for_post(&ctx, &mm, post_id, None).await?;
 
 		// -- Check: `high` first, then the 0-like tie by id ascending. The other
 		//    Post's Caption is excluded.
@@ -499,9 +465,7 @@ mod tests {
 		// -- Exec & Check: each one-row page returns the next ranked Caption.
 		let mut ids = Vec::new();
 		for offset in 0..3 {
-			let views =
-				CaptionBmc::list_captions_for_post(&ctx, &mm, post_id, page(offset))
-					.await?;
+			let views = CaptionBmc::list_captions_for_post(&ctx, &mm, post_id, page(offset)).await?;
 			assert_eq!(views.len(), 1, "offset {offset}");
 			ids.push(views[0].id);
 		}
@@ -523,9 +487,7 @@ mod tests {
 		let root = Ctx::root_ctx();
 		let owner_id = seed_user(&root, &mm, "test_cap_create-owner").await?;
 		let author_id = seed_user(&root, &mm, "test_cap_create-author").await?;
-		let post_id =
-			seed_post(&Ctx::new(owner_id)?, &mm, "test_cap_create post", &[1])
-				.await?;
+		let post_id = seed_post(&Ctx::new(owner_id)?, &mm, "test_cap_create post", &[1]).await?;
 		let ctx = Ctx::new(author_id)?;
 
 		// -- Exec: a non-owner of the Post captions it.
@@ -584,13 +546,11 @@ mod tests {
 		let b_id = seed_user(&root, &mm, "test_cap_owner_only-B").await?;
 		let ctx_a = Ctx::new(a_id)?;
 		let ctx_b = Ctx::new(b_id)?;
-		let post_id =
-			seed_post(&ctx_a, &mm, "test_cap_owner_only post", &[1]).await?;
+		let post_id = seed_post(&ctx_a, &mm, "test_cap_owner_only post", &[1]).await?;
 		let caption_id = seed_caption(&ctx_a, &mm, post_id, "A's caption").await?;
 
 		// -- Check: B reads A's Caption (public read).
-		let views =
-			CaptionBmc::list_captions_for_post(&ctx_b, &mm, post_id, None).await?;
+		let views = CaptionBmc::list_captions_for_post(&ctx_b, &mm, post_id, None).await?;
 		assert_eq!(views.len(), 1);
 		assert_eq!(views[0].id, caption_id);
 
@@ -641,12 +601,7 @@ mod tests {
 	}
 
 	/// The Owner's edit of the Caption text, as `ctx`.
-	async fn edit(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-		text: &str,
-	) -> model::Result<()> {
+	async fn edit(ctx: &Ctx, mm: &ModelManager, id: i64, text: &str) -> model::Result<()> {
 		CaptionBmc::update(
 			ctx,
 			mm,
@@ -706,8 +661,7 @@ mod tests {
 		LikeBmc::toggle::<CaptionLikeBmc>(&ctx_a, &mm, like(false)).await?;
 
 		// -- Check: a Comment locks it, and its delete unlocks it.
-		let comment_id =
-			_dev_utils::seed_caption_comment(&ctx_b, &mm, id, "nice").await?;
+		let comment_id = _dev_utils::seed_caption_comment(&ctx_b, &mm, id, "nice").await?;
 		let res = edit(&ctx_a, &mm, id, "fourth").await;
 		assert!(is_locked(&res), "B's Comment: got {res:?}");
 		assert_eq!(text_of(&ctx_a, &mm, id).await?, "third", "the text stays");
@@ -735,8 +689,7 @@ mod tests {
 		let id = seed_caption(&ctx, &mm, post_id, "text").await?;
 
 		// -- Exec
-		let res =
-			CaptionBmc::update(&ctx, &mm, id, CaptionForUpdate::default()).await;
+		let res = CaptionBmc::update(&ctx, &mm, id, CaptionForUpdate::default()).await;
 
 		// -- Check
 		assert!(
@@ -782,8 +735,7 @@ mod tests {
 		let id = seed_caption(&ctx_a, &mm, post_id, "goes").await?;
 		let other = seed_caption(&ctx_b, &mm, post_id, "stays").await?;
 		seed_caption_like(&mm, id, b_id).await?;
-		_dev_utils::seed_caption_comment(&ctx_b, &mm, id, "B's Caption Comment")
-			.await?;
+		_dev_utils::seed_caption_comment(&ctx_b, &mm, id, "B's Caption Comment").await?;
 		seed_caption_like(&mm, other, a_id).await?;
 		_dev_utils::seed_post_comment(&ctx_b, &mm, post_id, "on the Post").await?;
 
@@ -812,8 +764,7 @@ mod tests {
 		// -- Check: the Post, its Comment and its other Caption stay.
 		let post = PostBmc::get_post(&ctx_a, &mm, post_id).await?;
 		assert_eq!(post.comment_count, 1);
-		let views =
-			CaptionBmc::list_captions_for_post(&ctx_a, &mm, post_id, None).await?;
+		let views = CaptionBmc::list_captions_for_post(&ctx_a, &mm, post_id, None).await?;
 		assert_eq!(views.len(), 1);
 		assert_eq!((views[0].id, views[0].like_count), (other, 1));
 
@@ -863,15 +814,13 @@ mod tests {
 		let root = Ctx::root_ctx();
 		let owner_id = seed_user(&root, &mm, "test_cap_like_unique-owner").await?;
 		let ctx = Ctx::new(owner_id)?;
-		let post_id =
-			seed_post(&ctx, &mm, "test_cap_like_unique post", &[1]).await?;
+		let post_id = seed_post(&ctx, &mm, "test_cap_like_unique post", &[1]).await?;
 		let caption_id = seed_caption(&ctx, &mm, post_id, "liked").await?;
 
 		// -- Exec & Check: the first Like commits; a second by the same User fails.
 		//    Collapse to a bool so the non-Send error is not held across the await.
 		seed_caption_like(&mm, caption_id, owner_id).await?;
-		let duplicate_rejected =
-			seed_caption_like(&mm, caption_id, owner_id).await.is_err();
+		let duplicate_rejected = seed_caption_like(&mm, caption_id, owner_id).await.is_err();
 		assert!(
 			duplicate_rejected,
 			"a second Like by the same User must violate the unique constraint"

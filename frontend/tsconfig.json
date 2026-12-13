@@ -1,31 +1,31 @@
 {
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "jsx": "preserve",
-    "jsxImportSource": "@solidjs/web",
-    "allowJs": true,
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "types": [
-      "@types/bun",
-      "vite-plus/client",
-      "@solidjs/vite-plugin/virtual-modules",
-      "@solidjs/vite-plugin/boundary-modules",
-      "filesystem-routing/types",
-      "vitest/globals",
-      "@testing-library/jest-dom/vitest"
-    ],
-    "isolatedModules": true,
-    "paths": {
-      "~/*": ["./src/*"],
-      "~backend-bindings/*": ["../backend/crates/services/web-server/bindings/*"]
-    }
-  },
-  "include": ["src/**/*", "src/types/**/*", "playwright.config.ts", "e2e/**/*", "lint/**/*"]
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"allowSyntheticDefaultImports": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"jsx": "preserve",
+		"jsxImportSource": "@solidjs/web",
+		"allowJs": true,
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"types": [
+			"@types/bun",
+			"vite-plus/client",
+			"@solidjs/vite-plugin/virtual-modules",
+			"@solidjs/vite-plugin/boundary-modules",
+			"filesystem-routing/types",
+			"vitest/globals",
+			"@testing-library/jest-dom/vitest"
+		],
+		"isolatedModules": true,
+		"paths": {
+			"~/*": ["./src/*"],
+			"~backend-bindings/*": ["../backend/crates/services/web-server/bindings/*"]
+		}
+	},
+	"include": ["src/**/*", "src/types/**/*", "playwright.config.ts", "e2e/**/*", "lint/**/*"]
 }

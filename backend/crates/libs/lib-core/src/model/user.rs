@@ -6,9 +6,7 @@ use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use lib_auth::pwd::{self, ContentToHash};
 use modql::field::{Fields, HasSeaFields, SeaField, SeaFields};
-use modql::filter::{
-	FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue,
-};
+use modql::filter::{FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue};
 use sea_query::{Alias, Expr, ExprTrait, Iden, PostgresQueryBuilder, Query};
 use sea_query_sqlx::SqlxBinder;
 use serde::{Deserialize, Serialize};
@@ -18,9 +16,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 // region:    --- User Types
-#[derive(
-	Clone, Debug, sqlx::Type, derive_more::Display, Deserialize, Serialize, TS,
-)]
+#[derive(Clone, Debug, sqlx::Type, derive_more::Display, Deserialize, Serialize, TS)]
 #[sqlx(type_name = "user_typ")]
 #[ts(export, export_to = "UserTyp.d.ts")]
 pub enum UserTyp {
@@ -155,11 +151,7 @@ impl DbBmc for UserBmc {
 }
 
 impl UserBmc {
-	pub async fn create(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		user_c: UserForCreate,
-	) -> Result<i64> {
+	pub async fn create(ctx: &Ctx, mm: &ModelManager, user_c: UserForCreate) -> Result<i64> {
 		let UserForCreate {
 			username,
 			pwd_clear,
@@ -175,8 +167,9 @@ impl UserBmc {
 
 		mm.dbx().begin_txn().await?;
 
-		let user_id = base::create::<Self, _>(ctx, &mm, user_fi).await.map_err(
-			|model_error| {
+		let user_id = base::create::<Self, _>(ctx, &mm, user_fi)
+			.await
+			.map_err(|model_error| {
 				Error::resolve_unique_violation(
 					model_error,
 					Some(|table: &str, constraint: &str| {
@@ -187,8 +180,7 @@ impl UserBmc {
 						}
 					}),
 				)
-			},
-		)?;
+			})?;
 
 		// -- Update the database
 		Self::update_pwd(ctx, &mm, user_id, &pwd_clear).await?;
@@ -265,8 +257,7 @@ impl UserBmc {
 
 		// -- Execute query
 		let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-		let sqlx_query =
-			sqlx::query_as_with::<_, AuthorRef, _>(sea_sql(sql), values);
+		let sqlx_query = sqlx::query_as_with::<_, AuthorRef, _>(sea_sql(sql), values);
 		let refs = mm.dbx().fetch_all(sqlx_query).await?;
 
 		Ok(refs)
@@ -276,20 +267,16 @@ impl UserBmc {
 	/// which the nav avatar reads. A ctx with no User row is `EntityNotFound`.
 	pub async fn get_profile(ctx: &Ctx, mm: &ModelManager) -> Result<AuthorRef> {
 		let id = ctx.user_id();
-		Self::author_refs_by_ids(ctx, mm, &[id]).await?.pop().ok_or(
-			Error::EntityNotFound {
+		Self::author_refs_by_ids(ctx, mm, &[id])
+			.await?
+			.pop()
+			.ok_or(Error::EntityNotFound {
 				entity: Self::TABLE,
 				id,
-			},
-		)
+			})
 	}
 
-	pub async fn update_pwd(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-		pwd_clear: &str,
-	) -> Result<()> {
+	pub async fn update_pwd(ctx: &Ctx, mm: &ModelManager, id: i64, pwd_clear: &str) -> Result<()> {
 		// -- Prep password
 		let user: UserForLogin = Self::get(ctx, mm, id).await?;
 		let pwd = pwd::hash_pwd(ContentToHash {
