@@ -134,9 +134,9 @@ page: Tier 1 section starts 16174, Tier 2 at 18899; musl rows at 21019 and
 23944).
 
 - gnu needs a glibc base at run time (any glibc image in section 1; the
-  `web-server` binary is dynamically linked to glibc and libgcc). The
-  minimum glibc is what the build image provides, so build on the same
-  Debian release as the runtime image. Which glibc symbols `web-server`
+  `x86_64-unknown-linux-gnu` target links glibc dynamically; the binary was
+  not built here). The minimum glibc it needs is what the build image
+  provides, so build on the same Debian release as the runtime image. Which glibc symbols `web-server`
   needs was not measured (it was not built here).
 - `x86_64-unknown-linux-musl` links statically by default. A static binary
   runs on any base, including `scratch`. Whether this repo's dependency tree
