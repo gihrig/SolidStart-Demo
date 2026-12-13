@@ -16,10 +16,7 @@ pub fn public_rpc_router_builder() -> RouterBuilder {
 
 /// Fetch the Hero singleton as its `HeroView` public projection — never the
 /// audit columns (ADR-0021).
-pub async fn get_hero(
-	ctx: Ctx,
-	mm: ModelManager,
-) -> Result<DataRpcResult<HeroView>> {
+pub async fn get_hero(ctx: Ctx, mm: ModelManager) -> Result<DataRpcResult<HeroView>> {
 	let view = HeroBmc::get_hero(&ctx, &mm).await?;
 	Ok(view.into())
 }

@@ -4,6 +4,8 @@ use crate::model::store::new_db_pool;
 
 // region:    --- ModelManager
 
+/// The model's handle to the database (`mm` in code). Every Bmc function
+/// takes it. See GLOSSARY.md "`ModelManager`".
 #[cfg_attr(feature = "with-rpc", derive(rpc_router::RpcResource))]
 #[derive(Clone)]
 pub struct ModelManager {

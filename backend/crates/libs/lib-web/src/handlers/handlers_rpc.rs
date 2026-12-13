@@ -43,11 +43,7 @@ pub async fn rpc_axum_handler_public(
 /// Shared dispatch: overlay the per-request `Ctx` resource, run the rpc-router
 /// call, and shape the JSON-RPC success envelope. Both endpoints funnel here so
 /// they differ only in how the `Ctx` is obtained.
-async fn rpc_dispatch(
-	rpc_router: rpc_router::Router,
-	ctx: Ctx,
-	rpc_req: Value,
-) -> Response {
+async fn rpc_dispatch(rpc_router: rpc_router::Router, ctx: Ctx, rpc_req: Value) -> Response {
 	// -- Parse and RpcRequest validate the rpc_request
 	let rpc_req = match rpc_router::RpcRequest::try_from(rpc_req) {
 		Ok(rpc_req) => rpc_req,

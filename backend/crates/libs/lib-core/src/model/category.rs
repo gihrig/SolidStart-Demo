@@ -127,8 +127,7 @@ impl CategoryBmc {
 		filter: Option<Vec<CategoryFilter>>,
 		list_options: Option<ListOptions>,
 	) -> Result<Vec<CategoryPublic>> {
-		base::list_public::<Self, CategoryPublic, _>(ctx, mm, filter, list_options)
-			.await
+		base::list_public::<Self, CategoryPublic, _>(ctx, mm, filter, list_options).await
 	}
 }
 
@@ -142,9 +141,7 @@ mod tests {
 	type Result<T> = core::result::Result<T, Error>; // For tests.
 
 	use super::*;
-	use crate::_dev_utils::{
-		self, clean_categories, seed_categories, seed_category,
-	};
+	use crate::_dev_utils::{self, clean_categories, seed_categories, seed_category};
 	use crate::model;
 	use serde_json::json;
 	use serial_test::serial;
@@ -247,8 +244,7 @@ mod tests {
 				"name": {"$contains": "test_list_ok cat"}
 			}
 		))?;
-		let categories =
-			CategoryBmc::list(&ctx, &mm, Some(vec![category_filter]), None).await?;
+		let categories = CategoryBmc::list(&ctx, &mm, Some(vec![category_filter]), None).await?;
 
 		// -- Check
 		assert_eq!(categories.len(), 2);
@@ -257,6 +253,35 @@ mod tests {
 
 		// -- Clean
 		let count = clean_categories(&ctx, &mm, "test_list_ok cat").await?;
+		assert_eq!(count, 2, "Should have cleaned 2 categories");
+
+		Ok(())
+	}
+
+	/// `count` binds its filter values as parameters (#354). A value with a
+	/// quote counts only the rows it names.
+	#[serial]
+	#[tokio::test]
+	async fn test_count_with_filter_ok() -> Result<()> {
+		// -- Setup & Fixtures
+		let mm = _dev_utils::init_test().await;
+		let ctx = Ctx::root_ctx();
+		let fx_names = &["test_count's 01", "test_count's 02"];
+		seed_categories(&ctx, &mm, fx_names, "dog").await?;
+
+		// -- Exec
+		let category_filter: CategoryFilter = serde_json::from_value(json!(
+			{
+				"name": {"$contains": "test_count's"}
+			}
+		))?;
+		let count = CategoryBmc::count(&ctx, &mm, Some(vec![category_filter])).await?;
+
+		// -- Check
+		assert_eq!(count, 2);
+
+		// -- Clean
+		let count = clean_categories(&ctx, &mm, "test_count's").await?;
 		assert_eq!(count, 2, "Should have cleaned 2 categories");
 
 		Ok(())

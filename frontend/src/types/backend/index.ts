@@ -30,42 +30,42 @@ export type { WsEvent } from "~backend-bindings/WsEvent.d";
 
 // Login/Logoff payloads
 export interface LoginPayload {
-  username: string;
-  pwd: string;
+	username: string;
+	pwd: string;
 }
 
 export interface LogoffPayload {
-  logoff: boolean;
+	logoff: boolean;
 }
 
 // JSON-RPC types
 export interface JsonRpcRequest<P = unknown> {
-  jsonrpc: "2.0";
-  id: number | string;
-  method: string;
-  params?: P;
+	jsonrpc: "2.0";
+	id: number | string;
+	method: string;
+	params?: P;
 }
 
 export interface JsonRpcSuccessResponse<T = unknown> {
-  jsonrpc: "2.0";
-  id: number | string;
-  result: { data: T };
+	jsonrpc: "2.0";
+	id: number | string;
+	result: { data: T };
 }
 
 export interface JsonRpcErrorResponse {
-  id: number | string | null;
-  error: {
-    message: string;
-    data?: {
-      req_uuid?: string;
-      detail?: string;
-    };
-  };
+	id: number | string | null;
+	error: {
+		message: string;
+		data?: {
+			req_uuid?: string;
+			detail?: string;
+		};
+	};
 }
 
 export type JsonRpcResponse<T = unknown> = JsonRpcSuccessResponse<T> | JsonRpcErrorResponse;
 
 // Type guard for error response
 export function isRpcError(response: JsonRpcResponse): response is JsonRpcErrorResponse {
-  return "error" in response;
+	return "error" in response;
 }

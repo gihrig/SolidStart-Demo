@@ -14,12 +14,13 @@ use tracing::info;
 pub async fn init_dev() {
 	static INIT: OnceCell<()> = OnceCell::const_new();
 
-	INIT.get_or_init(|| async {
-		info!("{:<12} - init_dev_all()", "FOR-DEV-ONLY");
+	INIT
+		.get_or_init(|| async {
+			info!("{:<12} - init_dev_all()", "FOR-DEV-ONLY");
 
-		super::dev_db::init_dev_db().await.unwrap();
-	})
-	.await;
+			super::dev_db::init_dev_db().await.unwrap();
+		})
+		.await;
 }
 
 /// Initialize test environment.
@@ -54,11 +55,7 @@ pub async fn seed_users(
 	Ok(ids)
 }
 
-pub async fn seed_user(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	username: &str,
-) -> model::Result<i64> {
+pub async fn seed_user(ctx: &Ctx, mm: &ModelManager, username: &str) -> model::Result<i64> {
 	let pwd_clear = "seed-user-pwd";
 
 	let id = model::user::UserBmc::create(
@@ -111,9 +108,7 @@ pub async fn clean_users(
 		ctx,
 		mm,
 		Some(vec![model::user::UserFilter {
-			username: Some(
-				OpValString::Contains(contains_username.to_string()).into(),
-			),
+			username: Some(OpValString::Contains(contains_username.to_string()).into()),
 			..Default::default()
 		}]),
 		None,
@@ -220,10 +215,7 @@ pub async fn seed_post(
 
 /// Delete all Posts whose title contains `contains_title` (owner delete cascades
 /// the `post_category` links). Uses the root ctx so it bypasses the owner scope.
-pub async fn clean_posts(
-	mm: &ModelManager,
-	contains_title: &str,
-) -> model::Result<usize> {
+pub async fn clean_posts(mm: &ModelManager, contains_title: &str) -> model::Result<usize> {
 	let root = Ctx::root_ctx();
 	let posts = PostBmc::list(
 		&root,

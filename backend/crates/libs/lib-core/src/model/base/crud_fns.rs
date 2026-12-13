@@ -1,14 +1,15 @@
 use crate::ctx::Ctx;
 use crate::model::base::{
-	apply_hygiene, prep_fields_for_create, prep_fields_for_update, Access,
-	CommonIden, DbBmc, PublicProjection, LIST_LIMIT_DEFAULT, LIST_LIMIT_MAX,
+	apply_hygiene, prep_fields_for_create, prep_fields_for_update, Access, CommonIden, DbBmc,
+	PublicProjection, LIST_LIMIT_DEFAULT, LIST_LIMIT_MAX,
 };
+use crate::model::store::sea_sql;
 use crate::model::ModelManager;
 use crate::model::{Error, Result};
 use modql::field::HasSeaFields;
 use modql::filter::{FilterGroups, ListOptions};
-use sea_query::{Condition, Expr, PostgresQueryBuilder, Query};
-use sea_query_binder::SqlxBinder;
+use sea_query::{Condition, Expr, ExprTrait, PostgresQueryBuilder, Query};
+use sea_query_sqlx::SqlxBinder;
 use sqlx::postgres::PgRow;
 use sqlx::FromRow;
 use sqlx::Row;
@@ -49,7 +50,7 @@ where
 
 	// -- Exec query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 	// NOTE: For now, we will use the _txn for all create.
 	//       We could have a with_txn as function argument if perf is an issue (it should not be)
 	let (id,) = mm.dbx().fetch_one(sqlx_query).await?;
@@ -57,11 +58,7 @@ where
 	Ok(id)
 }
 
-pub async fn create_many<MC, E>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	data: Vec<E>,
-) -> Result<Vec<i64>>
+pub async fn create_many<MC, E>(ctx: &Ctx, mm: &ModelManager, data: Vec<E>) -> Result<Vec<i64>>
 where
 	MC: DbBmc,
 	E: HasSeaFields,
@@ -89,7 +86,7 @@ where
 
 	// Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 
 	let rows = mm.dbx().fetch_all(sqlx_query).await?;
 
@@ -123,12 +120,7 @@ where
 	get_scoped::<MC, E>(ctx, mm, id, Access::Write).await
 }
 
-async fn get_scoped<MC, E>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	id: i64,
-	access: Access,
-) -> Result<E>
+async fn get_scoped<MC, E>(ctx: &Ctx, mm: &ModelManager, id: i64, access: Access) -> Result<E>
 where
 	MC: DbBmc,
 	E: for<'r> FromRow<'r, PgRow> + Unpin + Send,
@@ -148,15 +140,15 @@ where
 
 	// -- Exec query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, E, _>(&sql, values);
-	let entity =
-		mm.dbx()
-			.fetch_optional(sqlx_query)
-			.await?
-			.ok_or(Error::EntityNotFound {
-				entity: MC::TABLE,
-				id,
-			})?;
+	let sqlx_query = sqlx::query_as_with::<_, E, _>(sea_sql(sql), values);
+	let entity = mm
+		.dbx()
+		.fetch_optional(sqlx_query)
+		.await?
+		.ok_or(Error::EntityNotFound {
+			entity: MC::TABLE,
+			id,
+		})?;
 
 	Ok(entity)
 }
@@ -181,8 +173,7 @@ where
 
 			// Don't change order_bys if not empty,
 			// otherwise, set it to id (creation asc order)
-			list_options.order_bys =
-				list_options.order_bys.or_else(|| Some("id".into()));
+			list_options.order_bys = list_options.order_bys.or_else(|| Some("id".into()));
 
 			list_options
 		}
@@ -231,7 +222,7 @@ where
 	// -- Execute the query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
 
-	let sqlx_query = sqlx::query_as_with::<_, E, _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, E, _>(sea_sql(sql), values);
 	let entities = mm.dbx().fetch_all(sqlx_query).await?;
 
 	Ok(entities)
@@ -283,7 +274,7 @@ where
 	}
 
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(&sql, values);
+	let sqlx_query = sqlx::query_as_with::<_, (i64,), _>(sea_sql(sql), values);
 	if mm.dbx().fetch_optional(sqlx_query).await?.is_none() {
 		return Err(Error::Validation {
 			field: field.to_string(),
@@ -294,11 +285,7 @@ where
 	Ok(())
 }
 
-pub async fn count<MC, F>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	filter: Option<F>,
-) -> Result<i64>
+pub async fn count<MC, F>(ctx: &Ctx, mm: &ModelManager, filter: Option<F>) -> Result<i64>
 where
 	MC: DbBmc,
 	F: Into<FilterGroups>,
@@ -321,9 +308,9 @@ where
 		query.cond_where(scope);
 	}
 
-	let query_str = query.to_string(PostgresQueryBuilder);
+	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
 
-	let result = sqlx::query(&query_str)
+	let result = sqlx::query_with(sea_sql(sql), values)
 		.fetch_one(db)
 		.await
 		.map_err(|_| Error::CountFail)?;
@@ -342,12 +329,7 @@ pub fn no_field_to_change() -> Error {
 	}
 }
 
-pub async fn update<MC, E>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	id: i64,
-	data: E,
-) -> Result<()>
+pub async fn update<MC, E>(ctx: &Ctx, mm: &ModelManager, id: i64, data: E) -> Result<()>
 where
 	MC: DbBmc,
 	E: HasSeaFields,
@@ -393,7 +375,7 @@ where
 
 	// -- Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_with(&sql, values);
+	let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 	let count = mm.dbx().execute(sqlx_query).await?;
 
 	// -- Check result
@@ -424,7 +406,7 @@ where
 
 	// -- Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_with(&sql, values);
+	let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 	let count = mm.dbx().execute(sqlx_query).await?;
 
 	// -- Check result
@@ -438,11 +420,7 @@ where
 	}
 }
 
-pub async fn delete_many<MC>(
-	ctx: &Ctx,
-	mm: &ModelManager,
-	ids: Vec<i64>,
-) -> Result<u64>
+pub async fn delete_many<MC>(ctx: &Ctx, mm: &ModelManager, ids: Vec<i64>) -> Result<u64>
 where
 	MC: DbBmc,
 {
@@ -472,7 +450,7 @@ where
 
 	// -- Execute query
 	let (sql, values) = query.build_sqlx(PostgresQueryBuilder);
-	let sqlx_query = sqlx::query_with(&sql, values);
+	let sqlx_query = sqlx::query_with(sea_sql(sql), values);
 	let result = mm.dbx().execute(sqlx_query).await?;
 
 	// -- Check result
@@ -488,9 +466,7 @@ where
 	}
 }
 
-pub fn compute_list_options(
-	list_options: Option<ListOptions>,
-) -> Result<ListOptions> {
+pub fn compute_list_options(list_options: Option<ListOptions>) -> Result<ListOptions> {
 	if let Some(mut list_options) = list_options {
 		// Validate the limit.
 		if let Some(limit) = list_options.limit {

@@ -32,12 +32,10 @@ pub struct FieldHygiene {
 /// - Bidirectional embeddings, overrides, and isolates (trojan-source).
 fn forbidden_reason(c: char) -> Option<&'static str> {
 	match c {
-		'\u{0000}'..='\u{0008}'
-		| '\u{000B}'..='\u{001F}'
-		| '\u{007F}'..='\u{009F}' => Some("control character not allowed"),
-		'\u{200B}' | '\u{2060}' | '\u{FEFF}' => {
-			Some("zero-width character not allowed")
+		'\u{0000}'..='\u{0008}' | '\u{000B}'..='\u{001F}' | '\u{007F}'..='\u{009F}' => {
+			Some("control character not allowed")
 		}
+		'\u{200B}' | '\u{2060}' | '\u{FEFF}' => Some("zero-width character not allowed"),
 		'\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' => {
 			Some("bidirectional control character not allowed")
 		}
@@ -49,11 +47,7 @@ fn forbidden_reason(c: char) -> Option<&'static str> {
 /// reject forbidden characters and enforce `max_len`. Returns the cleaned
 /// value, or a `Validation` error that names the field and the reason. The
 /// cleaned value is the original text; it is never HTML-escaped here.
-pub fn hygiene_value(
-	field: &str,
-	value: &str,
-	max_len: Option<usize>,
-) -> Result<String> {
+pub fn hygiene_value(field: &str, value: &str, max_len: Option<usize>) -> Result<String> {
 	// -- NFC-normalize, fold CRLF and lone CR to LF, then trim.
 	let normalized: String = value.nfc().collect();
 	let normalized = normalized.replace("\r\n", "\n").replace('\r', "\n");
@@ -149,7 +143,7 @@ pub fn apply_hygiene<MC: DbBmc>(fields: SeaFields) -> Result<SeaFields> {
 		if is_url {
 			check_safe_url(&name, &cleaned)?;
 		}
-		field.value = SimpleExpr::Value(Value::String(Some(Box::new(cleaned))));
+		field.value = SimpleExpr::Value(Value::String(Some(cleaned)));
 	}
 
 	Ok(SeaFields::new(list))
@@ -256,9 +250,7 @@ mod tests {
 	}
 
 	/// Run `MC`'s rules over one blank `field` (whitespace only).
-	fn apply_blank<MC: DbBmc>(
-		field: &'static str,
-	) -> crate::model::Result<SeaFields> {
+	fn apply_blank<MC: DbBmc>(field: &'static str) -> crate::model::Result<SeaFields> {
 		let blank = SeaField::new(Alias::new(field), " \n\t ");
 		apply_hygiene::<MC>(SeaFields::new(vec![blank]))
 	}

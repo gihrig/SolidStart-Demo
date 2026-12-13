@@ -20,9 +20,9 @@
 # release's grype_<version>_checksums.txt into GRYPE_SHA256.
 set -euo pipefail
 
-GRYPE_VERSION="v0.120.1"
+GRYPE_VERSION="v0.122.1"
 # sha256 of grype_<version>_linux_amd64.tar.gz. Bump with GRYPE_VERSION.
-GRYPE_SHA256="0a9ee97ef5ae2ee953b0a80098105052e846cdbe319a57d808b519c33cd1343d"
+GRYPE_SHA256="f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538"
 
 if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
   echo "grype-install.sh: pinned for linux_amd64 only (CI); got $(uname -s) $(uname -m)." >&2

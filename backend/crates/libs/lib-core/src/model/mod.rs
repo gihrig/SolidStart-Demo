@@ -11,7 +11,7 @@
 //! - Model Controllers (e.g., `PostBmc`, `CategoryBmc`) implement
 //!   CRUD and other data access methods on a given "entity"
 //!   (e.g., `Post`, `Category`).
-//!   (`Bmc` is short for Backend Model Controller).
+//!   (`Bmc` is short for Backend Model Controller; see GLOSSARY.md "Bmc").
 //! - In frameworks like Axum, Tauri, `ModelManager` are typically used as App State.
 //! - ModelManager are designed to be passed as an argument
 //!   to all Model Controllers functions.

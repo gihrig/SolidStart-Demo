@@ -2,7 +2,7 @@ use crate::ctx::Ctx;
 use crate::model::user::{User, UserBmc};
 use crate::model::ModelManager;
 use sqlx::postgres::PgPoolOptions;
-use sqlx::{Pool, Postgres};
+use sqlx::{AssertSqlSafe, Pool, Postgres};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -66,9 +66,7 @@ pub async fn init_dev_db() -> Result<(), Box<dyn std::error::Error>> {
 	for path in paths {
 		let path_str = path.to_string_lossy();
 
-		if path_str.ends_with(".sql")
-			&& !path_str.ends_with(SQL_RECREATE_DB_FILE_NAME)
-		{
+		if path_str.ends_with(".sql") && !path_str.ends_with(SQL_RECREATE_DB_FILE_NAME) {
 			pexec(&app_db, &path).await?;
 		}
 	}
@@ -106,11 +104,15 @@ async fn pexec(db: &Db, file: &Path) -> Result<(), sqlx::Error> {
 	let sqls: Vec<&str> = content.split(';').collect();
 
 	for sql in sqls {
-		sqlx::query(sql).execute(db).await.map_err(|e| {
-			println!("pexec error while running:\n{sql}");
-			println!("cause:\n{e}");
-			e
-		})?;
+		// Safe: the SQL comes from the dev/test files in this repo, not input.
+		sqlx::query(AssertSqlSafe(sql))
+			.execute(db)
+			.await
+			.map_err(|e| {
+				println!("pexec error while running:\n{sql}");
+				println!("cause:\n{e}");
+				e
+			})?;
 	}
 
 	Ok(())

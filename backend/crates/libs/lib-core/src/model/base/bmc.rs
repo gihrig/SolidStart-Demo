@@ -1,7 +1,7 @@
 use super::FieldHygiene;
 use crate::ctx::Ctx;
 use modql::SIden;
-use sea_query::{Condition, Iden, IntoIden, TableRef};
+use sea_query::{Condition, Iden, IntoIden, IntoTableRef, TableRef};
 
 // region:    --- Access
 
@@ -72,7 +72,7 @@ pub trait DbBmc {
 	const TABLE: &'static str;
 
 	fn table_ref() -> TableRef {
-		TableRef::Table(SIden(Self::TABLE).into_iden())
+		SIden(Self::TABLE).into_iden().into_table_ref()
 	}
 
 	/// Specifies that the table for this Bmc has timestamps (cid, ctime, mid, mtime) columns.

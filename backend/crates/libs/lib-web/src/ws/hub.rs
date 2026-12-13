@@ -1,6 +1,5 @@
 use super::poke::{
-	CaptionComment, CaptionLike, PokeReceipt, PostCaption, PostComment, PostLike,
-	Posts,
+	CaptionComment, CaptionLike, PokeReceipt, PostCaption, PostComment, PostLike, Posts,
 };
 use lib_core::model::comment::{CommentRemoval, CommentView};
 use lib_core::realtime::{Channel, WsEvent};
@@ -57,11 +56,7 @@ impl WsState {
 	/// needs to refetch (#122). The condition lives here, not in the handler, so
 	/// the handler cannot skip a real change. Returns the
 	/// [`PokeReceipt<PostLike>`] `toggle_post_like` needs to build its result.
-	pub fn broadcast_post_like(
-		&self,
-		post_id: i64,
-		changed: bool,
-	) -> PokeReceipt<PostLike> {
+	pub fn broadcast_post_like(&self, post_id: i64, changed: bool) -> PokeReceipt<PostLike> {
 		if changed {
 			self.broadcast(WsEvent::Poke(Channel::PostLike(post_id)));
 		}
@@ -73,11 +68,7 @@ impl WsState {
 	/// The same change rule as `broadcast_post_like`: a toggle that changed no
 	/// row pokes nothing (#123). Returns the [`PokeReceipt<CaptionLike>`]
 	/// `toggle_caption_like` needs to build its result.
-	pub fn broadcast_caption_like(
-		&self,
-		caption_id: i64,
-		changed: bool,
-	) -> PokeReceipt<CaptionLike> {
+	pub fn broadcast_caption_like(&self, caption_id: i64, changed: bool) -> PokeReceipt<CaptionLike> {
 		if changed {
 			self.broadcast(WsEvent::Poke(Channel::CaptionLike(caption_id)));
 		}
@@ -98,10 +89,7 @@ impl WsState {
 	/// #125). The envelope derives its Channel from the payload. Returns the
 	/// [`PokeReceipt<PostComment>`] `add_post_comment` / `update_post_comment`
 	/// need to build their result.
-	pub fn broadcast_post_comment(
-		&self,
-		comment: &CommentView,
-	) -> PokeReceipt<PostComment> {
+	pub fn broadcast_post_comment(&self, comment: &CommentView) -> PokeReceipt<PostComment> {
 		self.broadcast(WsEvent::PostComment {
 			payload: comment.clone(),
 		});
@@ -123,10 +111,7 @@ impl WsState {
 	/// (`caption_comment:{parent_id}`): an upsert carrying the `CommentView`
 	/// (#127). Returns the [`PokeReceipt<CaptionComment>`]
 	/// `add_caption_comment` / `update_caption_comment` need.
-	pub fn broadcast_caption_comment(
-		&self,
-		comment: &CommentView,
-	) -> PokeReceipt<CaptionComment> {
+	pub fn broadcast_caption_comment(&self, comment: &CommentView) -> PokeReceipt<CaptionComment> {
 		self.broadcast(WsEvent::CaptionComment {
 			payload: comment.clone(),
 		});
@@ -193,16 +178,13 @@ mod tests {
 		};
 
 		let _receipt: PokeReceipt<PostComment> = ws.broadcast_post_comment(&comment);
-		let _receipt: PokeReceipt<PostComment> =
-			ws.broadcast_post_comment_removal(CommentRemoval {
-				id: 3,
-				parent_id: 7,
-			});
+		let _receipt: PokeReceipt<PostComment> = ws.broadcast_post_comment_removal(CommentRemoval {
+			id: 3,
+			parent_id: 7,
+		});
 
 		let upsert = rx.try_recv().unwrap();
-		assert!(
-			matches!(&upsert, WsEvent::PostComment { payload } if payload.id == 3)
-		);
+		assert!(matches!(&upsert, WsEvent::PostComment { payload } if payload.id == 3));
 		assert_eq!(upsert.channel().key(), "post_comment:7");
 		let removal = rx.try_recv().unwrap();
 		assert!(matches!(
@@ -230,18 +212,15 @@ mod tests {
 			mtime: OffsetDateTime::UNIX_EPOCH,
 		};
 
+		let _receipt: PokeReceipt<CaptionComment> = ws.broadcast_caption_comment(&comment);
 		let _receipt: PokeReceipt<CaptionComment> =
-			ws.broadcast_caption_comment(&comment);
-		let _receipt: PokeReceipt<CaptionComment> = ws
-			.broadcast_caption_comment_removal(CommentRemoval {
+			ws.broadcast_caption_comment_removal(CommentRemoval {
 				id: 3,
 				parent_id: 7,
 			});
 
 		let upsert = rx.try_recv().unwrap();
-		assert!(
-			matches!(&upsert, WsEvent::CaptionComment { payload } if payload.id == 3)
-		);
+		assert!(matches!(&upsert, WsEvent::CaptionComment { payload } if payload.id == 3));
 		assert_eq!(upsert.channel().key(), "caption_comment:7");
 		let removal = rx.try_recv().unwrap();
 		assert!(matches!(

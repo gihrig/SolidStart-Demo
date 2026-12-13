@@ -125,13 +125,10 @@ impl Dbx {
 		&self.db_pool
 	}
 
-	pub async fn fetch_one<'q, O, A>(
-		&self,
-		query: QueryAs<'q, Postgres, O, A>,
-	) -> Result<O>
+	pub async fn fetch_one<'q, O, A>(&self, query: QueryAs<'q, Postgres, O, A>) -> Result<O>
 	where
 		O: for<'r> FromRow<'r, <Postgres as sqlx::Database>::Row> + Send + Unpin,
-		A: IntoArguments<'q, Postgres> + 'q,
+		A: IntoArguments<Postgres> + 'q,
 	{
 		let data = if self.with_txn {
 			let mut txh_g = self.txn_holder.lock().await;
@@ -153,7 +150,7 @@ impl Dbx {
 	) -> Result<Option<O>>
 	where
 		O: for<'r> FromRow<'r, <Postgres as sqlx::Database>::Row> + Send + Unpin,
-		A: IntoArguments<'q, Postgres> + 'q,
+		A: IntoArguments<Postgres> + 'q,
 	{
 		let data = if self.with_txn {
 			let mut txh_g = self.txn_holder.lock().await;
@@ -169,13 +166,10 @@ impl Dbx {
 		Ok(data)
 	}
 
-	pub async fn fetch_all<'q, O, A>(
-		&self,
-		query: QueryAs<'q, Postgres, O, A>,
-	) -> Result<Vec<O>>
+	pub async fn fetch_all<'q, O, A>(&self, query: QueryAs<'q, Postgres, O, A>) -> Result<Vec<O>>
 	where
 		O: for<'r> FromRow<'r, <Postgres as sqlx::Database>::Row> + Send + Unpin,
-		A: IntoArguments<'q, Postgres> + 'q,
+		A: IntoArguments<Postgres> + 'q,
 	{
 		let data = if self.with_txn {
 			let mut txh_g = self.txn_holder.lock().await;
@@ -193,7 +187,7 @@ impl Dbx {
 
 	pub async fn execute<'q, A>(&self, query: Query<'q, Postgres, A>) -> Result<u64>
 	where
-		A: IntoArguments<'q, Postgres> + 'q,
+		A: IntoArguments<Postgres> + 'q,
 	{
 		let row_affected = if self.with_txn {
 			let mut txh_g = self.txn_holder.lock().await;

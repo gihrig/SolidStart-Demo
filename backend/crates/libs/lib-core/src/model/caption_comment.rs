@@ -2,17 +2,13 @@ use crate::ctx::Ctx;
 use crate::generate_common_bmc_fns;
 use crate::model::base::{self, Access, CommonIden, DbBmc, FieldHygiene};
 use crate::model::caption::CaptionBmc;
-use crate::model::comment::{
-	self, CommentParts, CommentSource, CommentTarget, CommentView,
-};
+use crate::model::comment::{self, CommentParts, CommentSource, CommentTarget, CommentView};
 use crate::model::modql_utils::time_to_sea_value;
 use crate::model::ModelManager;
 use crate::model::Result;
 use modql::field::Fields;
-use modql::filter::{
-	FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue,
-};
-use sea_query::{Condition, Expr};
+use modql::filter::{FilterNodes, ListOptions, OpValsInt64, OpValsString, OpValsValue};
+use sea_query::{Condition, Expr, ExprTrait};
 use serde::Deserialize;
 use sqlx::FromRow;
 use time::OffsetDateTime;
@@ -99,10 +95,7 @@ impl DbBmc for CaptionCommentBmc {
 	fn access_scope(ctx: &Ctx, access: Access) -> Option<Condition> {
 		match access {
 			Access::Read => None,
-			Access::Write => Some(
-				Condition::all()
-					.add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id())),
-			),
+			Access::Write => Some(Condition::all().add(Expr::col(CommonIden::OwnerId).eq(ctx.user_id()))),
 		}
 	}
 
@@ -158,20 +151,12 @@ impl CaptionCommentBmc {
 	}
 
 	/// Read one Comment as its `CommentView`.
-	pub async fn get_comment(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<CommentView> {
+	pub async fn get_comment(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<CommentView> {
 		comment::get_comment::<Self>(ctx, mm, id).await
 	}
 
 	/// Read the stored text of the caller's own Comment, for the edit form.
-	pub async fn get_source(
-		ctx: &Ctx,
-		mm: &ModelManager,
-		id: i64,
-	) -> Result<CommentSource> {
+	pub async fn get_source(ctx: &Ctx, mm: &ModelManager, id: i64) -> Result<CommentSource> {
 		comment::get_source::<Self>(ctx, mm, id).await
 	}
 
@@ -195,9 +180,7 @@ mod tests {
 	type Result<T> = core::result::Result<T, Box<dyn std::error::Error>>; // For tests.
 
 	use super::*;
-	use crate::_dev_utils::{
-		self, seed_caption, seed_caption_comment, seed_post, seed_user,
-	};
+	use crate::_dev_utils::{self, seed_caption, seed_caption_comment, seed_post, seed_user};
 	use crate::model;
 	use serial_test::serial;
 
@@ -218,14 +201,11 @@ mod tests {
 		// -- Setup & Fixtures
 		let mm = _dev_utils::init_test().await;
 		let root = Ctx::root_ctx();
-		let caption_owner_id =
-			seed_user(&root, &mm, "test_cc_list-caption-owner").await?;
+		let caption_owner_id = seed_user(&root, &mm, "test_cc_list-caption-owner").await?;
 		let author_id = seed_user(&root, &mm, "test_cc_list-author").await?;
 		let caption_owner = Ctx::new(caption_owner_id)?;
-		let caption_id =
-			fx_caption(&caption_owner, &mm, "test_cc_list post").await?;
-		let other_caption =
-			fx_caption(&caption_owner, &mm, "test_cc_list other").await?;
+		let caption_id = fx_caption(&caption_owner, &mm, "test_cc_list post").await?;
+		let other_caption = fx_caption(&caption_owner, &mm, "test_cc_list other").await?;
 		let ctx = Ctx::new(author_id)?;
 		let lisa = Ctx::new(1)?; // the seeded author User with an avatar
 
@@ -233,8 +213,7 @@ mod tests {
 		let first = seed_caption_comment(&ctx, &mm, caption_id, "  first  ").await?;
 		let second = seed_caption_comment(&lisa, &mm, caption_id, "second").await?;
 		seed_caption_comment(&ctx, &mm, other_caption, "elsewhere").await?;
-		let thread =
-			CaptionCommentBmc::list_for_caption(&ctx, &mm, caption_id, None).await?;
+		let thread = CaptionCommentBmc::list_for_caption(&ctx, &mm, caption_id, None).await?;
 
 		// -- Check: newest first; the other Caption's Comment is excluded.
 		let ids: Vec<i64> = thread.iter().map(|c| c.id).collect();
@@ -369,16 +348,13 @@ mod tests {
 		let ctx_a = Ctx::new(a_id)?;
 		let ctx_b = Ctx::new(b_id)?;
 		let caption_id = fx_caption(&ctx_a, &mm, "test_cc_owner_only post").await?;
-		let id =
-			seed_caption_comment(&ctx_a, &mm, caption_id, "A's comment").await?;
+		let id = seed_caption_comment(&ctx_a, &mm, caption_id, "A's comment").await?;
 		let edit = |content: &str| CaptionCommentForUpdate {
 			content: content.to_string(),
 		};
 
 		// -- Check: B reads A's Comment (public read).
-		let thread =
-			CaptionCommentBmc::list_for_caption(&ctx_b, &mm, caption_id, None)
-				.await?;
+		let thread = CaptionCommentBmc::list_for_caption(&ctx_b, &mm, caption_id, None).await?;
 		assert_eq!(thread.len(), 1);
 
 		// -- Check: B cannot edit or delete A's Comment.
@@ -432,8 +408,7 @@ mod tests {
 		seed_caption_comment(&ctx, &mm, caption_id, &"a".repeat(2000)).await?;
 
 		// -- Exec & Check: 2001 characters is rejected.
-		let res =
-			seed_caption_comment(&ctx, &mm, caption_id, &"a".repeat(2001)).await;
+		let res = seed_caption_comment(&ctx, &mm, caption_id, &"a".repeat(2001)).await;
 		assert!(
 			matches!(&res, Err(model::Error::Validation { field, .. })
 				if field == "content"),

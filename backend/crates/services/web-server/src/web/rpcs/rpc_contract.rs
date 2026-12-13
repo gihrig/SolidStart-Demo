@@ -11,8 +11,8 @@
 //! bin crate fails `cgs check` on unused items.
 
 use super::{
-	all_rpc_router_builder, caption_comment_rpc, caption_rpc, category_rpc,
-	hero_rpc, post_comment_rpc, post_rpc, profile_rpc, public_rpc_router_builder,
+	all_rpc_router_builder, caption_comment_rpc, caption_rpc, category_rpc, hero_rpc,
+	post_comment_rpc, post_rpc, profile_rpc, public_rpc_router_builder,
 };
 use lib_rpc_core::{ts_dependencies, RpcData, RpcParamsTs};
 use rpc_router::{CallError, CallResult, Handler, Router};
@@ -45,11 +45,7 @@ struct Entry {
 
 /// Build an `Entry` from a handler. `P` and `R` are the handler's params and
 /// result types, as rpc-router's `Handler` bound reads them.
-fn new_entry<F, T, P, R>(
-	surface: Surface,
-	method: &'static str,
-	_handler: F,
-) -> Entry
+fn new_entry<F, T, P, R>(surface: Surface, method: &'static str, _handler: F) -> Entry
 where
 	F: Handler<T, P, R>,
 	T: Send + Sync + 'static,

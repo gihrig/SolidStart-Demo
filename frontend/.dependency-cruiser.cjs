@@ -3,26 +3,26 @@
 // from the repo root.
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
-  // `no-circular` only. Boundary rules belong to the later /codebase-design
-  // effort (#334).
-  forbidden: [
-    {
-      name: "no-circular",
-      comment: "An import cycle couples modules so that neither can change alone.",
-      severity: "error",
-      from: {},
-      to: { circular: true },
-    },
-  ],
-  options: {
-    doNotFollow: { path: "node_modules" },
-    // typescript@7.0.2 is outside dependency-cruiser's supported range. swc
-    // parses TS + TSX. scripts/depcruise.sh guard fails without this line.
-    // Revisit when TypeScript 7.1 is stable (#334).
-    parser: "swc",
-    tsConfig: { fileName: "tsconfig.json" },
-    enhancedResolveOptions: {
-      extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
-    },
-  },
+	// `no-circular` only. Boundary rules belong to the later /codebase-design
+	// effort (#334).
+	forbidden: [
+		{
+			name: "no-circular",
+			comment: "An import cycle couples modules so that neither can change alone.",
+			severity: "error",
+			from: {},
+			to: { circular: true },
+		},
+	],
+	options: {
+		doNotFollow: { path: "node_modules" },
+		// typescript@7.0.2 is outside dependency-cruiser's supported range. swc
+		// parses TS + TSX. scripts/depcruise.sh guard fails without this line.
+		// Revisit when TypeScript 7.1 is stable (#334).
+		parser: "swc",
+		tsConfig: { fileName: "tsconfig.json" },
+		enhancedResolveOptions: {
+			extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
+		},
+	},
 };

@@ -24,7 +24,7 @@ set -euo pipefail
 # Resolve repo root from this script's location so it runs from any cwd.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-CADDY_VERSION="2.11.7"
+CADDY_VERSION="2.11.9"
 
 # The Caddyfile reads CADDY_STORAGE; test-e2e.sh and CI read the root cert path.
 export CADDY_STORAGE="$ROOT/.caddy"
@@ -46,10 +46,10 @@ EOF
 # SHA-512 of caddy_<CADDY_VERSION>_<platform>.tar.gz. Bump with CADDY_VERSION.
 caddy_sha512() {
   case "$1" in
-    mac_amd64)   echo 147886811fa2320a8881c6116dc8cc3f0562e2f686509ccc60f55cf85dfd5ea78e9f5f770c75da13bf124a2536b72e887b975fefd58706de3dafb57483610e70 ;;
-    mac_arm64)   echo 68f592df8f0ec058fbdb9b137b64e9a0aa792d28c06e1e3b9ec12d0e7fb371683a54e73ef6d8e6d0dd70dc6b941a5b5d5b73faedd3f89de119ad2eb78bdc668e ;;
-    linux_amd64) echo a7a433a1b133efc3c8d10eb0b99d52a24b5ef5c322dc77f5282182b1c0402139ab83f3a99f0c52409df77d20123fb0b523edad8a66d8f5e49136197bf61ef0e7 ;;
-    linux_arm64) echo 3db36ba90c7a6e8dda40ee3dd71fa08844c76b5fb08f61b31e5e78d2ed38e71c51dc7baed875e50d1ca1279196e84302967237386ae87c91ae9f2aaceada682e ;;
+    mac_amd64)   echo c36155058098d916a2f3049be3ade6ccb0a1cb0cf3cb50ee8806ea67d5249e567cf053024a5a4d2d50df5ec338c84c52aae1dfb147dfc62cabe1574a36d39282 ;;
+    mac_arm64)   echo 166a8fdd183dc597ebe3a12d71e2e8eb313ab673ae8d3e286cb92bb0078d04233c23347543f7d7e8285b44136416e6718b0d106afe973de8ede4d81b6809c6bb ;;
+    linux_amd64) echo 0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75 ;;
+    linux_arm64) echo 9e5e76d7888542924de2c25353ae87c5f77e2a22c5b1198633cae13688922282e05383d142599205c88d8d80eee5e967d291214d7abce4835329a191b20dd6e0 ;;
     *) echo "caddy.sh: no pinned Caddy checksum for platform '$1'." >&2; return 1 ;;
   esac
 }

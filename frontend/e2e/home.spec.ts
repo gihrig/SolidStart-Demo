@@ -4,63 +4,63 @@ import { test, expect } from "@playwright/test";
 // global Jedi-styled nav. This spec covers the home route's chrome; the Jedi
 // feature UI is covered in jedi.spec.ts (also at `/`).
 test.describe("Home Page", () => {
-  test("loads at / with the Jedi title", async ({ page }) => {
-    await page.goto("/");
+	test("loads at / with the Jedi title", async ({ page }) => {
+		await page.goto("/");
 
-    await expect(page).toHaveTitle(/Awesome Photos & Captions/);
-    await expect(page).toHaveURL("/");
-  });
+		await expect(page).toHaveTitle(/Awesome Photos & Captions/);
+		await expect(page).toHaveURL("/");
+	});
 
-  test("displays the Jedi hero heading", async ({ page }) => {
-    await page.goto("/");
+	test("displays the Jedi hero heading", async ({ page }) => {
+		await page.goto("/");
 
-    await expect(page.getByRole("heading", { name: /awesome photos & captions/i })).toBeVisible();
-  });
+		await expect(page.getByRole("heading", { name: /awesome photos & captions/i })).toBeVisible();
+	});
 
-  test("renders the global nav brand and links", async ({ page }) => {
-    await page.goto("/");
+	test("renders the global nav brand and links", async ({ page }) => {
+		await page.goto("/");
 
-    // The Brand link and the Home Nav link both go home (#247).
-    await expect(page.getByRole("link", { name: /awesome/i })).toHaveAttribute("href", "/");
+		// The Brand link and the Home Nav link both go home (#247).
+		await expect(page.getByRole("link", { name: /awesome/i })).toHaveAttribute("href", "/");
 
-    const nav = page.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
-    await expect(nav.getByRole("link", { name: "Readme" })).toHaveAttribute("href", "/readme");
-  });
+		const nav = page.getByRole("navigation", { name: "Main" });
+		await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+		await expect(nav.getByRole("link", { name: "Readme" })).toHaveAttribute("href", "/readme");
+	});
 
-  test("has working external link to solidjs.com in footer", async ({ page }) => {
-    await page.goto("/");
+	test("has working external link to solidjs.com in footer", async ({ page }) => {
+		await page.goto("/");
 
-    const solidjsLink = page.locator("footer").getByRole("link", { name: /solidjs\.com/i });
-    await expect(solidjsLink).toBeVisible();
-    await expect(solidjsLink).toHaveAttribute("href", "https://solidjs.com");
-    await expect(solidjsLink).toHaveAttribute("target", "_blank");
-  });
+		const solidjsLink = page.locator("footer").getByRole("link", { name: /solidjs\.com/i });
+		await expect(solidjsLink).toBeVisible();
+		await expect(solidjsLink).toHaveAttribute("href", "https://solidjs.com");
+		await expect(solidjsLink).toHaveAttribute("target", "_blank");
+	});
 
-  test("has an About link in the footer that navigates", async ({ page }) => {
-    await page.goto("/");
+	test("has an About link in the footer that navigates", async ({ page }) => {
+		await page.goto("/");
 
-    const aboutLink = page.locator("footer").getByRole("link", { name: /^About$/i });
-    await expect(aboutLink).toHaveAttribute("href", "/about");
-    await aboutLink.click();
+		const aboutLink = page.locator("footer").getByRole("link", { name: /^About$/i });
+		await expect(aboutLink).toHaveAttribute("href", "/about");
+		await aboutLink.click();
 
-    await expect(page).toHaveURL("/about");
-    await expect(page.getByRole("heading", { name: /^About$/i })).toBeVisible();
-  });
+		await expect(page).toHaveURL("/about");
+		await expect(page.getByRole("heading", { name: /^About$/i })).toBeVisible();
+	});
 
-  test("marks the footer Home link active on /", async ({ page }) => {
-    await page.goto("/");
+	test("marks the footer Home link active on /", async ({ page }) => {
+		await page.goto("/");
 
-    const homeLink = page.locator("footer").getByRole("link", { name: /^Home$/i });
-    await expect(homeLink).toBeVisible();
-    await expect(homeLink).toHaveClass(/border-sky-600/);
-  });
+		const homeLink = page.locator("footer").getByRole("link", { name: /^Home$/i });
+		await expect(homeLink).toBeVisible();
+		await expect(homeLink).toHaveClass(/border-sky-600/);
+	});
 
-  test("has a footer with two paragraphs", async ({ page }) => {
-    await page.goto("/");
+	test("has a footer with two paragraphs", async ({ page }) => {
+		await page.goto("/");
 
-    const footer = page.locator("footer");
-    await expect(footer).toBeVisible();
-    await expect(footer.locator("p")).toHaveCount(2);
-  });
+		const footer = page.locator("footer");
+		await expect(footer).toBeVisible();
+		await expect(footer.locator("p")).toHaveCount(2);
+	});
 });

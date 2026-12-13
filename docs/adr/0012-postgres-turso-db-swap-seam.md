@@ -49,8 +49,10 @@ the Rust rewrite of SQLite. It is its own async driver, not an `sqlx` backend.
   [ADR-0013](0013-in-browser-turso-server-sync.md).
 - **`sqlx-turso`, to keep one `sqlx` surface.** It is alpha and "not ready for
   production use". Revisit it if it becomes stable.
-- **Runtime dispatch or `sqlx::Any`.** sea-query-binder has no `Any` builder,
-  and Turso is not an `Any` backend. Both backends live at one time is a
+- **Runtime dispatch or `sqlx::Any`.** sea-query has no `Any` query builder:
+  each query renders for one dialect. sea-query-sqlx (it replaced
+  sea-query-binder, #354) binds `Any` arguments only. Turso is not an `Any`
+  backend. Both backends live at one time is a
   feature the app never uses.
 
 ## Consequences

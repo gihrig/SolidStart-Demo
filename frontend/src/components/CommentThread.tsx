@@ -1,13 +1,12 @@
 import {
-  batch,
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  on,
-  onCleanup,
-  onMount,
-  Show,
+	createEffect,
+	createMemo,
+	createSignal,
+	flush,
+	For,
+	onSettled,
+	Show,
+	untrack,
 } from "solid-js";
 import { DRAFT_DISCARDED_NOTICE } from "~/lib/createDraftGuard";
 import { createRpcAction } from "~/lib/createRpcAction";
@@ -27,54 +26,54 @@ import { DraftScopeContext, useDraftForm } from "~/components/DraftGuardContext"
 // Two `satisfies`, not one intersection: both caps are the type `2000`, and the
 // lint fix drops a redundant intersection member.
 const COMMENT_MAX_LENGTH =
-  2000 satisfies HygieneCaps["post_comment"]["content"] satisfies HygieneCaps["caption_comment"]["content"];
+	2000 satisfies HygieneCaps["post_comment"]["content"] satisfies HygieneCaps["caption_comment"]["content"];
 
 export interface CommentThreadProps {
-  /** The panel's element id; the ids inside the thread derive from it. */
-  id: string;
-  /** The thread to show (`createCommentThread`). */
-  thread: CommentThreadState;
-  /** The compose box's heading, which names its text field (#210): "Post
-   *  Comment" or "Caption Comment". */
-  composeLabel: string;
-  /** Close the panel that holds the thread, as its toggle does (#210). Escape
-   *  in the empty compose box calls it. */
-  onClosePanel?: () => void;
-  /** Only a logged-in User sees the compose box and the Edit / Delete buttons. */
-  loggedIn?: boolean;
-  /** The logged-in User's id: Edit / Delete show on the User's own Comments
-   *  only. This only gates buttons; the back-end owns enforcement. */
-  userId?: number;
+	/** The panel's element id; the ids inside the thread derive from it. */
+	id: string;
+	/** The thread to show (`createCommentThread`). */
+	thread: CommentThreadState;
+	/** The compose box's heading, which names its text field (#210): "Post
+	 *  Comment" or "Caption Comment". */
+	composeLabel: string;
+	/** Close the panel that holds the thread, as its toggle does (#210). Escape
+	 *  in the empty compose box calls it. */
+	onClosePanel?: () => void;
+	/** Only a logged-in User sees the compose box and the Edit / Delete buttons. */
+	loggedIn?: boolean;
+	/** The logged-in User's id: Edit / Delete show on the User's own Comments
+	 *  only. This only gates buttons; the back-end owns enforcement. */
+	userId?: number;
 }
 
 interface ErrorAlertProps {
-  error: string | null | undefined;
+	error: string | null | undefined;
 }
 
 function ErrorAlert(props: ErrorAlertProps) {
-  return (
-    <Show when={props.error}>
-      <div role="alert" class="rounded bg-red-100 p-2 text-red-700 text-sm">
-        {props.error}
-      </div>
-    </Show>
-  );
+	return (
+		<Show when={props.error}>
+			<div role="alert" class="rounded bg-red-100 p-2 text-red-700 text-sm">
+				{props.error}
+			</div>
+		</Show>
+	);
 }
 
 interface LengthCountProps {
-  id: string;
-  length: number;
+	id: string;
+	length: number;
 }
 
 function LengthCount(props: LengthCountProps) {
-  return (
-    <p
-      id={props.id}
-      class={`text-right text-sm ${props.length > COMMENT_MAX_LENGTH ? "font-bold text-red-700" : "text-(--theme-muted)"}`}
-    >
-      {props.length}/{COMMENT_MAX_LENGTH}
-    </p>
-  );
+	return (
+		<p
+			id={props.id}
+			class={`text-right text-sm ${props.length > COMMENT_MAX_LENGTH ? "font-bold text-red-700" : "text-(--theme-muted)"}`}
+		>
+			{props.length}/{COMMENT_MAX_LENGTH}
+		</p>
+	);
 }
 
 /** Whether a length can be sent: not empty after trim, and within the cap. */
@@ -94,51 +93,51 @@ const isoTime = (time: string) => new Date(time).toISOString();
  *  the pointer, so it is false until mount. It follows a change of the
  *  pointer, as on a tablet whose keyboard is attached or removed. */
 function useEnterSubmits() {
-  const [enterSubmits, setEnterSubmits] = createSignal(false);
-  onMount(() => {
-    const mql = window.matchMedia("(pointer: coarse)");
-    setEnterSubmits(!mql.matches);
-    const handler = (e: MediaQueryListEvent) => setEnterSubmits(!e.matches);
-    mql.addEventListener("change", handler);
-    onCleanup(() => mql.removeEventListener("change", handler));
-  });
-  return enterSubmits;
+	const [enterSubmits, setEnterSubmits] = createSignal(false);
+	onSettled(() => {
+		const mql = window.matchMedia("(pointer: coarse)");
+		setEnterSubmits(!mql.matches);
+		const handler = (e: MediaQueryListEvent) => setEnterSubmits(!e.matches);
+		mql.addEventListener("change", handler);
+		return () => mql.removeEventListener("change", handler);
+	});
+	return enterSubmits;
 }
 
 /** The text of each `CommentForm` mode. The compose box's heading comes from
  *  the thread's parent component (#210). */
 const FORM_TEXT = {
-  compose: {
-    submit: "Add Comment",
-    pending: "Adding…",
-    error: "Could not add the Comment",
-    hint: "Enter = add Comment. Shift+Enter = new line.",
-  },
-  edit: {
-    label: "Edit your Comment",
-    submit: "Save",
-    pending: "Saving…",
-    error: "Could not edit the Comment",
-    hint: "Enter = save. Shift+Enter = new line.",
-  },
+	compose: {
+		submit: "Add Comment",
+		pending: "Adding…",
+		error: "Could not add the Comment",
+		hint: "Enter = add Comment. Shift+Enter = new line.",
+	},
+	edit: {
+		label: "Edit your Comment",
+		submit: "Save",
+		pending: "Saving…",
+		error: "Could not edit the Comment",
+		hint: "Enter = save. Shift+Enter = new line.",
+	},
 } as const;
 
 // The forced-discard notice of an edit whose Comment was deleted (ADR-0030).
 const COMMENT_DELETED_NOTICE = "This Comment was deleted. Your unsaved changes were discarded.";
 
 interface CommentFormProps {
-  /** The textarea's element id; the count's id derives from it. */
-  id: string;
-  thread: CommentThreadState;
-  /** The compose box's heading (#210). An edit has its own hidden label. */
-  label?: string;
-  /** The Comment to edit. Without it, the form composes a new Comment. */
-  comment?: CommentView;
-  /** Called on an edit's Cancel, and after a saved write. An edit closes on
-   *  it. */
-  onClose?: () => void;
-  /** The compose box's: close the Comments panel (#210). */
-  onClosePanel?: () => void;
+	/** The textarea's element id; the count's id derives from it. */
+	id: string;
+	thread: CommentThreadState;
+	/** The compose box's heading (#210). An edit has its own hidden label. */
+	label?: string;
+	/** The Comment to edit. Without it, the form composes a new Comment. */
+	comment?: CommentView;
+	/** Called on an edit's Cancel, and after a saved write. An edit closes on
+	 *  it. */
+	onClose?: () => void;
+	/** The compose box's: close the Comments panel (#210). */
+	onClosePanel?: () => void;
 }
 
 /**
@@ -163,162 +162,170 @@ interface CommentFormProps {
  * Cancel empties it (#210).
  */
 function CommentForm(props: CommentFormProps) {
-  const text = () => FORM_TEXT[props.comment ? "edit" : "compose"];
-  let textRef: HTMLTextAreaElement | undefined;
-  // The saved text: "" for the compose box; for an edit, the stored text, and
-  // undefined until it loads.
-  const [saved, setSaved] = createSignal<string | undefined>(props.comment ? undefined : "");
-  const [loadError, setLoadError] = createSignal<string>();
-  const [value, setValue] = createSignal("");
-  const loaded = () => saved() !== undefined;
-  const length = createMemo(() => hygieneLength(value()));
-  // An effect, so the edit loads its text when it opens, and again when the
-  // row's `mtime` moves (Decision 1). Only the latest load applies.
-  let loads = 0;
-  createEffect(
-    on(
-      () => props.comment?.mtime,
-      () => {
-        const comment = props.comment;
-        if (!comment) return;
-        const thisLoad = ++loads;
-        props.thread.source(comment.id).then(
-          (next) => {
-            if (thisLoad !== loads) return;
-            batch(() => {
-              if (value() === (saved() ?? "")) setValue(next);
-              setSaved(next);
-              setLoadError(undefined);
-            });
-          },
-          (e: unknown) => {
-            if (thisLoad === loads)
-              setLoadError(e instanceof Error ? e.message : "Could not load the Comment");
-          },
-        );
-      },
-    ),
-  );
-  // An edit has a Draft while its loaded text differs from the saved
-  // Comment; the compose box while its text is not blank.
-  const dirty = () => (props.comment ? loaded() && value() !== saved() : value().trim() !== "");
-  const composeEmpty = () => !props.comment && value() === "";
-  // The Cancel's step. The hook asks first while the form has a Draft, about
-  // this form only (#214): the compose box and the edits share one scope. An
-  // edit's Cancel closes it. The compose box's Cancel empties it, and focus
-  // moves to its text field (#210).
-  const closeForm = () => {
-    if (props.comment) props.onClose?.();
-    else {
-      setValue("");
-      textRef?.focus();
-    }
-  };
-  const form = useDraftForm({
-    dirty,
-    notice: () =>
-      props.comment && props.thread.deleted(props.comment.id)
-        ? COMMENT_DELETED_NOTICE
-        : DRAFT_DISCARDED_NOTICE,
-    // An accessor: the hook reads the step at each Cancel (`close`).
-    close: () => closeForm,
-    // Escape is the Cancel (#214). In the empty compose box, it closes the
-    // Comments panel instead, as the toggle does (#210).
-    escape: (cancel) => (composeEmpty() ? props.onClosePanel : cancel),
-    write: async () => {
-      if (props.comment) await props.thread.update(props.comment.id, value());
-      else await props.thread.add(value());
-    },
-    fallbackError: text().error,
-    onSaved: () => {
-      setValue(saved() ?? "");
-      props.onClose?.();
-    },
-  });
-  const countId = () => `${props.id}-count`;
-  const hintId = () => `${props.id}-hint`;
-  // The submit button and the Enter key both obey it (#246).
-  const canSubmit = () => !form.pending() && dirty() && sendable(length()) && !loadError();
-  const enterSubmits = useEnterSubmits();
+	const text = () => FORM_TEXT[props.comment ? "edit" : "compose"];
+	let textRef: HTMLTextAreaElement | undefined;
+	// The saved text: "" for the compose box; for an edit, the stored text, and
+	// undefined until it loads. The mode is fixed for the form's life (an edit
+	// and the compose box are two forms), so the seed is a one-time snapshot.
+	const [saved, setSaved] = createSignal<string | undefined>(
+		untrack(() => (props.comment ? undefined : "")),
+	);
+	const [loadError, setLoadError] = createSignal<string>();
+	const [value, setValue] = createSignal("");
+	const loaded = () => saved() !== undefined;
+	const length = createMemo(() => hygieneLength(value()));
+	// An effect, so the edit loads its text when it opens, and again when the
+	// row's `mtime` moves (Decision 1). Only the latest load applies.
+	// The compute reads all that the load needs: an effect callback reads no
+	// signal.
+	let loads = 0;
+	createEffect(
+		() => {
+			const comment = props.comment;
+			return comment && { id: comment.id, mtime: comment.mtime, source: props.thread.source };
+		},
+		(edit) => {
+			if (!edit) return;
+			const thisLoad = ++loads;
+			edit.source(edit.id).then(
+				(next) => {
+					if (thisLoad !== loads) return;
+					if (value() === (saved() ?? "")) setValue(next);
+					setSaved(next);
+					setLoadError(undefined);
+				},
+				(e: unknown) => {
+					if (thisLoad === loads)
+						setLoadError(e instanceof Error ? e.message : "Could not load the Comment");
+				},
+			);
+		},
+	);
+	// An edit has a Draft while its loaded text differs from the saved
+	// Comment; the compose box while its text is not blank.
+	const dirty = () => (props.comment ? loaded() && value() !== saved() : value().trim() !== "");
+	const composeEmpty = () => !props.comment && value() === "";
+	// The Cancel's step. The hook asks first while the form has a Draft, about
+	// this form only (#214): the compose box and the edits share one scope. An
+	// edit's Cancel closes it. The compose box's Cancel empties it, and focus
+	// moves to its text field (#210).
+	const closeForm = () => {
+		if (props.comment) props.onClose?.();
+		else {
+			setValue("");
+			textRef?.focus();
+		}
+	};
+	const form = useDraftForm({
+		dirty,
+		notice: () =>
+			props.comment && props.thread.deleted(props.comment.id)
+				? COMMENT_DELETED_NOTICE
+				: DRAFT_DISCARDED_NOTICE,
+		// An accessor: the hook reads the step at each Cancel (`close`).
+		close: () => closeForm,
+		// Escape is the Cancel (#214). In the empty compose box, it closes the
+		// Comments panel instead, as the toggle does (#210).
+		escape: (cancel) => (composeEmpty() ? props.onClosePanel : cancel),
+		write: async () => {
+			if (props.comment) await props.thread.update(props.comment.id, value());
+			else await props.thread.add(value());
+		},
+		// The mode is fixed for the form's life, so the text is a snapshot.
+		fallbackError: untrack(() => text().error),
+		onSaved: () => {
+			setValue(saved() ?? "");
+			props.onClose?.();
+		},
+	});
+	const countId = () => `${props.id}-count`;
+	const hintId = () => `${props.id}-hint`;
+	// The submit button and the Enter key both obey it (#246).
+	const canSubmit = () => !form.pending() && dirty() && sendable(length()) && !loadError();
+	const enterSubmits = useEnterSubmits();
 
-  const handleSubmit = async (e: SubmitEvent) => {
-    e.preventDefault();
-    if (!canSubmit()) return;
-    await form.submit();
-  };
-  // The Cancel is disabled while the form writes, and the compose box's while
-  // it is empty (#210).
-  const cancelDisabled = () => form.pending() || composeEmpty();
-  // A plain Enter in the text field submits, and Shift+Enter adds a new line
-  // (#246). If the form cannot submit, the Enter does nothing. An IME's Enter,
-  // a modified Enter, any Enter with a touch pointer, and a button's Enter
-  // keep the browser's own action. The hook handles every other key: Escape.
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Enter") {
-      if (e.target !== textRef || !enterSubmits() || isImeKey(e)) return;
-      if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-      e.preventDefault();
-      if (canSubmit()) (e.currentTarget as HTMLFormElement).requestSubmit();
-      return;
-    }
-    form.keydown(e);
-  };
+	const handleSubmit = async (e: SubmitEvent) => {
+		e.preventDefault();
+		if (!canSubmit()) return;
+		await form.submit();
+	};
+	// The Cancel is disabled while the form writes, and the compose box's while
+	// it is empty (#210).
+	const cancelDisabled = () => form.pending() || composeEmpty();
+	// A plain Enter in the text field submits, and Shift+Enter adds a new line
+	// (#246). If the form cannot submit, the Enter does nothing. An IME's Enter,
+	// a modified Enter, any Enter with a touch pointer, and a button's Enter
+	// keep the browser's own action. The hook handles every other key: Escape.
+	const handleKeyDown = (e: KeyboardEvent) => {
+		if (e.key === "Enter") {
+			if (e.target !== textRef || !enterSubmits() || isImeKey(e)) return;
+			if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+			e.preventDefault();
+			if (canSubmit()) (e.currentTarget as HTMLFormElement).requestSubmit();
+			return;
+		}
+		form.keydown(e);
+	};
 
-  return (
-    <form onSubmit={handleSubmit} on:keydown={handleKeyDown} class="space-y-2">
-      <ErrorAlert error={form.error() ?? loadError()} />
-      <label for={props.id} class={props.comment ? "sr-only" : "block font-medium"}>
-        {props.comment ? FORM_TEXT.edit.label : props.label}
-      </label>
-      <textarea
-        ref={(el) => (textRef = el)}
-        id={props.id}
-        name="content"
-        rows={3}
-        required
-        disabled={!loaded()}
-        placeholder={loaded() ? undefined : "Loading…"}
-        aria-describedby={enterSubmits() ? `${hintId()} ${countId()}` : countId()}
-        aria-invalid={length() > COMMENT_MAX_LENGTH}
-        value={value()}
-        onInput={(e) => setValue(e.currentTarget.value)}
-        class="theme-input text-base"
-      />
-      <div class="flex items-center justify-end gap-2">
-        <Show when={enterSubmits()}>
-          <p id={hintId()} class="mr-auto text-sm text-(--theme-muted)">
-            {text().hint}
-          </p>
-        </Show>
-        <LengthCount id={countId()} length={length()} />
-        <button
-          type="button"
-          disabled={cancelDisabled()}
-          onClick={form.cancel}
-          class="theme-button disabled:opacity-50"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={!canSubmit()}
-          class="theme-button-primary shrink-0 disabled:opacity-50"
-        >
-          {form.pending() ? text().pending : text().submit}
-        </button>
-      </div>
-    </form>
-  );
+	return (
+		<form
+			ref={(el) => el.addEventListener("keydown", handleKeyDown)}
+			onSubmit={handleSubmit}
+			class="space-y-2"
+		>
+			<ErrorAlert error={form.error() ?? loadError()} />
+			<label for={props.id} class={props.comment ? "sr-only" : "block font-medium"}>
+				{props.comment ? FORM_TEXT.edit.label : props.label}
+			</label>
+			<textarea
+				ref={(el) => (textRef = el)}
+				id={props.id}
+				name="content"
+				rows={3}
+				required
+				disabled={!loaded()}
+				placeholder={loaded() ? undefined : "Loading…"}
+				aria-describedby={enterSubmits() ? `${hintId()} ${countId()}` : countId()}
+				aria-invalid={length() > COMMENT_MAX_LENGTH ? "true" : "false"}
+				value={value()}
+				onInput={(e) => setValue(e.currentTarget.value)}
+				class="theme-input text-base"
+			/>
+			<div class="flex items-center justify-end gap-2">
+				<Show when={enterSubmits()}>
+					<p id={hintId()} class="mr-auto text-sm text-(--theme-muted)">
+						{text().hint}
+					</p>
+				</Show>
+				<LengthCount id={countId()} length={length()} />
+				<button
+					type="button"
+					disabled={cancelDisabled()}
+					onClick={form.cancel}
+					class="theme-button disabled:opacity-50"
+				>
+					Cancel
+				</button>
+				<button
+					type="submit"
+					disabled={!canSubmit()}
+					class="theme-button-primary shrink-0 disabled:opacity-50"
+				>
+					{form.pending() ? text().pending : text().submit}
+				</button>
+			</div>
+		</form>
+	);
 }
 
 interface CommentItemProps {
-  /** The thread's element id. The edit form's id derives from it, so two open
-   *  threads never share an id (#127): a Post Comment and a Caption Comment
-   *  can have the same Comment id. */
-  threadId: string;
-  comment: CommentView;
-  thread: CommentThreadState;
-  isOwner: boolean;
+	/** The thread's element id. The edit form's id derives from it, so two open
+	 *  threads never share an id (#127): a Post Comment and a Caption Comment
+	 *  can have the same Comment id. */
+	threadId: string;
+	comment: CommentView;
+	thread: CommentThreadState;
+	isOwner: boolean;
 }
 
 /**
@@ -330,90 +337,92 @@ interface CommentItemProps {
  * backstop (#126); `.comment-body` styles it.
  */
 function CommentItem(props: CommentItemProps) {
-  const [editing, setEditing] = createSignal(false);
-  // After the edit closes, focus returns to its Edit button (#214).
-  let editRef: HTMLButtonElement | undefined;
-  const closeEdit = () => {
-    setEditing(false);
-    editRef?.focus();
-  };
-  // Only the Owner edits: a logoff closes an open edit.
-  const editOpen = () => editing() && props.isOwner;
-  // A create writes one time to both; an edit moves `mtime`.
-  const edited = () => Date.parse(props.comment.mtime) !== Date.parse(props.comment.ctime);
-  const remove = createRpcAction(
-    async () => {
-      await props.thread.remove(props.comment.id);
-      return true;
-    },
-    { fallbackError: "Could not delete the Comment" },
-  );
+	const [editing, setEditing] = createSignal(false);
+	// After the edit closes, focus returns to its Edit button (#214). The close
+	// shows the button again at the flush, so the focus waits for it.
+	let editRef: HTMLButtonElement | undefined;
+	const closeEdit = () => {
+		setEditing(false);
+		flush();
+		editRef?.focus();
+	};
+	// Only the Owner edits: a logoff closes an open edit.
+	const editOpen = () => editing() && props.isOwner;
+	// A create writes one time to both; an edit moves `mtime`.
+	const edited = () => Date.parse(props.comment.mtime) !== Date.parse(props.comment.ctime);
+	const remove = createRpcAction(
+		async () => {
+			await props.thread.remove(props.comment.id);
+			return true;
+		},
+		{ fallbackError: "Could not delete the Comment" },
+	);
 
-  return (
-    <li class="flex gap-2 border-b border-(--theme-muted) py-2 last:border-b-0">
-      <Avatar
-        src={props.comment.author.avatarUrl}
-        name={props.comment.author.name}
-        alt=""
-        data-testid="comment-initials"
-      />
-      <div class="min-w-0 grow space-y-1">
-        <div class="flex flex-wrap items-baseline gap-x-2">
-          <span class="font-bold">{props.comment.author.name}</span>
-          <time datetime={isoTime(props.comment.ctime)} class="text-sm text-(--theme-muted)">
-            {formatTime(props.comment.ctime)}
-          </time>
-          <Show when={edited()}>
-            <span
-              title={`Edited ${formatTime(props.comment.mtime)}`}
-              class="text-sm text-(--theme-muted)"
-            >
-              (edited)
-            </span>
-          </Show>
-          <Show when={props.isOwner && !editOpen()}>
-            <div class="ml-auto flex gap-2">
-              <button
-                ref={(el) => (editRef = el)}
-                type="button"
-                onClick={() => setEditing(true)}
-                class="theme-button"
-                aria-label="Edit Comment"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => void remove.run(undefined)}
-                disabled={remove.pending()}
-                class="theme-button disabled:opacity-50"
-                aria-label="Delete Comment"
-              >
-                Delete
-              </button>
-            </div>
-          </Show>
-        </div>
-        <Show
-          when={editOpen()}
-          fallback={
-            <div
-              class="comment-body wrap-break-word"
-              innerHTML={sanitizeCommentHtml(props.comment.contentHtml)}
-            />
-          }
-        >
-          <CommentForm
-            id={`${props.threadId}-comment-${props.comment.id}-edit`}
-            thread={props.thread}
-            comment={props.comment}
-            onClose={closeEdit}
-          />
-        </Show>
-        <ErrorAlert error={remove.error()} />
-      </div>
-    </li>
-  );
+	return (
+		<li class="flex gap-2 border-b border-(--theme-muted) py-2 last:border-b-0">
+			<Avatar
+				src={props.comment.author.avatarUrl}
+				name={props.comment.author.name}
+				alt=""
+				data-testid="comment-initials"
+			/>
+			<div class="min-w-0 grow space-y-1">
+				<div class="flex flex-wrap items-baseline gap-x-2">
+					<span class="font-bold">{props.comment.author.name}</span>
+					<time datetime={isoTime(props.comment.ctime)} class="text-sm text-(--theme-muted)">
+						{formatTime(props.comment.ctime)}
+					</time>
+					<Show when={edited()}>
+						<span
+							title={`Edited ${formatTime(props.comment.mtime)}`}
+							class="text-sm text-(--theme-muted)"
+						>
+							(edited)
+						</span>
+					</Show>
+					<Show when={props.isOwner && !editOpen()}>
+						<div class="ml-auto flex gap-2">
+							<button
+								ref={(el) => (editRef = el)}
+								type="button"
+								onClick={() => setEditing(true)}
+								class="theme-button"
+								aria-label="Edit Comment"
+							>
+								Edit
+							</button>
+							<button
+								type="button"
+								onClick={() => void remove.run(undefined)}
+								disabled={remove.pending()}
+								class="theme-button disabled:opacity-50"
+								aria-label="Delete Comment"
+							>
+								Delete
+							</button>
+						</div>
+					</Show>
+				</div>
+				<Show
+					when={editOpen()}
+					fallback={
+						<div
+							class="comment-body wrap-break-word"
+							innerHTML={sanitizeCommentHtml(props.comment.contentHtml)}
+						/>
+					}
+				>
+					<CommentForm
+						id={`${props.threadId}-comment-${props.comment.id}-edit`}
+						thread={props.thread}
+						comment={props.comment}
+						onClose={closeEdit}
+					/>
+				</Show>
+				<ErrorAlert error={remove.error()} />
+			</div>
+		</li>
+	);
 }
 
 /**
@@ -427,45 +436,45 @@ function CommentItem(props: CommentItemProps) {
  * scope (`DraftScopeContext`, #271).
  */
 export default function CommentThread(props: CommentThreadProps) {
-  return (
-    <DraftScopeContext.Provider value={props.thread.draftScope}>
-      <Show when={props.loggedIn}>
-        <CommentForm
-          id={`${props.id}-compose`}
-          thread={props.thread}
-          label={props.composeLabel}
-          onClosePanel={props.onClosePanel}
-        />
-      </Show>
-      <ErrorAlert error={props.thread.error()} />
-      <Show
-        when={props.thread.comments()}
-        fallback={<p class="text-(--theme-muted)">Loading Comments…</p>}
-      >
-        {(comments) => (
-          <Show
-            when={comments().length > 0}
-            fallback={<p class="text-(--theme-muted)">No Comments yet</p>}
-          >
-            <ul>
-              <For each={comments()}>
-                {(comment) => (
-                  <CommentItem
-                    threadId={props.id}
-                    comment={comment}
-                    thread={props.thread}
-                    isOwner={
-                      props.loggedIn === true &&
-                      props.userId !== undefined &&
-                      props.userId === comment.author.id
-                    }
-                  />
-                )}
-              </For>
-            </ul>
-          </Show>
-        )}
-      </Show>
-    </DraftScopeContext.Provider>
-  );
+	return (
+		<DraftScopeContext value={props.thread.draftScope}>
+			<Show when={props.loggedIn}>
+				<CommentForm
+					id={`${props.id}-compose`}
+					thread={props.thread}
+					label={props.composeLabel}
+					onClosePanel={props.onClosePanel}
+				/>
+			</Show>
+			<ErrorAlert error={props.thread.error()} />
+			<Show
+				when={props.thread.comments()}
+				fallback={<p class="text-(--theme-muted)">Loading Comments…</p>}
+			>
+				{(comments) => (
+					<Show
+						when={comments().length > 0}
+						fallback={<p class="text-(--theme-muted)">No Comments yet</p>}
+					>
+						<ul>
+							<For each={comments()}>
+								{(comment) => (
+									<CommentItem
+										threadId={props.id}
+										comment={comment}
+										thread={props.thread}
+										isOwner={
+											props.loggedIn === true &&
+											props.userId !== undefined &&
+											props.userId === comment.author.id
+										}
+									/>
+								)}
+							</For>
+						</ul>
+					</Show>
+				)}
+			</Show>
+		</DraftScopeContext>
+	);
 }

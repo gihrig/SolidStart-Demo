@@ -18,7 +18,7 @@ An ADR without a `_Status: Proposed_` line is Accepted.
 
 | #   | Decision | Status |
 | --- | -------- | ------ |
-| [0008](0008-keep-solidstart-leptos-tradeoff.md) | SolidStart for the front-end; Full-Rust (Leptos / Topcoat) as a trade-off study | Accepted |
+| [0008](0008-keep-solid-leptos-tradeoff.md) | Solid for the front-end; Full-Rust (Leptos / Topcoat) as a trade-off study | Accepted |
 | [0010](0010-monorepo-structure.md) | Merge the front-end and back-end into one mono-repo (`frontend/` + `backend/`) | Accepted |
 | [0011](0011-jedi-backend-domain-contract.md) | The back-end owns the Jedi domain contract | Accepted |
 | [0012](0012-postgres-turso-db-swap-seam.md) | Swap Postgres ↔ Turso Database behind a compile-time feature flag over a portable-subset schema | Proposed |
@@ -39,3 +39,4 @@ An ADR without a `_Status: Proposed_` line is Accepted.
 | [0033](0033-saved-theme-in-an-httponly-cookie.md) | The saved theme lives in an HttpOnly cookie that the server renders | Accepted |
 | [0034](0034-one-https-edge-for-dev-and-e2e.md) | One HTTPS edge serves dev and e2e, as in production | Accepted |
 | [0035](0035-quality-gate-tiers.md) | Quality gates sit in tiers by trigger, each blocking or report-only | Accepted |
+| [0036](0036-one-format-rule.md) | One format rule for Rust and TypeScript | Accepted |

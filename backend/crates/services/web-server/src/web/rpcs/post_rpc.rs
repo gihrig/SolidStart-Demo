@@ -130,8 +130,7 @@ pub async fn list_posts(
 	mm: ModelManager,
 	params: ParamsList<PostFilter>,
 ) -> Result<DataRpcResult<Vec<PostView>>> {
-	let views =
-		PostBmc::list_posts(&ctx, &mm, params.filters, params.list_options).await?;
+	let views = PostBmc::list_posts(&ctx, &mm, params.filters, params.list_options).await?;
 	Ok(views.into())
 }
 

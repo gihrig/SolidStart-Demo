@@ -7,15 +7,15 @@ import type { WsEvent } from "~/types/backend";
  * Only imported by test files.
  */
 export interface MemoryFeed {
-  feed: Feed;
-  /** Deliver an Event as if the server pushed it. */
-  emit: (event: WsEvent) => void;
-  /** Raise a Feed error as if the transport failed. */
-  fail: (message: string) => void;
-  /** Connect or drop the wire. A drop clears what the server holds. */
-  setConnected: (connected: boolean) => void;
-  /** The Channels the server holds now, in subscribe order. */
-  held: () => Channel[];
+	feed: Feed;
+	/** Deliver an Event as if the server pushed it. */
+	emit: (event: WsEvent) => void;
+	/** Raise a Feed error as if the transport failed. */
+	fail: (message: string) => void;
+	/** Connect or drop the wire. A drop clears what the server holds. */
+	setConnected: (connected: boolean) => void;
+	/** The Channels the server holds now, in subscribe order. */
+	held: () => Channel[];
 }
 
 /**
@@ -28,36 +28,36 @@ export interface MemoryFeed {
  * with the scope that made it.
  */
 export function createMemoryFeed(): MemoryFeed {
-  const [connected, setConnected] = createSignal(false);
-  const server = new Map<string, Channel>();
-  let sink!: FeedSink;
+	const [connected, setConnected] = createSignal(false);
+	const server = new Map<string, Channel>();
+	let sink!: FeedSink;
 
-  const feed = createRoot(() =>
-    createFeed((s) => {
-      sink = s;
-      return {
-        connected,
-        send: (action, channel) => {
-          const key = channelKey(channel);
-          if (action === "subscribe") {
-            if (server.has(key)) throw new Error(`repeat subscribe: ${key}`);
-            server.set(key, channel);
-          } else if (!server.delete(key)) {
-            throw new Error(`unsubscribe of an unheld Channel: ${key}`);
-          }
-        },
-      };
-    }),
-  );
+	const feed = createRoot(() =>
+		createFeed((s) => {
+			sink = s;
+			return {
+				connected,
+				send: (action, channel) => {
+					const key = channelKey(channel);
+					if (action === "subscribe") {
+						if (server.has(key)) throw new Error(`repeat subscribe: ${key}`);
+						server.set(key, channel);
+					} else if (!server.delete(key)) {
+						throw new Error(`unsubscribe of an unheld Channel: ${key}`);
+					}
+				},
+			};
+		}),
+	);
 
-  return {
-    feed,
-    emit: (event) => sink.event(event),
-    fail: (message) => sink.error(message),
-    setConnected: (value) => {
-      if (!value) server.clear();
-      setConnected(value);
-    },
-    held: () => [...server.values()],
-  };
+	return {
+		feed,
+		emit: (event) => sink.event(event),
+		fail: (message) => sink.error(message),
+		setConnected: (value) => {
+			if (!value) server.clear();
+			setConnected(value);
+		},
+		held: () => [...server.values()],
+	};
 }

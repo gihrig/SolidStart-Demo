@@ -15,7 +15,7 @@ git init && git add . && git commit -m "initial(project): vp create test"
 
 vp i
 
-vpx vinxi dev
+cgs dev
 
 # At this point app will start but can not be served
 # Copy this project's custom configuration
@@ -25,8 +25,8 @@ vpx vinxi dev
 
 This project needs both Node.js and bun:
 
-- **Node.js** — the version in [`.node-version`](.node-version) (`24.21.0`). The `vp` CLI runs on Node, and so does `bun install` (its `prepare` script runs `vp config`). vite-plus 1.0 needs Node `^22.18.0 || ^24.11.0 || >=26.0.0`. The `vp staged` pre-commit hook needs `^22.22.1 || ^24.11.0 || >=26.0.0`. If you use the Vite+ Node manager, it reads `.node-version` and installs that version for you. fnm also reads `.node-version`. nvm does not: it reads only `.nvmrc`, so run `nvm install 24.21.0 && nvm use 24.21.0` yourself. mise reads `.node-version` only after you run `mise settings add idiomatic_version_file_enable_tools node`. CI reads the same file.
-- **bun** — `1.4.2`, the version in `package.json` `packageManager`. bun 1.4 writes `bun.lock` in a format that bun 1.3 cannot read.
+- **Node.js** — the version in [`.node-version`](.node-version) (`26.14.0`). The `vp` CLI runs on Node, and so does `bun install` (its `prepare` script runs `vp config`). vite-plus 1.0 needs Node `^22.18.0 || ^24.11.0 || >=26.0.0`. The `vp staged` pre-commit hook needs `^22.22.1 || ^24.11.0 || >=26.0.0`. If you use the Vite+ Node manager, it reads `.node-version` and installs that version for you. fnm also reads `.node-version`. nvm does not: it reads only `.nvmrc`, so run `nvm install 26.14.0 && nvm use 26.14.0` yourself. mise reads `.node-version` only after you run `mise settings add idiomatic_version_file_enable_tools node`. CI reads the same file.
+- **bun** — the version in `package.json` `packageManager`. CI reads the same field. bun 1.4 writes `bun.lock` in a format that bun 1.3 cannot read.
 
 # Claude Code Skills and Plugins
 
@@ -51,7 +51,7 @@ See [json-client-rpc](https://github.com/pkoretic/json_rpc)
 2. Centralized Client: Single client instance with configuration
 3. Wrapper Functions: Optional organized API surface that's easier to discover and use
 4. Error Handling: RPC calls can throw; handle with try-catch or Solid's error boundaries
-5. SolidStart Integration: Use createResource for reactive data fetching
+5. Solid Integration: Use an async `createMemo` (it returns a Promise) for reactive data fetching
 
 ## Security scanning
 
@@ -104,7 +104,7 @@ Some parts still need the back-end:
 
 Solid apps are built with _presets_, which optimize your project for deployment to different environments.
 
-By default, `vpr build` will generate an app that you can run with `vpr start`. To use a different preset, add it to `devDependencies` in `package.json` and specify in your `app.config.js`. Search e.g. Grok for "where can I find a list of Solid JS presets"
+By default, `vpr build` will generate an app that you can run with `vpr start`. To use a different Nitro preset, set `nitro.preset` in `vite.config.ts`. Search e.g. Grok for "where can I find a list of Solid JS presets"
 
 ## Testing
 

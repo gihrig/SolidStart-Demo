@@ -1,6 +1,6 @@
 # SolidStart Demo — Mono-repo
 
-A SolidJS/SolidStart front-end (`frontend/`) and a Rust/Axum back-end (`backend/`)
+A SolidJS front-end (`frontend/`) and a Rust/Axum back-end (`backend/`)
 in one repo. See `GLOSSARY.md` and `docs/adr/` (root) for the shared domain model;
 [ADR-0010](docs/adr/0010-monorepo-structure.md) records the mono-repo structure.
 

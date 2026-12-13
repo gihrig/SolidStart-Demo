@@ -23,7 +23,7 @@ the same rules.
 WebSocket URL comes from `location`, so an `https:` page uses `wss:`. Env config
 comes with #19.
 
-**Caddy is pinned and verified.** `scripts/caddy.sh` downloads Caddy v2.11.7 into
+**Caddy is pinned and verified.** `scripts/caddy.sh` downloads Caddy v2.11.9 into
 `/.tools/`. It checks the SHA-512 before it runs Caddy. CI runs the same script.
 
 **Caddy's local CA stays in the repo folder.** The CA lives in the git-ignored
@@ -48,8 +48,8 @@ comes with #19.
 
 - `http://localhost:3000` alone cannot log in, because it serves no `/api`. Use
   the edge URL.
-- Vite HMR runs through the edge: the client router's HMR socket uses port 24678,
-  and the edge forwards `/_build/` upgrades to it.
+- Vite HMR runs through the edge: the client opens its socket on the page's own
+  origin, and the catch-all route forwards it to the dev server (#355).
 - `cgs quick` still calls `http://localhost:8080` directly. It uses no browser.
 - The WebSocket upgrade is same-origin, through the edge, so the auth cookie
   goes with it.

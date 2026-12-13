@@ -128,11 +128,11 @@ echo
 
 # Create project release build
 echo "Creating project release build..."
-vinxi build
+vp build
 
 # Start Front-End server in the background
 echo "Starting Front-End server..."
-vinxi start &
+node dist/server/node.js &
 FE_PID=$!
 
 # Wait for the Front-End to be ready (with timeout)
