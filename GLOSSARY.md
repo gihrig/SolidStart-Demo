@@ -66,7 +66,9 @@ and one generated contract ([ADR-0010][0010]).
 | RPC surfaces              | [Contract seam](#contract-seam)             |
 | `SafeUrl`                 | [Contract seam](#contract-seam)             |
 | Sanitization boundary     | [Contract seam](#contract-seam)             |
+| Secret                    | [Domain](#domain)                           |
 | Selection highlight       | [User interface](#user-interface)           |
+| Setting                   | [Domain](#domain)                           |
 | Sidebar                   | [User interface](#user-interface)           |
 | Sidebar cards             | [User interface](#user-interface)           |
 | Site menu                 | [User interface](#user-interface)           |
@@ -207,6 +209,21 @@ _BE_: `create_post` (`PostForCreate`), `update_post`, `delete_post`; reads retur
 _See_: [ADR-0011][0011], [ADR-0019][0019]; #106, #107, #120, #187.
 _Avoid_: Photo (as a distinct entity), Image, feed item; Conversation, thread,
 room (the retired FullStack terms).
+
+**Secret**:
+A value that grants access, such as a key or a password. The host stores
+Secrets. The app never shows or logs them.
+
+_See_: #379.
+_Avoid_: credential, config (for a Secret).
+
+**Setting**:
+A value that is not secret and changes how the app behaves. The app stores
+Settings, and only an Admin user can change them.
+
+_Planned_: the Settings table (#387).
+_See_: #379.
+_Avoid_: config, option, preference (a Visitor's Theme choice is not a Setting).
 
 **Standard user**:
 A User with ordinary permissions: the default tier. It is deliberately not called
