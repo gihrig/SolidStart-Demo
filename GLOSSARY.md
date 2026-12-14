@@ -36,6 +36,7 @@ and one generated contract ([ADR-0010][0010]).
 | Comments toggle           | [User interface](#user-interface)           |
 | Compose box               | [User interface](#user-interface)           |
 | `Ctx` (`ctx`)             | [Back-end code names](#back-end-code-names) |
+| Deployment value          | [Domain](#domain)                           |
 | Draft                     | [User interface](#user-interface)           |
 | Draft guard               | [User interface](#user-interface)           |
 | Draft scope               | [User interface](#user-interface)           |
@@ -141,6 +142,14 @@ _BE_: `PostComment` (`post_id`), `CaptionComment` (`caption_id`); reads return
 `CommentView`.
 _See_: [ADR-0011][0011], [ADR-0019][0019]; #108, #124–#127, #246.
 _Avoid_: post, reply; Message (the retired FullStack term).
+
+**Deployment value**:
+A value that is not secret and that the host sets for one container at start,
+such as an address or the log level. The app reads it at start and never
+changes it.
+
+_See_: #379.
+_Avoid_: config, Setting (for a Deployment value).
 
 **Hero**:
 The home page's banner content: title, subtitle, CTA text and background image. A
