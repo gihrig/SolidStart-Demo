@@ -35,6 +35,7 @@ and one generated contract ([ADR-0010][0010]).
 | Comments panel            | [User interface](#user-interface)           |
 | Comments toggle           | [User interface](#user-interface)           |
 | Compose box               | [User interface](#user-interface)           |
+| Container image           | [Domain](#domain)                           |
 | `Ctx` (`ctx`)             | [Back-end code names](#back-end-code-names) |
 | Deployment value          | [Domain](#domain)                           |
 | Draft                     | [User interface](#user-interface)           |
@@ -142,6 +143,13 @@ _BE_: `PostComment` (`post_id`), `CaptionComment` (`caption_id`); reads return
 `CommentView`.
 _See_: [ADR-0011][0011], [ADR-0019][0019]; #108, #124–#127, #246.
 _Avoid_: post, reply; Message (the retired FullStack term).
+
+**Container image**:
+The one built package that holds the front-end and the back-end. The host runs
+it as one container. Postgres is not in it.
+
+_See_: #381.
+_Avoid_: image (alone).
 
 **Deployment value**:
 A value that is not secret and that the host sets for one container at start,
