@@ -41,6 +41,7 @@ and one generated contract ([ADR-0010][0010]).
 | Draft                     | [User interface](#user-interface)           |
 | Draft guard               | [User interface](#user-interface)           |
 | Draft scope               | [User interface](#user-interface)           |
+| Edge                      | [Domain](#domain)                           |
 | Event                     | [Real-time feed](#real-time-feed)           |
 | Feed                      | [Real-time feed](#real-time-feed)           |
 | Focus ring                | [User interface](#user-interface)           |
@@ -158,6 +159,13 @@ changes it.
 
 _See_: #379.
 _Avoid_: config, Setting (for a Deployment value).
+
+**Edge**:
+The one proxy that a browser reaches. It sends each request to the front-end or
+the back-end by its path, so the browser sees one origin.
+
+_See_: [ADR-0034][0034]; #382.
+_Avoid_: reverse proxy, gateway (for the Edge).
 
 **Hero**:
 The home page's banner content: title, subtitle, CTA text and background image. A
@@ -880,3 +888,4 @@ Identity tokens that still wait for a rename.
 [0030]: docs/adr/0030-unsaved-draft-guard.md
 [0032]: docs/adr/0032-delete-cascades-to-every-row-under-it.md
 [0033]: docs/adr/0033-saved-theme-in-an-httponly-cookie.md
+[0034]: docs/adr/0034-one-https-edge-for-dev-and-e2e.md
