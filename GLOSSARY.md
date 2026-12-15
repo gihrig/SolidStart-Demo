@@ -49,6 +49,7 @@ and one generated contract ([ADR-0010][0010]).
 | Hero                      | [Domain](#domain)                           |
 | `IconName`                | [Contract seam](#contract-seam)             |
 | Jedi                      | [Domain](#domain)                           |
+| Launcher                  | [Domain](#domain)                           |
 | Like                      | [Domain](#domain)                           |
 | Middleware (`mw`)         | [Back-end code names](#back-end-code-names) |
 | `ModelManager` (`mm`)     | [Back-end code names](#back-end-code-names) |
@@ -188,6 +189,13 @@ Posts and compete to caption them. "Awesome" is the brand that users see.
 "Jedi" is the name in code and in ADRs.
 
 _Avoid_: "Awesome" in code; "Jedi" in UI text.
+
+**Launcher**:
+The first program in the Container image. It starts both servers, watches
+them, and stops them.
+
+_See_: #385.
+_Avoid_: entrypoint, init, supervisor (for the Launcher).
 
 **Like**:
 A User's endorsement of one Post or one Caption: a first-class record, not a
