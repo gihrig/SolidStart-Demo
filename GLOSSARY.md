@@ -66,6 +66,7 @@ and one generated contract ([ADR-0010][0010]).
 | Post shown                | [User interface](#user-interface)           |
 | Profile menu              | [User interface](#user-interface)           |
 | Public projection         | [Contract seam](#contract-seam)             |
+| Rollback floor            | [Domain](#domain)                           |
 | RPC contract              | [Contract seam](#contract-seam)             |
 | RPC surfaces              | [Contract seam](#contract-seam)             |
 | `SafeUrl`                 | [Contract seam](#contract-seam)             |
@@ -242,6 +243,14 @@ _BE_: `create_post` (`PostForCreate`), `update_post`, `delete_post`; reads retur
 _See_: [ADR-0011][0011], [ADR-0019][0019]; #106, #107, #120, #187.
 _Avoid_: Photo (as a distinct entity), Image, feed item; Conversation, thread,
 room (the retired FullStack terms).
+
+**Rollback floor**:
+The oldest Container image that must still run on the newest database schema.
+The host can go back to it without a database restore.
+
+_Planned_: the file that names it (#386).
+_See_: #386.
+_Avoid_: previous image, minimum version (for the Rollback floor).
 
 **Secret**:
 A value that grants access, such as a key or a password. The host stores
