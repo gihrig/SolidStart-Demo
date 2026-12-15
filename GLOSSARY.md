@@ -38,6 +38,7 @@ and one generated contract ([ADR-0010][0010]).
 | Container image           | [Domain](#domain)                           |
 | `Ctx` (`ctx`)             | [Back-end code names](#back-end-code-names) |
 | Deployment value          | [Domain](#domain)                           |
+| Dev seed                  | [Domain](#domain)                           |
 | Draft                     | [User interface](#user-interface)           |
 | Draft guard               | [User interface](#user-interface)           |
 | Draft scope               | [User interface](#user-interface)           |
@@ -64,6 +65,7 @@ and one generated contract ([ADR-0010][0010]).
 | Post dialog               | [User interface](#user-interface)           |
 | Post hold                 | [User interface](#user-interface)           |
 | Post shown                | [User interface](#user-interface)           |
+| Production seed           | [Domain](#domain)                           |
 | Profile menu              | [User interface](#user-interface)           |
 | Public projection         | [Contract seam](#contract-seam)             |
 | Rollback floor            | [Domain](#domain)                           |
@@ -162,6 +164,14 @@ changes it.
 _See_: #379.
 _Avoid_: config, Setting (for a Deployment value).
 
+**Dev seed**:
+The test Users and content that dev and test add to the Production seed. It
+never loads in production.
+
+_Planned_: the split from the Production seed (#391).
+_See_: #378, #391.
+_Avoid_: seed (alone), fixtures (for the Dev seed).
+
 **Edge**:
 The one proxy that a browser reaches. It sends each request to the front-end or
 the back-end by its path, so the browser sees one origin.
@@ -243,6 +253,13 @@ _BE_: `create_post` (`PostForCreate`), `update_post`, `delete_post`; reads retur
 _See_: [ADR-0011][0011], [ADR-0019][0019]; #106, #107, #120, #187.
 _Avoid_: Photo (as a distinct entity), Image, feed item; Conversation, thread,
 room (the retired FullStack terms).
+
+**Production seed**:
+The minimum rows that a new production DB needs. It loads one time.
+
+_Planned_: the migration that holds it (#378).
+_See_: #378.
+_Avoid_: seed (alone), initial data (for the Production seed).
 
 **Rollback floor**:
 The oldest Container image that must still run on the newest database schema.
