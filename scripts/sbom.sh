@@ -33,6 +33,14 @@
 #      references them), and sort `components` and `dependencies` so syft's
 #      run-to-run ordering churn cannot leak in.
 #
+# Corrections — two syft errors on yarn.lock (#414):
+#   - Version: syft reads json-rpc-2.0-1.8.1.tgz as version "2.0-1.8.1". sed drops
+#     the `resolved` line when the tarball name holds two dotted numbers; syft then
+#     uses the entry's own `version` line.
+#   - Links: syft links a parent to every installed version of a dependency name.
+#     scripts/sbom-npm-links.jq rebuilds the npm `dependsOn` lists from yarn.lock,
+#     which maps each "name@range" to one version.
+#
 # syft pin — why this script fetches its own syft:
 # A syft upgrade changes catalog output, so the drift guard needs the SAME syft
 # version locally and in CI. A PATH syft (e.g. Homebrew) drifts on every package
@@ -122,22 +130,27 @@ ensure_syft() {
 # Emit the normalized CycloneDX JSON to stdout. Every mode reads from this, so
 # the syft invocation and normalization live in exactly one place.
 generate() {
-  local stage
-  stage="$(mktemp -d)"
-  # Clean up the staging tree and the transient yarn.lock on any exit.
-  trap 'rm -rf "$stage" "$ROOT/frontend/yarn.lock"' RETURN
+  local work stage
+  work="$(mktemp -d)"
+  stage="$work/stage"
+  # Clean up the staging tree and the transient yarn.lock on return.
+  trap 'rm -rf "$work" "$ROOT/frontend/yarn.lock"' RETURN
 
   mkdir -p "$stage/backend" "$stage/frontend"
   cp "$ROOT/backend/Cargo.lock" "$stage/backend/Cargo.lock"
 
   # Derive a complete, deterministic yarn.lock from bun.lock, then stage it.
   ( cd "$ROOT/frontend" && bun install --frozen-lockfile --yarn ) >/dev/null 2>&1
-  mv "$ROOT/frontend/yarn.lock" "$stage/frontend/yarn.lock"
+  # The full copy stays outside the stage, so syft does not scan it.
+  mv "$ROOT/frontend/yarn.lock" "$work/yarn.lock"
+  # The sed drops the tarball URLs that syft misreads (see Corrections above).
+  sed -E '/^  resolved .*\/-\/.*-[0-9]+\.[0-9].*-[0-9]+\.[0-9]/d' "$work/yarn.lock" > "$stage/frontend/yarn.lock"
 
   "$SYFT" "$stage" \
     --override-default-catalogers 'rust-cargo-lock-cataloger,javascript-lock-cataloger' \
     --source-name solidstart-demo \
     -o cyclonedx-json@1.6 \
+  | jq --rawfile lock "$work/yarn.lock" -f "$ROOT/scripts/sbom-npm-links.jq" \
   | jq '
       del(.serialNumber, .metadata.timestamp)
       | .["$schema"] = "https://cyclonedx.org/schema/bom-1.6.schema.json"
@@ -156,7 +169,11 @@ esac
 
 case "$mode" in
   write)
-    generate > "$SBOM"
+    # Via a temp file, so a failed run does not empty the committed SBOM.
+    tmp="$(mktemp)"
+    trap 'rm -f "$tmp"' EXIT
+    generate > "$tmp"
+    cat "$tmp" > "$SBOM"
     echo "Wrote $SBOM"
     ;;
   check)

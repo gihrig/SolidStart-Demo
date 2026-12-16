@@ -15,6 +15,12 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   the result changes from run to run. So `scripts/sbom.sh` converts `bun.lock`
   to a temporary `yarn.lock`, which syft reads in full and the same way each
   time. The `yarn.lock` is never committed.
+- **The script corrects two syft errors on `yarn.lock`** (#414). syft links a
+  parent to each installed version of a dependency, so
+  `scripts/sbom-npm-links.jq` makes the npm links again from `yarn.lock`. syft
+  also reads a wrong version from a tarball name such as
+  `json-rpc-2.0-1.8.1.tgz`, so the script removes that URL before the scan. A
+  package or a range with no match stops the script.
 - **The SBOM is normalized, committed and checked by a drift guard.** The script
   removes the random `serialNumber` and the `metadata.timestamp`, removes local
   paths, and sorts the components and dependencies. So the file changes only

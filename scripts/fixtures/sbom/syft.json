@@ -1,0 +1,63 @@
+{
+  "components": [
+    {
+      "bom-ref": "pkg:npm/%40x/gen@1.0.0?package-id=1",
+      "name": "@x/gen",
+      "purl": "pkg:npm/%40x/gen@1.0.0",
+      "version": "1.0.0"
+    },
+    {
+      "bom-ref": "pkg:npm/%40x/gen@2.0.0?package-id=1",
+      "name": "@x/gen",
+      "purl": "pkg:npm/%40x/gen@2.0.0",
+      "version": "2.0.0"
+    },
+    {
+      "bom-ref": "pkg:npm/%40x/util@1.5.0?package-id=1",
+      "name": "@x/util",
+      "purl": "pkg:npm/%40x/util@1.5.0",
+      "version": "1.5.0"
+    },
+    {
+      "bom-ref": "pkg:npm/%40x/util@2.5.0?package-id=1",
+      "name": "@x/util",
+      "purl": "pkg:npm/%40x/util@2.5.0",
+      "version": "2.5.0"
+    },
+    {
+      "bom-ref": "pkg:npm/app@1.0.0?package-id=1",
+      "name": "app",
+      "purl": "pkg:npm/app@1.0.0",
+      "version": "1.0.0"
+    },
+    {
+      "bom-ref": "pkg:npm/json-rpc-2.0@1.8.1?package-id=1",
+      "name": "json-rpc-2.0",
+      "purl": "pkg:npm/json-rpc-2.0@1.8.1",
+      "version": "1.8.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "pkg:cargo/b@1.0.0"
+      ],
+      "ref": "pkg:cargo/a@1.0.0"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40x/util@1.5.0?package-id=1",
+        "pkg:npm/%40x/util@2.5.0?package-id=1",
+        "pkg:npm/json-rpc-2.0@1.8.1?package-id=1"
+      ],
+      "ref": "pkg:npm/%40x/gen@1.0.0?package-id=1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40x/util@1.5.0?package-id=1",
+        "pkg:npm/%40x/util@2.5.0?package-id=1"
+      ],
+      "ref": "pkg:npm/%40x/gen@2.0.0?package-id=1"
+    }
+  ]
+}
