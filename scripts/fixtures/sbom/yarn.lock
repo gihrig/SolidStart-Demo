@@ -1,0 +1,33 @@
+# yarn lockfile v1
+
+
+"@x/gen@^1.0.0":
+  version "1.0.0"
+  resolved "https://registry.npmjs.org/@x/gen/-/gen-1.0.0.tgz"
+  dependencies:
+    "@x/util" "^1.0.0"
+    json-rpc-2.0 "^1.7.0"
+
+"@x/gen@^2.0.0", "gen-alias@npm:@x/gen@2.0.0":
+  version "2.0.0"
+  resolved "https://registry.npmjs.org/@x/gen/-/gen-2.0.0.tgz"
+  dependencies:
+    "@x/util" "^2.0.0"
+
+"@x/util@^1.0.0":
+  version "1.5.0"
+  resolved "https://registry.npmjs.org/@x/util/-/util-1.5.0.tgz"
+
+"@x/util@^2.0.0":
+  version "2.5.0"
+  resolved "https://registry.npmjs.org/@x/util/-/util-2.5.0.tgz"
+
+app@^1.0.0:
+  version "1.0.0"
+  resolved "https://registry.npmjs.org/app/-/app-1.0.0.tgz"
+  dependencies:
+    gen-alias "npm:@x/gen@2.0.0"
+
+json-rpc-2.0@^1.7.0:
+  version "1.8.1"
+  resolved "https://registry.npmjs.org/json-rpc-2.0/-/json-rpc-2.0-1.8.1.tgz"
