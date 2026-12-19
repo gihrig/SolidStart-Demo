@@ -11,3 +11,43 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+
+## Other labels
+
+These labels are not triage roles. The meanings are the label descriptions on GitHub.
+
+### Type and status
+
+| Label              | Meaning                                                                    |
+| ------------------ | -------------------------------------------------------------------------- |
+| `Umbrella`         | A parent for a number of sub-issues that cover the actual work to be done. |
+| `arch-review`      | Involves or needs architecture review                                      |
+| `bug`              | Something isn't working                                                    |
+| `documentation`    | Improvements or additions to documentation                                 |
+| `duplicate`        | This issue or pull request already exists                                  |
+| `enhancement`      | New feature or request                                                     |
+| `future-idea`      | Not planned here; kept as an idea for a future project                     |
+| `good first issue` | Good for newcomers                                                         |
+| `help wanted`      | Extra attention is needed                                                  |
+| `invalid`          | This doesn't seem right                                                    |
+| `question`         | Further information is requested                                           |
+
+### Pull requests
+
+| Label            | Meaning                                        |
+| ---------------- | ---------------------------------------------- |
+| `dependencies`   | Pull requests that update a dependency file    |
+| `github_actions` | Pull requests that update GitHub Actions code  |
+| `greptile-skip`  | Greptile skips the automatic review of this PR |
+| `javascript`     | Pull requests that update javascript code      |
+
+### Wayfinder
+
+| Label                 | Meaning                                               |
+| --------------------- | ----------------------------------------------------- |
+| `wayfinder:map`       | Wayfinder map (canonical artifact)                    |
+| `wayfinder:ticket`    | Wayfinder decision ticket                             |
+| `wayfinder:grilling`  | Wayfinder ticket: resolved by conversation            |
+| `wayfinder:prototype` | Wayfinder ticket: resolved with a throwaway prototype |
+| `wayfinder:research`  | Wayfinder ticket: resolved by a research subagent     |
+| `wayfinder:task`      | Wayfinder ticket: manual work                         |
