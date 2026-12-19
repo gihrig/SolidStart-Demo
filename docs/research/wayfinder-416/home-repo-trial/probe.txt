@@ -1,0 +1,24 @@
+== 1. What loads (start folder -> codewords | skills | project hook)
+project                                        CW-SHARED CW-PROJA  | greet-a home:concise |    1 proj-a
+worktree                                       CW-SHARED CW-PROJA  | greet-a home:concise |    1 proj-a
+home                                           CW-SHARED CW-HOMEREPO  | home:concise | none
+home-add-dir                                   CW-SHARED CW-HOMEREPO  | greet-a home:concise | none
+demo-clone                                     CW-SHARED  | home:concise | none
+
+== 2. Deny rules (allow rules are on, so only a deny rule can block)
+control-other-file                             READ (not blocked)  
+floor-own-env                                  not read  <tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>
+floor-other-env                                not read  <tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>
+floor-worktree-env                             not read  <tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>
+worktree-project-deny                          not read  <tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>
+home-adddir-env                                not read  <tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>
+home-adddir-projdeny                           READ (not blocked)  
+floor-bash-cat                                 not read  Permission to use Bash with command cat ~/Documents/Development/home-repo-trial/work/proj-b/.env has
+old-rule-other-env                             READ (not blocked)  
+
+== 3. Auto-memory after a clone moves
+memory-before-move                             CW-SHARED CW-PROJB CW-MEMORY 
+memory-after-move                              CW-SHARED CW-PROJB 
+memory-after-rename                            CW-SHARED CW-PROJB CW-MEMORY 
+
+Cost (USD): 0.7510982999999998
