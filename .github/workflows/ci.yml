@@ -433,65 +433,6 @@ jobs:
       - name: Prove gate behaviour (banned crate / disallowed license / source / clean)
         run: ./scripts/cargo-deny.test.sh
 
-  # -- Back-end unused-dependency report (#141, ADR-0022): cargo-udeps lists
-  #    dependencies declared in a Cargo.toml but never compiled in. It needs a
-  #    NIGHTLY toolchain (it reads unstable compiler dep-info). REPORT-ONLY —
-  #    `continue-on-error` surfaces findings without blocking merge. Two reasons
-  #    it does not gate: (1) it runs on nightly, whose output drifts on its own
-  #    schedule, and (2) cargo-udeps itself warns a finding "might be
-  #    false-positive" (a dep used only in a doc-test or via a macro). The hard
-  #    dependency gates are cargo-deny (#140) and cargo-audit (#139). Findings
-  #    change only with the lockfile/manifests, so this job is guarded
-  #    PR/push-only. Mirrors `cgs udeps`.
-  cargo-udeps:
-    name: cargo-udeps (unused dependencies — report-only)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Same pinned dtolnay/rust-toolchain commit as the other jobs; the
-      # `toolchain: nightly` input selects the channel (cargo-udeps needs
-      # nightly). Pin the commit AND name the channel — the ref name alone would
-      # otherwise decide the channel.
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: nightly
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: backend
-
-      # cargo-udeps is PINNED for reproducibility. Bump it if a newer nightly
-      # stops it building — it links cargo's own internals.
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
-        with:
-          tool: cargo-udeps@0.1.61
-
-      # Mirrors `cgs udeps` (backend/Scripts.toml). Report-only, but a real tool
-      # failure must not masquerade as success: pass only when cargo-udeps
-      # actually produced a report. It exits 0 when clean, or 1 with an "unused
-      # dependencies:" list on a finding — both are a report, so the step stays
-      # green. Any other non-zero exit (nightly drift, a compile error) prints no
-      # list, so the step fails and the crash is visible. `continue-on-error`
-      # above keeps even that failure from blocking merge. ANSI is stripped
-      # because CARGO_TERM_COLOR=always can colour the marker.
-      - name: Report unused dependencies
-        working-directory: backend
-        run: |
-          if out="$(cargo +nightly udeps --workspace --all-targets 2>&1)"; then rc=0; else rc=$?; fi
-          echo "$out"
-          clean="$(printf '%s' "$out" | sed $'s/\x1b\\[[0-9;]*m//g')"
-          if [ "$rc" -eq 0 ] || grep -q "unused dependencies:" <<<"$clean"; then
-            echo "cargo-udeps produced a report (report-only; a finding does not gate)."
-          else
-            echo "::error::cargo-udeps produced no report (exit $rc) — likely a tool or toolchain failure."
-            exit 1
-          fi
-
   # -- Front-end dead-code + complexity report (#332, #338, spec #343, ADR-0035):
   #    `fallow dead-code` (unused files, exports, dependencies) and `fallow
   #    health --complexity` (cyclomatic 20, cognitive 15). REPORT-ONLY: a
@@ -577,9 +518,8 @@ jobs:
 
   # -- Back-end dead-dependency + complexity report (#332, #338, spec #343,
   #    ADR-0035): `cargo fallow --only deps` and `cargo fallow complexity`
-  #    (cyclomatic 20, cognitive 15). REPORT-ONLY, beside cargo-udeps (#341
-  #    decides if one replaces the other). Same pass/fail rule as the fallow
-  #    job. cargo-fallow needs Rust 1.98+. Mirrors `cgs fallow:be`.
+  #    (cyclomatic 20, cognitive 15). REPORT-ONLY. Same pass/fail rule as the
+  #    fallow job. cargo-fallow needs Rust 1.98+. Mirrors `cgs fallow:be`.
   cargo-fallow:
     name: cargo-fallow (back-end unused deps + complexity — report-only)
     if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'

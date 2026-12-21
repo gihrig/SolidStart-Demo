@@ -132,5 +132,5 @@ it blocks. `cgs check` runs rustfmt and clippy locally.
 | Committed bindings match the types  | bindings-drift  | `cargo test export_bindings` + diff    |
 | The release binary lists its crates | cargo-auditable | `cgs auditable`                        |
 
-Report-only: `cargo-udeps`, `cargo-geiger`, `cargo-fallow` and `cargo-mutants`.
+Report-only: `cargo-geiger`, `cargo-fallow` and `cargo-mutants`.
 They report and do not block.

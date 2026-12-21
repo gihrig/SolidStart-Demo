@@ -4,7 +4,7 @@ Origin: #318 (map #317)
 
 The repo adds code-quality tools to its existing security gates. Each tool needs
 one place: when it runs, and if it can stop work. The first proposal mixed both
-properties in one list, but CI already uses them together (cargo-udeps runs on
+properties in one list, but CI already uses them together (cargo-geiger runs on
 each PR and is report-only).
 
 ## Decisions
@@ -71,7 +71,7 @@ blocked merge does not help.
 | front-end, back-end jobs                 | PR CI                   | blocking    |
 | bindings, ADR index, SBOM drift guards   | PR CI                   | blocking    |
 | depcruise guard                          | PR CI                   | blocking    |
-| cargo-udeps, cargo-geiger, e2e           | PR CI                   | report-only |
+| cargo-geiger, e2e                        | PR CI                   | report-only |
 | fallow, cargo-fallow                     | PR CI                   | report-only |
 | depcruise cycle report                   | PR CI                   | report-only |
 | Stryker, cargo-mutants                   | local run               | report-only |
