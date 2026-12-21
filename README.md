@@ -62,6 +62,18 @@ the gate can pass. Maintain it with these recipes:
 vulnerability. The common assumption of exit `1` is wrong. The `cgs scan`
 wrapper (`scripts/grype-scan.sh`) reads that `2` and fails the gate.
 
+Two more gates check the repo itself, not its dependencies. Each script installs
+its own pinned, checksum-verified tool into `/.tools/` on first use.
+
+| Command        | What it does                                                          |
+| -------------- | --------------------------------------------------------------------- |
+| `cgs gitleaks` | Scan the tree of `HEAD` and the commits after `origin/main` for       |
+|                | secrets.                                                              |
+| `cgs zizmor`   | Audit the GitHub workflows, for example for missing `permissions`.    |
+
+To accept a value that is not a secret, end its line with a `gitleaks:allow`
+comment and the reason. If a real secret was pushed, revoke it.
+
 ### Front-end — run from `frontend/`
 
 The front-end has no front-end-only security recipe. Audit its dependencies with
@@ -93,18 +105,22 @@ binary.
 
 ## Where the scans run
 
-Four surfaces run the scans. Each surface has a clear job.
+Five surfaces run the scans. Each surface has a clear job.
 
 1. **Local.** A developer runs a `cgs` recipe above by hand, at any time.
-2. **Pre-push.** A git hook (`frontend/.vite-hooks/pre-push`) runs the `grype`
+2. **Pre-commit.** A git hook (`frontend/.vite-hooks/pre-commit`) runs
+   `gitleaks` on the staged changes and blocks a commit that adds a secret.
+   Bypass in an emergency with `git commit --no-verify`; CI scans the commit again.
+3. **Pre-push.** A git hook (`frontend/.vite-hooks/pre-push`) runs the `grype`
    gate over the pushed SBOM before a push leaves the machine. It runs offline
    and blocks a push on a high/critical finding. Bypass in an emergency with
    `git push --no-verify`. This is a convenience gate; CI is the real gate.
-3. **PR.** GitHub Actions (`.github/workflows/ci.yml`) runs every gate on each
-   pull request: `sbom-drift`, `grype-scan`, `cargo-audit`, `cargo-deny`, and
-   `cargo-auditable`. `cargo-auditable` blocks the merge if the release binary
-   lacks its embedded dependency list, but never on an advisory. The report-only
-   jobs `cargo-udeps` and `cargo-geiger` also run, but never block the merge.
-4. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
+4. **PR.** GitHub Actions (`.github/workflows/ci.yml`) runs every gate on each
+   pull request: `gitleaks`, `zizmor`, `sbom-drift`, `grype-scan`,
+   `cargo-audit`, `cargo-deny`, and `cargo-auditable`. `cargo-auditable` blocks
+   the merge if the release binary lacks its embedded dependency list, but never
+   on an advisory. The report-only jobs `cargo-udeps` and `cargo-geiger` also
+   run, but never block the merge.
+5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
    and `grype-scan`. A newly disclosed advisory can trip an unchanged lockfile,
    so these two gates run daily; every other job is guarded PR/push-only.
