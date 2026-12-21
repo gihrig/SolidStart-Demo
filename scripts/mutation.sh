@@ -63,13 +63,15 @@ trap 'exit 143' TERM
 
 # A run that got SIGKILL leaves its containers. The lock proves they are stale.
 remove_containers
-rm -rf "$OUT"
-mkdir -p "$OUT"
 
 CHECKOUT="$("$ROOT/scripts/main-checkout.sh")"
 echo "Mutation run on main $(git -C "$CHECKOUT" rev-parse --short HEAD); output: $OUT"
 cd "$CHECKOUT/frontend"
 bun install --frozen-lockfile
+
+# Only now: a failed checkout or install keeps the last report.
+rm -rf "$OUT"
+mkdir -p "$OUT"
 
 # The same pinned image as `cgs db`.
 image="$(grep -oE 'postgres:[0-9.]+@sha256:[0-9a-f]{64}' "$ROOT/backend/Scripts.toml")"
