@@ -14,7 +14,7 @@ each PR and is report-only).
 | Tier       | Trigger                   | Time limit (this repo)            |
 | ---------- | ------------------------- | --------------------------------- |
 | Local edit | `cgs check`               | per tool ≤ 5 s; total ≤ 30 s      |
-| Pre-commit | `vp staged`               | ≤ 10 s                            |
+| Pre-commit | git pre-commit hook       | ≤ 10 s                            |
 | Pre-push   | git pre-push hook         | ≤ 60 s                            |
 | PR CI      | `pull_request`, push main | per job ≤ 10 min                  |
 | Scheduled  | daily CI cron             | per job ≤ 60 min                  |
@@ -52,6 +52,13 @@ Its findings on `main` must first be 0, or each one must be in a checked-in
 baseline file with a reason, as `vex.openvex.json` does. Mutation tools have no
 promotion path; they stay report-only (#331).
 
+**gitleaks and zizmor are blocking from the start (#438).** A private project gets
+no secret scanning and no CodeQL from GitHub, so these gates replace them. Their
+findings on `main` are 0. An accepted finding has a comment with the reason on
+its own line, not in a baseline file. gitleaks scans the tree and the new
+commits. It does not scan older history: a secret there needs revocation, and a
+blocked merge does not help.
+
 ## Existing gates
 
 | Gate                                     | Tier                    | Enforcement |
@@ -59,6 +66,8 @@ promotion path; they stay report-only (#331).
 | grype                                    | pre-push, PR CI, daily  | blocking    |
 | cargo-audit                              | PR CI, daily            | blocking    |
 | cargo-deny, cargo-auditable              | PR CI                   | blocking    |
+| gitleaks                                 | pre-commit, PR CI       | blocking    |
+| zizmor                                   | PR CI                   | blocking    |
 | front-end, back-end jobs                 | PR CI                   | blocking    |
 | bindings, ADR index, SBOM drift guards   | PR CI                   | blocking    |
 | depcruise guard                          | PR CI                   | blocking    |

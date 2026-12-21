@@ -33,7 +33,7 @@ The token is formatted as `ident_b64u.exp_b64u.sign_b64u` when converted to a st
 Example:
 ```rust
 // Parse a token string
-let token_str = "dXNlcjEyMw.MjAyMy0xMi0zMVQyMzo1OTo1OVo.S1gnaXUtMTJfcGFzc3dvcmQ";
+let token_str = "dXNlcjEyMw.MjAyMy0xMi0zMVQyMzo1OTo1OVo.S1gnaXUtMTJfcGFzc3dvcmQ"; // gitleaks:allow example token
 let token: Token = token_str.parse()?;
 
 // Access token components
