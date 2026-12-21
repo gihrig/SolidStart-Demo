@@ -18,6 +18,7 @@ each PR and is report-only).
 | Pre-push   | git pre-push hook         | ≤ 60 s                            |
 | PR CI      | `pull_request`, push main | per job ≤ 10 min                  |
 | Scheduled  | daily CI cron             | per job ≤ 60 min                  |
+| Local run  | `cgs mutation`, by hand   | none (the 60 min limit is for CI) |
 | Vendor app | the vendor's PR check     | none (the vendor controls it)     |
 
 A tool over its tier's limit moves to a later tier.
@@ -29,6 +30,12 @@ becomes a required check.
 **Blocking in the scheduled tier means a red run.** The job turns red when it
 falls below its baseline, and GitHub sends its usual failure email. A report-only
 scheduled job stays green and writes a job summary. No issue opens automatically.
+
+**A local run uses no Actions minutes.** The mutation tests took most of the
+minutes (#437), so they run on the maintainer's Mac, not in CI. They use their
+own checkout of `main` and temporary Postgres containers. They never change the
+working tree or the development database. The report goes to the git-ignored
+`reports/mutation/`. A surviving mutant does not fail the run; a tool error does.
 
 **Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
 gates. A gate never runs only at pre-push.
@@ -58,7 +65,7 @@ promotion path; they stay report-only (#331).
 | cargo-udeps, cargo-geiger, e2e           | PR CI                   | report-only |
 | fallow, cargo-fallow                     | PR CI                   | report-only |
 | depcruise cycle report                   | PR CI                   | report-only |
-| Stryker, cargo-mutants                   | daily                   | report-only |
+| Stryker, cargo-mutants                   | local run               | report-only |
 | CodeQL                                   | vendor (PR + weekly)    | report-only |
 | GitGuardian, Greptile, HeyDeer           | vendor (PR)             | report-only |
 
