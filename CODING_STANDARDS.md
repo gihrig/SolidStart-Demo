@@ -80,6 +80,8 @@ whether it blocks.
 | Rule                                      | Tool                  | Config                    |
 | ----------------------------------------- | --------------------- | ------------------------- |
 | No high or critical vulnerability         | grype (`cgs scan`)    | `scripts/grype-scan.sh`   |
+| No secret in the tree or a new commit     | gitleaks              | `scripts/gitleaks.sh`     |
+| No insecure GitHub workflow               | zizmor (`cgs zizmor`) | `scripts/zizmor.sh`       |
 | The SBOM matches the lockfiles            | `cgs sbom:check`      | `scripts/sbom.sh`         |
 | Each VEX statement matches a finding      | `cgs vex:check`       | `scripts/vex-check.sh`    |
 | The ADR index matches the ADR files       | `cgs adr:index:check` | `scripts/adr-index.sh`    |

@@ -1,8 +1,13 @@
 #!/usr/bin/env sh
+# Secret gate first (#438, ADR-0035): block a staged secret. CI runs it again;
+# bypass in an emergency with `git commit --no-verify`.
+#
 # git runs hooks from the repo root, but `vp staged` needs frontend/, where
 # vite.config.ts (its `staged` config) lives. Since the #68 move into frontend/,
 # running it from the root fails with "No staged config found". cd into frontend/
 # (the parent of .vite-hooks) first. Vite+ runs this via .vite-hooks/_/pre-commit.
 # CDPATH= keeps a user's CDPATH from redirecting the cd (SC1007 is a false positive here).
 # shellcheck disable=SC1007
-CDPATH= cd -- "$(dirname -- "$0")/.." && exec vp staged
+frontend=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+"$frontend/../scripts/gitleaks.sh" staged || exit 1
+cd -- "$frontend" && exec vp staged

@@ -11,6 +11,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Wait 7 days, so a compromised release can be found before it lands here
+    # (zizmor dependabot-cooldown, #438).
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore(ci)"
     groups:

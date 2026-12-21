@@ -35,6 +35,7 @@ dev = { command = "(cd frontend && vpx concurrently -k -n backend,frontend,edge 
 "fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "Front-end dead code + complexity report (fallow; report-only; needs fallow:install + bun install)" }
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "Back-end unused deps + complexity report (cargo-fallow; report-only; needs fallow:install)" }
 "fallow:install" = { command = "./scripts/fallow-install.sh fallow && ./scripts/fallow-install.sh cargo-fallow", info = "Install pinned, checksum-verified fallow + cargo-fallow to ~/.local/bin (must be on PATH)" }
+gitleaks = { command = "./scripts/gitleaks.sh scan origin/main..HEAD", info = "Secret gate: scan the tree of HEAD and the commits after origin/main (gitleaks; pre-commit scans the staged changes)" }
 grype = { command = "./scripts/grype-show.sh", info = "Show all vulnerabilities listed and not listed in /vex.openvex.json" }
 mutation = { command = "./scripts/mutation.sh", info = "Mutation tests of main in a separate checkout: Stryker + cargo-mutants (report-only; needs Docker; report: reports/mutation/summary.md)" }
 sbom = { command = "./scripts/sbom.sh write", info = "Regenerate the project-wide CycloneDX SBOM at /sbom.cdx.json (syft + normalize)" }
@@ -48,3 +49,4 @@ vex = { command = "./scripts/vex-help.sh", info = "VEX maintenance cheat-sheet (
 "vex:add" = { command = "./scripts/vex-add.sh", info = "Append to /vex.openvex.json via vexctl (fields: -e VEX_PRODUCT=... -e VEX_VULN=...)" }
 "vex:check" = { command = "./scripts/vex-check.sh", info = "Verify /vex.openvex.json matches current findings (CI guard)" }
 "vex:rm" = { command = "./scripts/vex-rm.sh", info = "Remove from /vex.openvex.json by advisory id (-e VEX_VULN=... [-e VEX_PRODUCT=...])" }
+zizmor = { command = "./scripts/zizmor.sh", info = "Audit the GitHub workflows; fail on any finding (zizmor, offline)" }
