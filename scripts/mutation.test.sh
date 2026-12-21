@@ -9,6 +9,7 @@
 #      gets its score.
 #   3. Second start — it exits with a message, and the first run finishes.
 #   4. Stopped run — SIGTERM stops the tools and removes the containers.
+#   5. Changed remote — a run follows a new `origin` of the working repo.
 # After each run, no container of the run stays.
 #
 # The scripts run in a temporary repo with stub mutation tools. Git, Docker,
@@ -41,7 +42,7 @@ if [[ "$1" == "nextest" ]]; then echo "cargo-nextest 0"; exit; fi
 out=""
 while [[ $# -gt 0 ]]; do [[ "$1" == "--output" ]] && out="$2"; shift; done
 echo "cargo port=${PGPORT:-none} in=$(cat ../marker)" >>"$STUB_LOG"
-[[ "${STUB_CARGO:-}" == "slow" ]] && sleep 8
+[[ "${STUB_CARGO:-}" == "slow" ]] && sleep 8 && echo "slow job finished" >>"$STUB_LOG"
 mkdir -p "$out/mutants.out"
 echo '{"caught":3,"missed":1,"timeout":0,"unviable":1,"total_mutants":5}' >"$out/mutants.out/outcomes.json"
 # As the real tool: the outcomes so far are on disk when it crashes.
@@ -95,7 +96,7 @@ check_unchanged() {
   [[ "$(state)" == "$before" ]] || fail "the working tree changed"
 }
 
-echo "1/4 survivors: the run passes with one score for each tool"
+echo "1/5 survivors: the run passes with one score for each tool"
 run
 [[ "$RC" -eq 0 ]] || fail "a surviving mutant failed the run (rc=$RC)"
 # Stryker stub: 1 of 2. cargo stub: 3 of 4 in each shard.
@@ -110,7 +111,7 @@ grep -qE '^(none|5432)$' <<<"$ports" && fail "a job used the development databas
 check_unchanged
 echo "  ok"
 
-echo "2/4 tool error: the run fails; the other tool keeps its score"
+echo "2/5 tool error: the run fails; the other tool keeps its score"
 run STUB_STRYKER=crash
 [[ "$RC" -ne 0 ]] || fail "a Stryker crash did not fail the run"
 grep -q 'Score: 75.0%' "$OUT/summary.md" || fail "the cargo-mutants score is missing"
@@ -132,22 +133,36 @@ start_slow() {
   fail "the slow run did not start"
 }
 
-echo "3/4 second start: it exits with a message; the first run finishes"
+echo "3/5 second start: it exits with a message; the first run finishes"
 start_slow
 if "$REPO/scripts/mutation.sh" >"$TMP/run.out" 2>&1; then fail "the second start passed"; fi
 grep -q 'already in progress' "$TMP/run.out" || fail "the second start gave no clear message"
 wait "$PID" || fail "the second start disturbed the first run"
+grep -q 'slow job finished' "$STUB_LOG" || fail "the slow jobs did not finish"
 grep -q 'Score: 75.0%' "$OUT/summary.md" || fail "the first run lost its score"
 check_unchanged
 echo "  ok"
 
-echo "4/4 stopped run: SIGTERM removes the containers and stops the tools"
+echo "4/5 stopped run: SIGTERM removes the containers and stops the tools"
 start_slow
 [[ -n "$(containers)" ]] || fail "the slow run has no containers"
 kill -TERM "$PID"
 if wait "$PID"; then fail "a stopped run passed"; fi
+grep -q 'slow job finished' "$STUB_LOG" && fail "the stopped run waited for its tools"
 check_unchanged
 run
 [[ "$RC" -eq 0 ]] || fail "the next run cannot start: a tool of the stopped run still holds the lock"
+echo "  ok"
+
+echo "5/5 changed remote: the run tests the main of the new origin"
+git clone -q "$TMP/origin" "$TMP/origin2"
+echo "main2" >"$TMP/origin2/marker"
+git -C "$TMP/origin2" commit -qam main2
+git -C "$REPO" remote set-url origin "$TMP/origin2"
+before="$(state)"
+run
+[[ "$RC" -eq 0 ]] || fail "the run failed after a remote change (rc=$RC)"
+grep -q 'in=main2' "$STUB_LOG" || fail "the run tested the main of the old origin"
+check_unchanged
 echo "  ok"
 echo "PASS"

@@ -13,13 +13,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIR="$ROOT/.checkout/main"
 
+origin="$(git -C "$ROOT" remote get-url origin)"
 if [[ ! -d "$DIR/.git" ]]; then
-  git clone --quiet --no-checkout "$(git -C "$ROOT" remote get-url origin)" "$DIR" >&2
+  git clone --quiet --no-checkout "$origin" "$DIR" >&2
 fi
 # The explicit paths matter: without them, git in a broken checkout finds the
 # repo above it, and `checkout --force` would change the working tree.
 checkout_git() { git --git-dir="$DIR/.git" --work-tree="$DIR" "$@" >&2; }
 cd "$DIR"
+# The working repo can have a new remote since the clone.
+checkout_git remote set-url origin "$origin"
 checkout_git fetch --quiet origin main
 checkout_git checkout --quiet --force --detach origin/main
 checkout_git clean --quiet -fd
