@@ -1,5 +1,6 @@
-# cargo-mutants config (#331, spec #343, ADR-0035): daily scheduled CI,
-# report-only, sharded with --shard k/n (one Postgres service per shard).
+# cargo-mutants config (#331, spec #343, ADR-0035): local
+# (`cgs mutation`), report-only, sharded with --shard k/n (one temporary
+# Postgres container per shard).
 
 # The same runner as `cgs test`. `-j1`: every DB test drops and recreates
 # `app_db`, so tests must not run in parallel.

@@ -1,24 +1,15 @@
 #!/usr/bin/env bash
 #
-# Mutation testing report (#331, spec #343, ADR-0035). Daily scheduled CI,
-# REPORT-ONLY for good: a surviving mutant never fails the run. A tool error
-# does, so a crash shows red.
+# Mutation testing steps and report (#331, spec #343, ADR-0035).
+# scripts/mutation.sh calls it. REPORT-ONLY for good: a surviving mutant never
+# fails a step. A tool error does.
 #
-#   scripts/mutation-report.sh stryker              # front-end, src (#343, #345)
-#   scripts/mutation-report.sh cargo-mutants <k/n>  # back-end, one shard
-#   scripts/mutation-report.sh cargo-mutants-total <dir>
-#                                                   # sum the shard outcomes in <dir>
-#
-# The score goes to the job summary ($GITHUB_STEP_SUMMARY) or, locally, to
-# stdout. The full reports stay on disk for the CI artifact:
-#   frontend/reports/mutation/  (index.html, mutation.json)
-#   backend/mutants.out/        (outcomes.json, caught/missed/timeout.txt)
+#   scripts/mutation-report.sh stryker <checkout> <out>              # front-end, src (#345)
+#   scripts/mutation-report.sh cargo-mutants <checkout> <out> <k/n>  # back-end, one shard
+#   scripts/mutation-report.sh total <out> <n>   # sum n shards; write <out>/summary.md
 #
 # Stryker runs in place (#319): run it only on a clean checkout.
 set -euo pipefail
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-out="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
 # Score = detected / (detected + undetected), as Stryker and cargo-mutants
 # define it. $1 = detected, $2 = undetected. Prints "n/a" when both are 0.
@@ -27,19 +18,23 @@ score() {
   if [[ "$total" -eq 0 ]]; then echo "n/a"; else awk -v d="$1" -v t="$total" 'BEGIN { printf "%.1f%%", 100 * d / t }'; fi
 }
 
+# $1 = checkout, $2 = output folder.
 stryker() {
-  cd "$ROOT/frontend"
+  local out="$2"
+  cd "$1/frontend"
   if [[ -n "$(git status --porcelain -- src)" ]]; then
     echo "mutation-report.sh: frontend/src has uncommitted changes; Stryker edits files in place." >&2
     exit 1
   fi
   # In-place mode can leave its per-worker setup files behind (#319).
-  trap 'rm -f "$ROOT"/frontend/stryker-setup-*.js' EXIT
+  trap 'rm -f stryker-setup-*.js' EXIT
   local rc=0
-  node_modules/.bin/stryker run || rc=$?
+  rm -rf reports/mutation
+  # Fewer workers than the default (cores - 1): the back-end jobs run beside it.
+  node_modules/.bin/stryker run --concurrency 5 || rc=$?
   local json="reports/mutation/mutation.json"
   if [[ "$rc" -ne 0 || ! -s "$json" ]]; then
-    echo "::error::Stryker failed (exit $rc) or wrote no report." >&2
+    echo "mutation-report.sh: Stryker failed (exit $rc) or wrote no report." >&2
     exit 1
   fi
   # Status counts over every mutant in every file.
@@ -60,48 +55,59 @@ stryker() {
     echo "| --- | ---: |"
     sed -E 's/^([^=]+)=([0-9]+)$/| \1 | \2 |/' <<<"$counts"
     echo
-    echo "Full report: the \`stryker-report\` artifact (\`index.html\`)."
-  } >>"$out"
+    echo "Full report: \`stryker/index.html\`."
+  } >"$out/stryker.md"
+  cp -R reports/mutation "$out/stryker"
 }
 
-# One shard. $1 = k/n. cargo-mutants exits 0 (all caught), 2 (missed
-# mutants) or 3 (timeouts): each one is a report. Any other code (1 usage,
-# 4 baseline failed, 70 software error) is a tool error.
+# One shard. $1 = checkout, $2 = output folder, $3 = k/n. cargo-mutants exits 0
+# (all caught), 2 (missed mutants) or 3 (timeouts): each one is a report. Any
+# other code (1 usage, 4 baseline failed, 70 software error) is a tool error.
 cargo_mutants() {
-  local shard="$1"
-  cd "$ROOT/backend"
-  local rc=0
-  cargo mutants --shard "$shard" --sharding round-robin --output . || rc=$?
-  local json="mutants.out/outcomes.json"
-  if [[ ! "$rc" =~ ^(0|2|3)$ || ! -s "$json" ]]; then
-    echo "::error::cargo-mutants failed (exit $rc) or wrote no report." >&2
+  local dir="$2/cargo-mutants/shard-${3%/*}" rc=0
+  mkdir -p "$dir"
+  cd "$1/backend"
+  cargo mutants --shard "$3" --sharding round-robin --output "$dir" || rc=$?
+  if [[ ! "$rc" =~ ^(0|2|3)$ || ! -s "$dir/mutants.out/outcomes.json" ]]; then
+    echo "mutation-report.sh: cargo-mutants failed (exit $rc) or wrote no report." >&2
+    # cargo-mutants writes the file during the run: a crash leaves a partial score.
+    rm -f "$dir/mutants.out/outcomes.json"
     exit 1
   fi
-  {
-    echo "## cargo-mutants shard $shard"
-    echo
-    jq -r '"caught \(.caught) · missed \(.missed) · timeout \(.timeout) · unviable \(.unviable) · total \(.total_mutants)"' "$json"
-  } >>"$out"
 }
 
-# Sum every shard's outcomes.json under $1 (the downloaded artifacts).
-cargo_mutants_total() {
-  local dir="$1" f
+# $1 = output folder, $2 = shard count. A missing report is a tool error, but
+# the scores that exist still go to the summary.
+total() {
+  local dir="$1/cargo-mutants" out="$1/summary.md" failed=0 f
   local files=()
   # A read loop, not `mapfile`: macOS ships bash 3.2.
   while IFS= read -r f; do files+=("$f"); done < <(find "$dir" -name outcomes.json)
-  if [[ "${#files[@]}" -eq 0 ]]; then
-    echo "::error::no cargo-mutants outcomes.json under $dir." >&2
-    exit 1
+  if [[ -f "$1/stryker.md" ]]; then
+    { cat "$1/stryker.md"; echo; } >"$out"
+  else
+    echo "No Stryker score: Stryker failed." >"$out"
+    failed=1
   fi
-  # SHARDS is set by the workflow. A missing shard (crash, timeout) is a warning.
-  if [[ -n "${SHARDS:-}" && "${#files[@]}" -ne "$SHARDS" ]]; then
-    echo "::warning::only ${#files[@]} of $SHARDS cargo-mutants shards wrote outcomes." >&2
+  if [[ "${#files[@]}" -ne "$2" ]]; then
+    # A partial sum is not the score.
+    echo "No cargo-mutants score: only ${#files[@]} of $2 shards wrote outcomes." >>"$out"
+    failed=1
+  else
+    cargo_mutants_total "$dir" "$out" "${files[@]}"
   fi
+  cat "$out"
+  return "$failed"
+}
+
+# $1 = shards folder, $2 = summary file, then each outcomes.json.
+cargo_mutants_total() {
+  local dir="$1" out="$2"
+  shift 2
   local sums caught missed timeout unviable total
   sums="$(jq -s '{caught: (map(.caught) | add), missed: (map(.missed) | add),
     timeout: (map(.timeout) | add), unviable: (map(.unviable) | add),
-    total: (map(.total_mutants) | add)}' "${files[@]}")"
+    total: (map(.total_mutants) | add)}' "$@")"
   caught="$(jq .caught <<<"$sums")" missed="$(jq .missed <<<"$sums")"
   timeout="$(jq .timeout <<<"$sums")" unviable="$(jq .unviable <<<"$sums")"
   total="$(jq .total <<<"$sums")"
@@ -109,7 +115,7 @@ cargo_mutants_total() {
     echo "## cargo-mutants mutation score (back-end)"
     echo
     echo "**Score: $(score $((caught + timeout)) "$missed")** — report-only (ADR-0035)." \
-      "${#files[@]} shards; unviable mutants do not count."
+      "$# shards; unviable mutants do not count."
     echo
     echo "| Outcome | Count |"
     echo "| --- | ---: |"
@@ -127,16 +133,17 @@ cargo_mutants_total() {
     echo
     echo "</details>"
     echo
-    echo "Full outcomes: the \`cargo-mutants-shard-*\` artifacts."
+    echo "Full outcomes: \`cargo-mutants/shard-*/mutants.out/\`."
   } >>"$out"
 }
 
-case "${1:-}" in
-  stryker) stryker ;;
-  cargo-mutants) cargo_mutants "${2:?usage: cargo-mutants <k/n>}" ;;
-  cargo-mutants-total) cargo_mutants_total "${2:?usage: cargo-mutants-total <dir>}" ;;
-  *)
-    echo "usage: scripts/mutation-report.sh <stryker|cargo-mutants <k/n>|cargo-mutants-total <dir>>" >&2
-    exit 2
-    ;;
+usage() {
+  echo "usage: scripts/mutation-report.sh <stryker <checkout> <out>|cargo-mutants <checkout> <out> <k/n>|total <out> <n>>" >&2
+  exit 2
+}
+case "${1:-}:$#" in
+  stryker:3) stryker "$2" "$3" ;;
+  cargo-mutants:4) cargo_mutants "$2" "$3" "$4" ;;
+  total:3) total "$2" "$3" ;;
+  *) usage ;;
 esac

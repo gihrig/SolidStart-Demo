@@ -58,9 +58,9 @@ for each one in the inventory:
 - **Brittle e2e selectors.** `nth()`, raw CSS locators where a role query
   works. A raw locator that scopes a role query, or that measures style on
   purpose, is fine.
-- **Weak tests.** Code with surviving mutants in the daily Stryker or
-  cargo-mutants report. Add or sharpen an assertion; do not add a reasonless
-  skip.
+- **Weak tests.** Code with surviving mutants in the Stryker or
+  cargo-mutants report (`cgs mutation`, `reports/mutation/`). Add or sharpen
+  an assertion; do not add a reasonless skip.
 - **Slow tests.** A test much slower than its neighbors. Find the wait or
   setup that costs the time; do not change the runner thresholds.
 

@@ -36,7 +36,7 @@ dev = { command = "(cd frontend && vpx concurrently -k -n backend,frontend,edge 
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "Back-end unused deps + complexity report (cargo-fallow; report-only; needs fallow:install)" }
 "fallow:install" = { command = "./scripts/fallow-install.sh fallow && ./scripts/fallow-install.sh cargo-fallow", info = "Install pinned, checksum-verified fallow + cargo-fallow to ~/.local/bin (must be on PATH)" }
 grype = { command = "./scripts/grype-show.sh", info = "Show all vulnerabilities listed and not listed in /vex.openvex.json" }
-"mutation:queue-wait" = { command = "./scripts/mutation-queue-wait.sh", info = "Queue wait of other CI jobs that started during a Mutation run (gh api; -e MUTATION_RUN=<run-id>, default: latest)" }
+mutation = { command = "./scripts/mutation.sh", info = "Mutation tests of main in a separate checkout: Stryker + cargo-mutants (report-only; needs Docker; report: reports/mutation/summary.md)" }
 sbom = { command = "./scripts/sbom.sh write", info = "Regenerate the project-wide CycloneDX SBOM at /sbom.cdx.json (syft + normalize)" }
 "sbom:check" = { command = "./scripts/sbom.sh check", info = "Verify /sbom.cdx.json is current (CI drift guard)" }
 scan = { command = "./scripts/grype-scan.sh", info = "Grype scan /sbom; Show vulnerabilities new to vex; fail on high/critical vulnerabilities" }
