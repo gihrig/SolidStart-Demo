@@ -8,7 +8,7 @@
 #
 # Both tools exit 0 when clean, 1 on findings, and 2 on an error (bad config,
 # unreadable manifest). This script passes on 0 or 1 and fails on any other
-# code, so a crash shows red, as in the cargo-udeps job.
+# code, so a crash shows red.
 #
 # In CI ($GITHUB_STEP_SUMMARY set) the report goes to the job summary. Locally
 # it goes to stdout. Install the pinned tools with scripts/fallow-install.sh.

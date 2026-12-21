@@ -96,7 +96,8 @@ binary.
 
 | Command         | Crate           | Role              | What it does                                      |
 | --------------- | --------------- | ----------------- | ------------------------------------------------- |
-| `cgs udeps`     | cargo-udeps     | report            | List unused dependencies (needs nightly).         |
+| `cgs fallow:be` | cargo-fallow    | report            | List unused dependencies and complex functions    |
+|                 |                 |                   | (run from the repo root).                         |
 | `cgs geiger`    | cargo-geiger    | report            | Count `unsafe` code in `web-server` and its deps. |
 | `cgs release`   | cargo-auditable | build integration | Build the release binary with the embedded list   |
 |                 |                 |                   | (does not gate).                                  |
@@ -119,7 +120,7 @@ Five surfaces run the scans. Each surface has a clear job.
    pull request: `gitleaks`, `zizmor`, `sbom-drift`, `grype-scan`,
    `cargo-audit`, `cargo-deny`, and `cargo-auditable`. `cargo-auditable` blocks
    the merge if the release binary lacks its embedded dependency list, but never
-   on an advisory. The report-only jobs `cargo-udeps` and `cargo-geiger` also
+   on an advisory. The report-only jobs `cargo-fallow` and `cargo-geiger` also
    run, but never block the merge.
 5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
    and `grype-scan`. A newly disclosed advisory can trip an unchanged lockfile,

@@ -43,9 +43,14 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   - `cargo-deny` gates on licenses, bans and sources.
   - `cargo-auditable` embeds the dependency list in each release binary, so
     `cargo audit bin` can audit a shipped binary.
-  - `cargo-udeps` and `cargo-geiger` report only. udeps needs nightly and can
-    give false positives. geiger counts `unsafe` in dependencies, which the
-    project does not control; the workspace forbids `unsafe` in its own code.
+  - `cargo-fallow` and `cargo-geiger` report only. cargo-fallow lists unused
+    dependencies. geiger counts `unsafe` in dependencies, which the project does
+    not control; the workspace forbids `unsafe` in its own code.
+  - cargo-fallow replaced `cargo-udeps` (#341). It found 7 unused dependencies in
+    `backend/`, and a build confirmed all 7; cargo-udeps found none of them. It
+    also runs on stable Rust, but cargo-udeps needs nightly. The accepted risk:
+    cargo-fallow is 0.x with one maintainer, so its output can change. It only
+    reports, and `scripts/fallow-install.sh` pins its version and checksum.
 - **The scan runs in four places.**
   1. `cgs scan`, by hand.
   2. A pre-push hook. It scans the committed SBOM of each pushed ref with the

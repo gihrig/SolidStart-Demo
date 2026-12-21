@@ -209,9 +209,9 @@ These Rust security crates are wired in (ADR-0022; `cgs` recipe + CI job each).
   (`cgs audit`; also runs on a daily schedule). Ignore-list: `.cargo/audit.toml`.
 - [cargo-deny](https://crates.io/crates/cargo-deny) — license / bans / sources
   policy **gate** (`cgs deny`). Policy: `deny.toml`.
-- [cargo-udeps](https://crates.io/crates/cargo-udeps) — unused-dependency
-  **report** (`cgs udeps`; needs nightly). Report-only: nightly output drifts and
-  findings can be false positives.
+- [cargo-fallow](https://crates.io/crates/cargo-fallow) — unused-dependency and
+  complexity **report** (`cgs fallow:be` from the repo root; install it with
+  `cgs fallow:install`).
 - [cargo-auditable](https://crates.io/crates/cargo-auditable) — embeds the
   dependency list in the release binary (**build integration**). `cgs release`
   and `cgs start` wrap it; `cgs auditable` builds and reads the list back.

@@ -19,6 +19,5 @@ release = { command = "cargo auditable build --release", info = "Build in releas
 start = { command = "cargo auditable run -p web-server --release", info = "Build release /w dependency list; run web-server (requires Postgres)" }
 test = { command = "cargo nextest run -j1", env = { RUST_LOG = "warn" }, info = "Run back-end tests (cargo nextest run -j1)" }
 "test:watch" = { command = "cargo watch -q -c -x 'nextest run -j1'", env = { RUST_LOG = "warn" }, info = "Run back-end tests in watch mode (cargo watch + nextest)" }
-udeps = { command = "cargo +nightly udeps --workspace --all-targets", info = "Unused-dependency report (requires nightly; report-only, no CI gate)" }
 update = { command = "cargo update", info = "Update dependencies (Cargo.lock)" }
 upgrade = { command = "rustup update", info = "Update the Rust toolchain" }
