@@ -77,11 +77,11 @@ first time the code changes.
 These tools check the whole repo. ADR-0035 says when each tool runs and
 whether it blocks.
 
-| Rule                                      | Tool                  | Config                    |
-| ----------------------------------------- | --------------------- | ------------------------- |
-| No high or critical vulnerability         | grype (`cgs scan`)    | `scripts/grype-scan.sh`   |
-| No secret in the tree or a new commit     | `cgs gitleaks`        | `scripts/gitleaks.sh`     |
-| No insecure GitHub workflow               | zizmor (`cgs zizmor`) | `scripts/zizmor.sh`       |
-| The SBOM matches the lockfiles            | `cgs sbom:check`      | `scripts/sbom.sh`         |
-| Each VEX statement matches a finding      | `cgs vex:check`       | `scripts/vex-check.sh`    |
-| The ADR index matches the ADR files       | `cgs adr:index:check` | `scripts/adr-index.sh`    |
+| Rule                                  | Tool                  | Config                  |
+| ------------------------------------- | --------------------- | ----------------------- |
+| No high or critical vulnerability     | grype (`cgs scan`)    | `scripts/grype-scan.sh` |
+| No secret in the tree or a new commit | `cgs gitleaks`        | `scripts/gitleaks.sh`   |
+| No insecure GitHub workflow           | `cgs zizmor`          | `scripts/zizmor.sh`     |
+| The SBOM matches the lockfiles        | `cgs sbom:check`      | `scripts/sbom.sh`       |
+| Each VEX statement matches a finding  | `cgs vex:check`       | `scripts/vex-check.sh`  |
+| The ADR index matches the ADR files   | `cgs adr:index:check` | `scripts/adr-index.sh`  |
