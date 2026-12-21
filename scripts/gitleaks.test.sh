@@ -8,8 +8,10 @@
 #   3. History      — a secret added in one commit and removed in the next fails
 #                     the scan: it is still in the pushed commits.
 #   4. Tree         — a secret in the tree but not in the range fails the scan.
-#   5. Clean        — a clean tree and range pass.
-#   6. Tool error   — a bad range fails. gitleaks itself exits 0 there.
+#   5. Merge        — a secret added in a merge commit and removed in the next
+#                     fails the scan. git log hides merge changes by default.
+#   6. Clean        — a clean tree and range pass.
+#   7. Tool error   — a bad range fails. gitleaks itself exits 0 there.
 #
 # A fail-case asserts the rule id, not only the exit code, so a broken run
 # cannot pass as a detection.
@@ -50,7 +52,7 @@ echo "clean" >a.txt
 commit base
 base="$(git rev-parse HEAD)"
 
-echo "1/6 hook blocks: a staged secret must fail the commit"
+echo "1/7 hook blocks: a staged secret must fail the commit"
 echo "token = \"$FAKE\"" >leak.txt
 git add leak.txt
 run hooked_commit leak
@@ -60,7 +62,7 @@ grep -qF "$FAKE" <<<"$REPORT" && fail "the report shows the secret"
 [[ "$(git rev-parse HEAD)" == "$base" ]] || fail "the commit landed"
 echo "  ok — commit blocked, secret redacted"
 
-echo "2/6 hook passes: a clean commit must pass and still run vp staged"
+echo "2/7 hook passes: a clean commit must pass and still run vp staged"
 git rm -q --cached leak.txt
 rm leak.txt
 echo "more" >>a.txt
@@ -69,7 +71,7 @@ run hooked_commit clean
 [[ "$RC" -eq 0 ]] && grep -q "stub vp: staged" <<<"$REPORT" || fail "a clean commit did not pass"
 echo "  ok — clean commit passes, vp staged runs"
 
-echo "3/6 history: a secret that a later commit removes must fail the scan"
+echo "3/7 history: a secret that a later commit removes must fail the scan"
 clean="$(git rev-parse HEAD)"
 echo "token = \"$FAKE\"" >leak.txt
 commit "add leak"
@@ -80,19 +82,35 @@ run "$GATE" scan "$clean..HEAD"
 [[ "$RC" -ne 0 ]] && grep -q "github-pat" <<<"$REPORT" || fail "a secret in the pushed commits passed"
 echo "  ok — secret found in the commits"
 
-echo "4/6 tree: a secret outside the range must fail the scan"
+echo "4/7 tree: a secret outside the range must fail the scan"
 git checkout -q "$leak"
 run "$GATE" scan "HEAD..HEAD"
 [[ "$RC" -ne 0 ]] && grep -q "github-pat" <<<"$REPORT" || fail "a secret in the tree passed"
 echo "  ok — secret found in the tree"
 
-echo "5/6 clean: a clean tree and range must pass"
+echo "5/7 merge: a secret that only a merge commit adds must fail the scan"
+git checkout -q -b side "$clean"
+echo "side" >side.txt
+commit side
+git checkout -q -b trunk "$clean"
+echo "trunk" >trunk.txt
+commit trunk
+git merge -q --no-ff --no-commit side
+echo "token = \"$FAKE\"" >leak.txt
+commit "merge side"
+git rm -q leak.txt
+commit "remove leak"
+run "$GATE" scan "$clean..HEAD"
+[[ "$RC" -ne 0 ]] && grep -q "github-pat" <<<"$REPORT" || fail "a secret in a merge commit passed"
+echo "  ok — secret found in the merge commit"
+
+echo "6/7 clean: a clean tree and range must pass"
 git checkout -q "$clean"
 run "$GATE" scan "$base..HEAD"
 [[ "$RC" -eq 0 ]] || fail "a clean repo tripped the gate"
 echo "  ok — clean repo passes"
 
-echo "6/6 tool error: a bad range must fail"
+echo "7/7 tool error: a bad range must fail"
 run "$GATE" scan "no-such-ref..HEAD"
 [[ "$RC" -ne 0 ]] || fail "a bad range passed"
 echo "  ok — bad range fails"

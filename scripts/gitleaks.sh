@@ -9,7 +9,7 @@
 #                                     # (CI; `cgs gitleaks` uses origin/main..HEAD)
 #
 # The range catches a secret that a later commit removes. The tree catches a
-# secret that no range shows, such as one added in a merge commit.
+# secret that is older than the range.
 #
 # To accept a value that is not a secret, end its line with a comment that
 # holds `gitleaks:allow` and the reason.
@@ -56,5 +56,6 @@ else
   echo "gitleaks.sh: tree of HEAD"
   (cd "$tree" && scan dir .)
   echo "gitleaks.sh: commits in $range"
-  scan git --log-opts="$range" .
+  # -m: git log hides the changes of a merge commit by default.
+  scan git --log-opts="-m $range" .
 fi
