@@ -57,6 +57,9 @@ Issues and PRDs live as GitHub issues on `gihrig/SolidStart-Demo`, managed via t
 
 Five canonical triage roles, each mapped to a like-named GitHub label. See `docs/agents/triage-labels.md`.
 
+Never put `needs-triage` on an issue that Claude creates. Before you create an
+issue, read "Issues that Claude creates" in `docs/agents/triage-labels.md`.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
