@@ -27,23 +27,23 @@ case "$tool" in
   gitleaks)
     version="$GITLEAKS_VERSION"
     case "$platform" in
-      Darwin-arm64)  asset=darwin_arm64 sha=b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5 ;;
-      Darwin-x86_64) asset=darwin_x64   sha=dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709 ;;
-      Linux-aarch64) asset=linux_arm64  sha=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;;
-      Linux-x86_64)  asset=linux_x64    sha=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;;
+      Darwin-arm64)  target=darwin_arm64 sha=b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5 ;;
+      Darwin-x86_64) target=darwin_x64   sha=dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709 ;;
+      Linux-aarch64) target=linux_arm64  sha=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;;
+      Linux-x86_64)  target=linux_x64    sha=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;;
     esac
-    asset="gitleaks_${version}_${asset:-}.tar.gz"
+    asset="gitleaks_${version}_${target:-}.tar.gz"
     url="https://github.com/gitleaks/gitleaks/releases/download/v$version/$asset"
     ;;
   zizmor)
     version="$ZIZMOR_VERSION"
     case "$platform" in
-      Darwin-arm64)  asset=aarch64-apple-darwin      sha=68516d45723aac36e9c87c47d56e8418009fcb919c6ceb44514d85b9d0c1c011 ;;
-      Darwin-x86_64) asset=x86_64-apple-darwin       sha=8b609d38243c6dd6ddd29bf93d02d886eb507383fe4735b1cde73e66e4de4f29 ;;
-      Linux-aarch64) asset=aarch64-unknown-linux-gnu sha=aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35 ;;
-      Linux-x86_64)  asset=x86_64-unknown-linux-gnu  sha=3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43 ;;
+      Darwin-arm64)  target=aarch64-apple-darwin      sha=68516d45723aac36e9c87c47d56e8418009fcb919c6ceb44514d85b9d0c1c011 ;;
+      Darwin-x86_64) target=x86_64-apple-darwin       sha=8b609d38243c6dd6ddd29bf93d02d886eb507383fe4735b1cde73e66e4de4f29 ;;
+      Linux-aarch64) target=aarch64-unknown-linux-gnu sha=aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35 ;;
+      Linux-x86_64)  target=x86_64-unknown-linux-gnu  sha=3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43 ;;
     esac
-    asset="zizmor-${asset:-}.tar.gz"
+    asset="zizmor-${target:-}.tar.gz"
     url="https://github.com/zizmorcore/zizmor/releases/download/v$version/$asset"
     ;;
   *)

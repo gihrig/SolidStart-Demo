@@ -320,9 +320,9 @@ jobs:
         run: ./scripts/pre-push-scan.test.sh
 
   # -- Secret gate (#438, ADR-0035): gitleaks scans the tree and each new
-  #    commit. HEAD^1 is the base branch on a PR (GitHub's merge commit) and the
-  #    previous main on a push, so HEAD^1..HEAD is what this change adds. Mirrors
-  #    `cgs gitleaks`. Pin: scripts/gate-tools.sh.
+  #    commit. BASE is the base branch on a PR (parent 1 of GitHub's merge
+  #    commit) and the previous main on a push. Mirrors `cgs gitleaks`. Pin:
+  #    scripts/gate-tools.sh.
   gitleaks:
     name: gitleaks (secrets in the tree and new commits)
     if: github.event_name != 'schedule'
@@ -334,7 +334,9 @@ jobs:
           fetch-depth: 0 # the range needs each commit of the PR
 
       - name: Scan the tree and the new commits
-        run: ./scripts/gitleaks.sh scan "HEAD^1..HEAD"
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: ./scripts/gitleaks.sh scan "$BASE..HEAD"
 
       # Proves the gate and the pre-commit hook: a planted secret fails both.
       - name: Prove gate behavior (hook / history / tree / clean / tool error)
