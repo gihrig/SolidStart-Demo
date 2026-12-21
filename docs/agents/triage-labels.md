@@ -15,14 +15,14 @@ When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the 
 ## Issues that Claude creates
 
 Wayfinder maps and tickets carry only `wayfinder:` labels. Each other issue gets
-`bug` or `enhancement`, plus one of these:
+`bug` or `enhancement`, plus the label from the first row that matches:
 
 | State of the work                   | Label                         |
 | ----------------------------------- | ----------------------------- |
-| Decisions settled, fits one session | `ready-for-agent`             |
-| Only a person can do it             | `ready-for-human`             |
-| Too large for one session           | `Umbrella`                    |
 | A decision is still open            | none; list the open questions |
+| Too large for one session           | `Umbrella`                    |
+| Only a person can do it             | `ready-for-human`             |
+| Decisions settled, fits one session | `ready-for-agent`             |
 
 Before you apply `ready-for-agent`, check the issue against the ADRs and its open
 dependencies. For an `Umbrella` issue, tell the maintainer to run `/to-tickets`.
