@@ -2,15 +2,30 @@
 
 The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.
 
-| Label in mattpocock/skills | Label in our tracker | Meaning                                  |
-| -------------------------- | -------------------- | ---------------------------------------- |
-| `needs-triage`             | `needs-triage`       | Maintainer needs to evaluate this issue  |
-| `needs-info`               | `needs-info`         | Waiting on reporter for more information |
-| `ready-for-agent`          | `ready-for-agent`    | Fully specified, ready for an AFK agent  |
-| `ready-for-human`          | `ready-for-human`    | Requires human action                    |
-| `wontfix`                  | `wontfix`            | Will not be actioned                     |
+| Label in mattpocock/skills | Label in our tracker | Meaning                                               |
+| -------------------------- | -------------------- | ----------------------------------------------------- |
+| `needs-triage`             | `needs-triage`       | Reported by someone else; maintainer must evaluate it |
+| `needs-info`               | `needs-info`         | Waiting on reporter for more information              |
+| `ready-for-agent`          | `ready-for-agent`    | Fully specified, ready for an AFK agent               |
+| `ready-for-human`          | `ready-for-human`    | Requires human action                                 |
+| `wontfix`                  | `wontfix`            | Will not be actioned                                  |
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+
+## Issues that Claude creates
+
+Wayfinder maps and tickets carry only `wayfinder:` labels. Each other issue gets
+`bug` or `enhancement`, plus one of these:
+
+| State of the work                   | Label                         |
+| ----------------------------------- | ----------------------------- |
+| Decisions settled, fits one session | `ready-for-agent`             |
+| Only a person can do it             | `ready-for-human`             |
+| Too large for one session           | `Umbrella`                    |
+| A decision is still open            | none; list the open questions |
+
+Before you apply `ready-for-agent`, check the issue against the ADRs and its open
+dependencies. For an `Umbrella` issue, tell the maintainer to run `/to-tickets`.
 
 ## Other labels
 
