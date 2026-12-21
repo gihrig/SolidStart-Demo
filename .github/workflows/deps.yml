@@ -142,6 +142,18 @@ jobs:
         working-directory: frontend
         run: vp build
 
+      # The PR skips ci.yml, so run its workflow and secret gates here (#438).
+      # They run last, on the exact files that the PR will hold. `git reset`
+      # leaves the commit to the create-pull-request step.
+      - name: Audit the workflows (fails on any finding)
+        run: ./scripts/zizmor.sh
+
+      - name: Scan the update for secrets
+        run: |
+          git add -A
+          ./scripts/gitleaks.sh staged
+          git reset -q
+
       # `bun update` above runs frontend/package.json's `prepare` (`vp config`),
       # which points core.hooksPath at the Vite+ hooks (pre-commit, pre-push).
       # The hooks are a local developer convenience; the security gate steps
@@ -167,7 +179,7 @@ jobs:
             - `/sbom.cdx.json` regenerated for the lockfile bumps
             - Full gate passed in the workflow: security (cargo audit
               --deny warnings, cargo deny check licenses bans sources,
-              grype --fail-on high, VEX check), back-end
+              grype --fail-on high, VEX check, zizmor, gitleaks), back-end
               fmt/clippy/build/nextest and front-end check/test/build. This PR
               was opened only because the gate was green.
             - Advisories published after this run are not covered. Before
