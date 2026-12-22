@@ -10,6 +10,7 @@
 #     3. Tool error     — a broken fallow config fails the run.
 #     4. Not installed  — a missing fallow fails the run.
 #     5. No report      — exit code 1 with no report fails the run.
+#     6. Old version    — a tool that is not the pinned version fails the run.
 #   backend:
 #     1. Planted dep    — an unused crate dependency added to lib-utils shows
 #        in the report, and the run passes.
@@ -17,6 +18,7 @@
 #     3. Tool error     — a broken Cargo.toml fails the run.
 #     4. Not installed  — cargo without cargo-fallow fails the run.
 #     5. No report      — exit code 1 with no report fails the run.
+#     6. Old version    — a tool that is not the pinned version fails the run.
 #
 # Each plant edits a real file, so the config and the wiring are both tested.
 # The trap puts back each saved file, and a final `cmp` proves the restore.
@@ -55,19 +57,30 @@ run_report_not_installed() {
   PATH="$(dirname "$(rustup which cargo)"):/usr/bin:/bin" CARGO_HOME="$SAVE/bare" run_report "$1"
 }
 
-# $1 = side, $2 = command. As run_report, but the command exits 1 with no
-# report. Exit code 1 also means "findings", so the code alone is not proof.
+# $1 = side, $2 = command, $3 = the version line it prints. As run_report, but
+# the command exits 1 with no report. Exit code 1 also means "findings", so the
+# code alone is not proof.
 run_report_no_output() {
   mkdir -p "$SAVE/stub"
-  printf '#!/bin/sh\necho "error: planted crash" >&2\nexit 1\n' >"$SAVE/stub/$2"
+  cat >"$SAVE/stub/$2" <<'STUB'
+#!/bin/sh
+case "$*" in *--version) echo "$STUB_VERSION"; exit 0 ;; esac
+echo "error: planted crash" >&2
+exit 1
+STUB
   chmod +x "$SAVE/stub/$2"
-  PATH="$SAVE/stub:$PATH" run_report "$1"
+  STUB_VERSION="$3" PATH="$SAVE/stub:$PATH" run_report "$1"
 }
 
 # The run failed because the report script saw a tool failure, not for another
 # reason. $1 = the failure message.
 tool_failed() {
   [[ "$RC" -ne 0 ]] && grep -q "the tool failed or wrote no report" "$SAVE/log" || fail "$1"
+}
+
+# The run failed because the pinned version is not installed.
+wrong_version() {
+  [[ "$RC" -ne 0 ]] && grep -q "cgs fallow:install" "$SAVE/log" || fail "$1"
 }
 
 fail() { echo "FAIL: $1 (rc=$RC)." >&2; echo "$SUMMARY" >&2; cat "$SAVE/log" >&2; exit 1; }
@@ -77,7 +90,7 @@ case "$side" in
     # The report row's cyclomatic cell is bold when it is over the limit.
     complex_plant() { grep -qE '`zzComplexPlant` \| [a-z]+ \| \*\*[0-9]+\*\*' <<<"$SUMMARY"; }
 
-    echo "1/5 planted export and complex function: must show in the report; the run passes"
+    echo "1/6 planted export and complex function: must show in the report; the run passes"
     printf '\nexport const zzFallowPlant = 1;\n' >>"$FE_MODULE"
     # 21 branches: cyclomatic 22, over maxCyclomatic 20. `void` keeps it used.
     {
@@ -92,35 +105,40 @@ case "$side" in
     complex_plant || fail "the planted complex function is not in the report"
     echo "  ok — zzFallowPlant and zzComplexPlant reported, run green"
 
-    echo "2/5 clean: the real tree passes; the planted names are gone"
+    echo "2/6 clean: the real tree passes; the planted names are gone"
     run_report frontend
     [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
     ! grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export leaked into the clean run"
     ! complex_plant || fail "the planted complex function leaked into the clean run"
     echo "  ok — clean tree passes"
 
-    echo "3/5 tool error: a broken fallow config must fail the run"
+    echo "3/6 tool error: a broken fallow config must fail the run"
     echo "{ not json" >"$FE_CONFIG"
     run_report frontend
     restore
     tool_failed "a broken config did not fail the run"
     echo "  ok — tool error fails the run"
 
-    echo "4/5 not installed: a missing fallow must fail the run"
+    echo "4/6 not installed: a missing fallow must fail the run"
     run_report_not_installed frontend
-    tool_failed "a missing fallow did not fail the run"
+    wrong_version "a missing fallow did not fail the run"
     echo "  ok — missing tool fails the run"
 
-    echo "5/5 no report: exit code 1 with no report must fail the run"
-    run_report_no_output frontend fallow
+    echo "5/6 no report: exit code 1 with no report must fail the run"
+    run_report_no_output frontend fallow "$(fallow --version)"
     tool_failed "exit code 1 with no report did not fail the run"
     echo "  ok — no report fails the run"
+
+    echo "6/6 old version: a fallow that is not the pinned version must fail the run"
+    run_report_no_output frontend fallow "fallow 0.0.1"
+    wrong_version "an old fallow did not fail the run"
+    echo "  ok — old version fails the run"
     ;;
   backend)
     # `grep -A3` reads only the lib-utils block of the unused-dependency list.
     planted_dep() { grep -A3 "lib-utils/Cargo.toml" <<<"$SUMMARY" | grep -q "tokio"; }
 
-    echo "1/5 planted dep: must show in the report; the run passes"
+    echo "1/6 planted dep: must show in the report; the run passes"
     sed -i.bak '/^\[dependencies\]$/a\
 tokio = { workspace = true }
 ' "$BE_MANIFEST" && rm -f "$BE_MANIFEST.bak"
@@ -130,28 +148,33 @@ tokio = { workspace = true }
     planted_dep || fail "the planted lib-utils dependency is not in the report"
     echo "  ok — lib-utils tokio reported, run green"
 
-    echo "2/5 clean: the real tree passes; the planted dep is gone"
+    echo "2/6 clean: the real tree passes; the planted dep is gone"
     run_report backend
     [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
     ! planted_dep || fail "the planted dependency leaked into the clean run"
     echo "  ok — clean tree passes"
 
-    echo "3/5 tool error: a broken Cargo.toml must fail the run"
+    echo "3/6 tool error: a broken Cargo.toml must fail the run"
     echo "not toml" >"$BE_MANIFEST"
     run_report backend
     restore
     tool_failed "a broken Cargo.toml did not fail the run"
     echo "  ok — tool error fails the run"
 
-    echo "4/5 not installed: a missing cargo-fallow must fail the run"
+    echo "4/6 not installed: a missing cargo-fallow must fail the run"
     run_report_not_installed backend
-    tool_failed "a missing cargo-fallow did not fail the run"
+    wrong_version "a missing cargo-fallow did not fail the run"
     echo "  ok — missing tool fails the run"
 
-    echo "5/5 no report: exit code 1 with no report must fail the run"
-    run_report_no_output backend cargo
+    echo "5/6 no report: exit code 1 with no report must fail the run"
+    run_report_no_output backend cargo "$(cargo fallow --version)"
     tool_failed "exit code 1 with no report did not fail the run"
     echo "  ok — no report fails the run"
+
+    echo "6/6 old version: a cargo-fallow that is not the pinned version must fail the run"
+    run_report_no_output backend cargo "cargo-fallow 0.0.1"
+    wrong_version "an old cargo-fallow did not fail the run"
+    echo "  ok — old version fails the run"
     ;;
   *)
     echo "usage: scripts/fallow-report.test.sh <frontend|backend>" >&2

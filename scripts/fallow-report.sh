@@ -8,7 +8,8 @@
 #
 # Both tools exit 0 when clean, 1 on findings, and 2 on an error (bad config,
 # unreadable manifest). This script passes on 0 or 1 if the output holds the
-# report header, and fails otherwise. A tool that is not installed also fails.
+# report header, and fails otherwise. It also fails if the installed tool is not
+# the version that scripts/fallow-install.sh pins.
 #
 # Local only (#442). The report goes to stdout. Install the pinned tools with
 # scripts/fallow-install.sh. The front-end needs `bun install` first: fallow
@@ -18,6 +19,17 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 side="${1:-}"
 failed=0
+
+# $1 = the pin's variable in fallow-install.sh, $2 = tool name, rest = the
+# command that prints its version. Exits 1 if the pin is not installed.
+need_pin() {
+  local var="$1" tool="$2"; shift 2
+  local pin
+  pin="$(sed -n "s/^${var}=\"v\(.*\)\"\$/\1/p" "$ROOT/scripts/fallow-install.sh")"
+  [[ "$("$@" 2>/dev/null)" == "$tool $pin" ]] && return
+  echo "fallow-report.sh: needs $tool $pin on PATH: run \`cgs fallow:install\` from the repo root." >&2
+  exit 1
+}
 
 # $1 = report title, $2 = the report header (a regex), rest = the command.
 # Prints the report.
@@ -45,11 +57,13 @@ cargo_fallow_md() {
 
 case "$side" in
   frontend)
+    need_pin FALLOW_VERSION fallow fallow --version
     cd "$ROOT/frontend"
     report "fallow dead-code" "^## Fallow" fallow dead-code --format github-summary
     report "fallow health" "^## Fallow" fallow health --complexity --format github-summary
     ;;
   backend)
+    need_pin CARGO_FALLOW_VERSION cargo-fallow cargo fallow --version
     cd "$ROOT/backend"
     report "cargo fallow deps" "^cargo fallow " cargo_fallow_md "cargo-fallow: unused dependencies" \
       cargo fallow --only deps
