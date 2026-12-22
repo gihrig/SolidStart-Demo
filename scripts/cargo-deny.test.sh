@@ -33,7 +33,7 @@ MANIFEST="$ROOT/backend/Cargo.toml"
 # error). $1 = config path, rest = the checks to run. The `if` guards set -e.
 run_gate() {
   local cfg="$1"; shift
-  if REPORT="$(cargo deny --manifest-path "$MANIFEST" --config "$cfg" check "$@" 2>&1)"; then
+  if REPORT="$(cargo deny --locked --manifest-path "$MANIFEST" --config "$cfg" check "$@" 2>&1)"; then
     RC=0
   else
     RC=$?

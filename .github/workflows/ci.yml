@@ -244,8 +244,7 @@ jobs:
         working-directory: frontend
         run: bun install --frozen-lockfile
 
-      # Equivalent to `cgs sbom:check`; must run before the determinism test,
-      # which overwrites /sbom.cdx.json in the checkout.
+      # Equivalent to `cgs sbom:check`.
       - name: Verify /sbom.cdx.json is current
         run: ./scripts/gate.sh sbom
 
