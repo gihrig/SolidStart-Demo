@@ -43,7 +43,15 @@ each PR. They read the working tree. A finding does not fail the recipe. A tool
 that fails, writes no report or is not installed does.
 
 **Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
-gates. A gate never runs only at pre-push.
+gates. A gate never runs only at pre-push. It skips the back-end tests, because
+they take minutes and reset the development database. It skips `cargo audit`,
+because a push must not need the network. The checks read the working tree, so
+they run only if the push includes `HEAD`. grype reads the pushed SBOM.
+
+**One list of checks (#292).** `scripts/gate.sh` holds each check once. `cgs gate`
+runs them all, the pre-push hook runs the ones marked `fast`, and each CI check step
+except e2e runs one by name. A test fails if `ci.yml` and the list differ. The full gate also runs
+`audit:fe` and `test:e2e`, and fails if one of them fails; no CI job requires them. No check changes a tracked file.
 
 **No agent-time tier.** A tool that runs only inside an agent session is not a
 gate. Agents run `cgs check` before they finish, so a tool reaches them through
@@ -66,22 +74,26 @@ blocked merge does not help.
 
 ## Existing gates
 
-| Gate                                     | Tier                    | Enforcement |
-| ---------------------------------------- | ----------------------- | ----------- |
-| grype                                    | pre-push, PR CI, daily  | blocking    |
-| cargo-audit                              | PR CI, daily            | blocking    |
-| cargo-deny, cargo-auditable              | PR CI                   | blocking    |
-| gitleaks                                 | pre-commit, PR CI       | blocking    |
-| zizmor                                   | PR CI                   | blocking    |
-| front-end, back-end jobs                 | PR CI                   | blocking    |
-| bindings, ADR index, SBOM drift guards   | PR CI                   | blocking    |
-| depcruise guard                          | PR CI                   | blocking    |
-| e2e                                      | PR CI                   | report-only |
-| depcruise cycle report                   | PR CI                   | report-only |
-| Stryker, cargo-mutants                   | local run               | report-only |
-| cargo-geiger, fallow, cargo-fallow       | local run               | report-only |
-| CodeQL                                   | vendor (PR + weekly)    | report-only |
-| GitGuardian, Greptile, HeyDeer           | vendor (PR)             | report-only |
+| Gate                                   | Tier                        | Enforcement |
+| -------------------------------------- | --------------------------- | ----------- |
+| grype                                  | pre-push, PR CI, daily      | blocking    |
+| cargo-audit                            | PR CI, daily                | blocking    |
+| cargo-deny                             | pre-push, PR CI             | blocking    |
+| cargo-auditable                        | PR CI                       | blocking    |
+| gitleaks                               | pre-commit, pre-push, PR CI | blocking    |
+| zizmor                                 | pre-push, PR CI             | blocking    |
+| front-end, back-end checks and lints   | pre-push, PR CI             | blocking    |
+| front-end tests                        | pre-push, PR CI             | blocking    |
+| builds, back-end tests                 | PR CI                       | blocking    |
+| bindings, ADR index, SBOM drift guards | pre-push, PR CI             | blocking    |
+| depcruise guard                        | pre-push, PR CI             | blocking    |
+| audit:fe                               | local run                   | blocking    |
+| e2e                                    | PR CI                       | report-only |
+| depcruise cycle report                 | PR CI                       | report-only |
+| Stryker, cargo-mutants                 | local run                   | report-only |
+| cargo-geiger, fallow, cargo-fallow     | local run                   | report-only |
+| CodeQL                                 | vendor (PR + weekly)        | report-only |
+| GitGuardian, Greptile, HeyDeer         | vendor (PR)                 | report-only |
 
 ## Considered options
 

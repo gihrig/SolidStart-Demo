@@ -42,16 +42,14 @@ mutation = { command = "./scripts/mutation.sh", info = "       [Rep] Mutation te
 "adr:index:check" = { command = "./scripts/adr-index.sh check", info = "[Cor] Verify docs/adr/README.md is current (CI guard)" }
 check = { command = "(cd frontend && cgs check) && (cd backend && cgs check)", info = "          [Cor] Format + lint + type-check both. Front-end: vp check --fix; back-end: cargo fmt + clippy" }
 depcruise = { command = "./scripts/depcruise.sh guard && ./scripts/depcruise.sh report", info = "      [Cor] Front-end import-cycle check (dependency-cruiser; fails on 0 modules or swc missing/unused)" }
+gate = { command = "./scripts/gate.sh", info = "           [Cor] Full local gate: each CI check + audit:fe + e2e; changes no tracked file (needs Postgres)" }
 test = { command = "(cd frontend && cgs test) && (cd backend && cgs test)", info = "           [Cor] Run both test suites. Front-end: vp test; back-end: cargo nextest run -j1" }
 "test:e2e" = { command = "(cd frontend && cgs test:e2e)", info = "       [Cor] Run e2e tests (boots back-end + front-end; assumes Postgres is running)" }
 
 # --- Security ---
-# audit:fe calls `vpr audit` (not `cgs audit`) and swallows its non-zero: bun
-# audit exits 1 on any finding, which cargo-run would otherwise report as a
-# misleading "Script execution failed". bun already prints the finding. Use
-# audit:be for a real gate exit code.
-audit = { command = "((cd frontend && vpr audit) || true); (cd backend && cgs audit)", info = "          [Sec] Audit dependencies in both subtrees (front-end bun audit + back-end cargo-audit)" }
-"audit:fe" = { command = "(cd frontend && vpr audit) || true", info = "       [Sec] Audit front-end dependencies (bun audit; always exits 0, prints findings)" }
+# `audit` runs both sides, also when the first one fails, and fails if one fails.
+audit = { command = "rc=0; ./scripts/audit-fe.sh || rc=1; (cd backend && cgs audit) || rc=1; exit $rc", info = "          [Sec] Audit dependencies in both subtrees (front-end bun audit + back-end cargo-audit)" }
+"audit:fe" = { command = "./scripts/audit-fe.sh", info = "       [Sec] Audit front-end dependencies (bun audit; fails on a finding that VEX does not accept)" }
 "audit:be" = { command = "(cd backend && cgs audit)", info = "       [Sec] Audit back-end dependencies (cargo audit --deny warnings)" }
 gitleaks = { command = "./scripts/gitleaks.sh scan origin/main..HEAD", info = "       [Sec] Secret gate: scan HEAD's tree + commits after origin/main (pre-commit scans staged changes)" }
 grype = { command = "./scripts/grype-show.sh", info = "          [Sec] Show all vulnerabilities listed and not listed in /vex.openvex.json" }

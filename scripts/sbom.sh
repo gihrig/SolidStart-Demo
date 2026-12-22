@@ -7,6 +7,7 @@
 # mode and a `check` (CI drift-guard) mode.
 #
 #   scripts/sbom.sh write   # regenerate /sbom.cdx.json          (cgs sbom)
+#   scripts/sbom.sh write <path>   # write it to another file     (the test)
 #   scripts/sbom.sh check   # fail if /sbom.cdx.json is stale     (cgs sbom:check)
 #
 # The grype vulnerability gate (T2, #142/#144) scans the SBOM this writes.
@@ -53,7 +54,7 @@ set -euo pipefail
 
 # Resolve repo root from this script's location so it runs from any cwd.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SBOM="$ROOT/sbom.cdx.json"
+SBOM="${2:-$ROOT/sbom.cdx.json}"
 
 SYFT_VERSION="1.57.2"
 

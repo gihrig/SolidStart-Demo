@@ -8,6 +8,23 @@ A SolidJS front-end (`frontend/`) and a Rust/Axum back-end
 - Back-end guide: [`backend/README.md`](backend/README.md).
 - Command surface: run `cgs` at the repo root for the cross-cutting recipes.
 
+## The gate
+
+`cgs gate` runs every check that CI requires, plus `audit:fe` and `test:e2e`. It
+changes no tracked file. It runs all checks, prints the time of each one, and
+fails if a check fails. It needs Postgres (`cgs db`), the network, and free ports
+3000, 3443 and 8080. It resets the development database, as `cgs test` does.
+
+`scripts/gate.sh` holds the one list of checks. CI and the pre-push hook run
+checks from the same list.
+
+| Command                      | What it does                                      |
+| ---------------------------- | ------------------------------------------------- |
+| `cgs gate`                   | Run the full gate. Logs go to `reports/gate/`.    |
+| `scripts/gate.sh fast`       | Run only the fast checks of the pre-push hook.    |
+| `scripts/gate.sh <check>...` | Run only the named checks, and show their output. |
+| `scripts/gate.sh list`       | List the checks.                                  |
+
 ## Security scanning
 
 The project scans dependencies for known vulnerabilities and policy breaks
@@ -38,15 +55,13 @@ Each delegates into the subtree, so you never change directory.
 | Command        | What it does                                                              |
 | -------------- | ------------------------------------------------------------------------- |
 | `cgs audit`    | Audit both subtrees (front-end `bun audit`, then back-end `cargo-audit`). |
-| `cgs audit:fe` | Audit front-end dependencies (`bun audit`).                               |
+| `cgs audit:fe` | Audit front-end dependencies (`bun audit`, minus the VEX-accepted ones).  |
 | `cgs audit:be` | Audit back-end dependencies (`cargo audit --deny warnings`).              |
 
-**Exit-code note.** `bun audit` exits `1` on any finding, at any severity. The
-front-end recipes swallow that non-zero, so `cgs audit:fe` always exits `0` and
-prints the findings. This stops cargo-run from printing a misleading "Script
-execution failed" banner. `cgs audit` joins the two sides with `;`, so both
-always run; its exit code reflects only the back-end. Use `cgs audit:be` for a
-real gate exit code.
+**Exit-code note.** `bun audit` exits `1` on any finding, at any severity, and it
+reads no VEX file. `cgs audit:fe` ignores the findings that `/vex.openvex.json`
+marks `not_affected`, and fails on any other finding. `cgs audit` always runs both
+sides, and fails if one side fails.
 
 A VEX file, `/vex.openvex.json`, records accepted or not-affected findings so
 the gate can pass. Maintain it with these recipes:
@@ -77,8 +92,8 @@ comment and the reason. If a real secret was pushed, revoke it.
 ### Front-end — run from `frontend/`
 
 The front-end has no front-end-only security recipe. Audit its dependencies with
-`cgs audit:fe` from the root (above), or `cgs audit` from `frontend/`. Both run
-`bun audit`. The global `grype` gate also covers the front-end dependencies
+`cgs audit:fe` from the root (above). From `frontend/`, `cgs audit` runs plain
+`bun audit`, which also fails on the accepted findings. The global `grype` gate also covers the front-end dependencies
 through the shared SBOM.
 
 ### Back-end — run from `backend/`
@@ -116,7 +131,9 @@ Five surfaces run the scans. Each surface has a clear job.
    Bypass in an emergency with `git commit --no-verify`; CI scans the commit again.
 3. **Pre-push.** A git hook (`frontend/.vite-hooks/pre-push`) runs the `grype`
    gate over the pushed SBOM before a push leaves the machine. It runs offline
-   and blocks a push on a high/critical finding. Bypass in an emergency with
+   and blocks a push on a high/critical finding. If the push includes `HEAD`, the
+   hook then runs the fast checks of `scripts/gate.sh` and blocks on a failure.
+   They take about 11 s, or about 55 s after a clean of the Rust build. Bypass in an emergency with
    `git push --no-verify`. This is a convenience gate; CI is the real gate.
 4. **PR.** GitHub Actions (`.github/workflows/ci.yml`) runs every gate on each
    pull request: `gitleaks`, `zizmor`, `sbom-drift`, `grype-scan`,

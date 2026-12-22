@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+#
+# Test for the gate recipe (scripts/gate.sh; #292, ADR-0035).
+#   1. All    — each check runs, also after a failure, and the failure fails the
+#               gate and shows its output.
+#   2. Fast   — `fast` runs only the fast checks.
+#   3. Named  — a named check runs alone; an unknown name fails.
+#   4. Clean  — passing checks pass.
+#   5. CI     — ci.yml runs each check that is not `local`, and no `local` one.
+#
+# Cases 1-4 replace the list of checks through GATE_CHECKS, so they are fast.
+#
+#   scripts/gate.test.sh
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GATE="$ROOT/scripts/gate.sh"
+CI="$ROOT/.github/workflows/ci.yml"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+export GATE_LOGS="$TMP/logs"
+
+# Run the gate over the list $1; the other arguments go to gate.sh. Each stub
+# check writes its name to $TMP/ran. Sets REPORT, RC and RAN.
+run_gate() {
+  local list="$1"
+  shift
+  : >"$TMP/ran"
+  if REPORT="$(GATE_CHECKS="$list" "$GATE" "$@" 2>&1)"; then RC=0; else RC=$?; fi
+  RAN="$(tr '\n' ' ' <"$TMP/ran")"
+}
+fail() { echo "FAIL: $1 (rc=$RC, ran: $RAN)." >&2; echo "$REPORT" >&2; exit 1; }
+
+BAD="one   fast  echo one >>$TMP/ran
+two   ci    echo two >>$TMP/ran; echo reason-for-two; exit 3
+three local echo three >>$TMP/ran"
+
+echo "1/5 all: each check must run, and one failure must fail the gate"
+run_gate "$BAD"
+[[ "$RC" -ne 0 && "$RAN" == "one two three " ]] || fail "the gate did not run each check and fail"
+[[ "$REPORT" == *reason-for-two* && "$REPORT" == *"failed: two"* ]] || fail "the failure is not shown"
+echo "  ok — all checks run, the failure is shown"
+
+echo "2/5 fast: only the fast checks must run"
+run_gate "$BAD" fast
+[[ "$RC" -eq 0 && "$RAN" == "one " ]] || fail "'fast' ran the wrong checks"
+echo "  ok — only the fast check runs"
+
+echo "3/5 named: a named check must run alone, and an unknown name must fail"
+run_gate "$BAD" three
+[[ "$RC" -eq 0 && "$RAN" == "three " ]] || fail "a named check did not run alone"
+run_gate "$BAD" one typo
+[[ "$RC" -ne 0 && "$RAN" == "" ]] || fail "an unknown name passed"
+echo "  ok — a named check runs alone, an unknown name fails"
+
+echo "4/5 clean: passing checks must pass"
+run_gate "one fast echo one >>$TMP/ran"
+[[ "$RC" -eq 0 && "$RAN" == "one " ]] || fail "a clean gate failed"
+echo "  ok — a clean gate passes"
+
+echo "5/5 CI: ci.yml must run the same checks as the gate"
+"$GATE" list | awk '$2 != "local" { print $1 }' | sort >"$TMP/want"
+grep -v '^ *#' "$CI" | grep -oE 'scripts/gate\.sh [a-z -]+' | cut -d' ' -f2- | tr ' ' '\n' | sort >"$TMP/got" || true # no match: diff reports it
+diff "$TMP/want" "$TMP/got" >&2 || {
+  echo "FAIL: ci.yml (>) and scripts/gate.sh (<) list different checks." >&2
+  exit 1
+}
+echo "  ok — the lists match"
+
+echo "PASS"
