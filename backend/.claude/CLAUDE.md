@@ -46,8 +46,8 @@ in `backend/Scripts.toml` names its tool prerequisites (nightly, cargo-auditable
 - **ts-rs bindings are the front-end's source of truth**: the front-end imports
   them via a tsconfig `paths` alias into `crates/services/web-server/bindings/`
   (ADR-0010). After changing a `#[derive(TS)]` type, run `cgs bindings` to keep
-  them in step; CI enforces a bindings-drift guard (`cargo test export_bindings`,
-  then `git diff --exit-code`) in `.github/workflows/ci.yml`.
+  them in step; CI enforces a bindings-drift guard (`scripts/gate.sh bindings`:
+  `cargo test export_bindings` into a temporary folder, then `diff -r`).
   - **`.cargo/config.toml` `[env]` shapes the output**: `TS_RS_EXPORT_DIR` sets
     where the files go; `TS_RS_LARGE_INT = "number"` makes every `i64`/`u64`/
     `i128`/`u128` a `number`, not `bigint` (ADR-0027). Every `cargo` command reads
