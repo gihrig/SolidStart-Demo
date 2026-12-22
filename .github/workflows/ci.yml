@@ -3,9 +3,9 @@
 # change regenerates bindings and must re-run the front-end type-check. A
 # FE-only PR still runs the BE job, and vice-versa.
 #
-# Each check runs through scripts/gate.sh, the one list of checks (#292). To add
-# or change a check, edit that list; the gate-test check fails if this file and
-# the list differ.
+# Each check except e2e runs through scripts/gate.sh, the one list of checks
+# (#292). To add or change a check, edit that list; the gate-test check fails if
+# this file and the list differ.
 #
 # DB backend is Postgres only. The {turso, postgres} DB matrix and the SQLite
 # self-booting e2e (ADR-0010/#74 wording) belong to the Turso DB-swap track,
@@ -63,14 +63,7 @@ jobs:
       # cannot drop without notice. A bad read is the same in every workflow,
       # so one guard here covers each setup-bun step.
       - name: Verify bun matches packageManager
-        run: |
-          want="$(jq -er '.packageManager | sub("^bun@"; "")' package.json)"
-          got="$(bun --version)"
-          echo "packageManager: bun@$want; installed: bun $got"
-          if [[ "$got" != "$want" ]]; then
-            echo "::error::bun $got does not match packageManager bun@$want."
-            exit 1
-          fi
+        run: ../scripts/gate.sh bun-version
 
       # Pin Node: the `vp` launcher runs on Node (`#!/usr/bin/env node`), including
       # `prepare: vp config` during `bun install`. vite-plus 1.0 needs
@@ -208,14 +201,15 @@ jobs:
       - name: Verify docs/adr/README.md is current
         run: ./scripts/gate.sh adr-index
 
-      - name: Prove gate recipe behavior (all / fast / named / same list as CI)
-        run: ./scripts/gate.sh gate-test
-
       - name: Explain drift
         if: failure()
         run: |
           echo "::error::docs/adr/README.md lags the ADR files."
           echo "Run 'cgs adr:index' (from the repo root) and commit docs/adr/README.md."
+
+      # After the drift hint, so that a failure here does not print it.
+      - name: Prove gate recipe behavior (all / fast / named / same list as CI)
+        run: ./scripts/gate.sh gate-test
 
   # -- SBOM drift guard (ADR-0022, #138): regenerate the project-wide CycloneDX
   #    SBOM and fail if the committed /sbom.cdx.json lags the lockfiles. Mirrors

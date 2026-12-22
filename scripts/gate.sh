@@ -28,6 +28,8 @@ LOGS="${GATE_LOGS:-$ROOT/reports/gate}"
 #   ci     CI and the full gate.
 #   local  the full gate only.
 # `*-test` proves that its gate still catches a planted finding.
+# `--locked` stops cargo from rewriting a stale Cargo.lock. `cgs test:e2e` has no
+# such flag, so `cargo metadata` checks the lockfile before it.
 CHECKS="$(cat <<'LIST'
 gate-test        ci    ./scripts/gate.test.sh
 adr-index        fast  ./scripts/adr-index.sh check
@@ -51,6 +53,7 @@ deny-test        ci    ./scripts/cargo-deny.test.sh
 depcruise        fast  ./scripts/depcruise.sh guard
 depcruise-report ci    ./scripts/depcruise.sh report
 depcruise-test   ci    ./scripts/depcruise.test.sh
+bun-version      fast  want="$(jq -er .packageManager frontend/package.json)" && got="bun@$(bun --version)" && echo "want $want, got $got" && [[ "$got" == "$want" ]]
 fe-check         fast  cd frontend && vp check
 fe-lint-test     ci    ./scripts/test-lint.test.sh
 fe-test          fast  cd frontend && vp test
@@ -63,7 +66,7 @@ be-test          ci    cd backend && RUST_LOG=warn cargo nextest run --locked -j
 bindings         fast  cd backend && cargo test --locked export_bindings && diff -r crates/services/web-server/bindings "$TS_RS_EXPORT_DIR"
 auditable        ci    ./scripts/cargo-auditable-check.sh
 auditable-test   ci    ./scripts/cargo-auditable.test.sh
-e2e              local cd frontend && cgs test:e2e
+e2e              local (cd backend && cargo metadata --locked --format-version 1 >/dev/null) && cd frontend && cgs test:e2e
 LIST
 )"
 CHECKS="${GATE_CHECKS:-$CHECKS}"

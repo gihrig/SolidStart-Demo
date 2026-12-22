@@ -60,7 +60,7 @@ echo "  ok — a clean gate passes"
 
 echo "5/5 CI: ci.yml must run the same checks as the gate"
 "$GATE" list | awk '$2 != "local" { print $1 }' | sort >"$TMP/want"
-grep -oE 'scripts/gate\.sh [a-z -]+' "$CI" | cut -d' ' -f2- | tr ' ' '\n' | sort >"$TMP/got" || true # no match: diff reports it
+grep -v '^ *#' "$CI" | grep -oE 'scripts/gate\.sh [a-z -]+' | cut -d' ' -f2- | tr ' ' '\n' | sort >"$TMP/got" || true # no match: diff reports it
 diff "$TMP/want" "$TMP/got" >&2 || {
   echo "FAIL: ci.yml (>) and scripts/gate.sh (<) list different checks." >&2
   exit 1

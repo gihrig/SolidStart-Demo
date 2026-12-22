@@ -24,8 +24,8 @@ share one repo, `gihrig/SolidStart-Demo`.
   `package.json` stays the source of truth for the front-end scripts.
 - **One copy of the ts-rs bindings.** The back-end writes them to
   `backend/crates/services/web-server/bindings/`, and git tracks them. The
-  front-end reads them through a tsconfig `paths` alias. A CI drift guard runs
-  `cgs bindings` and `git diff --exit-code`.
+  front-end reads them through a tsconfig `paths` alias. A CI drift guard
+  generates them in a temporary folder and compares the two folders.
 - **Nested `.gitignore`.** The back-end `.gitignore` starts with `.*`. At the
   root, it would hide `.github`, `.vscode` and `.claude`.
 - **Split `CLAUDE.md`.** The root file holds the cross-cutting rules. Each

@@ -29,7 +29,7 @@ trap cleanup EXIT
 
 # Sets REPORT (stdout+stderr) and RC.
 run_clippy() {
-  if REPORT="$(cd "$BE" && cargo clippy -p lib-utils --tests -- -D warnings 2>&1)"; then
+  if REPORT="$(cd "$BE" && cargo clippy --locked -p lib-utils --tests -- -D warnings 2>&1)"; then
     RC=0
   else
     RC=$?

@@ -55,7 +55,7 @@ Each delegates into the subtree, so you never change directory.
 | Command        | What it does                                                              |
 | -------------- | ------------------------------------------------------------------------- |
 | `cgs audit`    | Audit both subtrees (front-end `bun audit`, then back-end `cargo-audit`). |
-| `cgs audit:fe` | Audit front-end dependencies (`bun audit`).                               |
+| `cgs audit:fe` | Audit front-end dependencies (`bun audit`, minus the VEX-accepted ones).  |
 | `cgs audit:be` | Audit back-end dependencies (`cargo audit --deny warnings`).              |
 
 **Exit-code note.** `bun audit` exits `1` on any finding, at any severity, and it

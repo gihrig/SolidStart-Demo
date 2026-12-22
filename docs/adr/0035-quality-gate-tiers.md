@@ -49,8 +49,8 @@ because a push must not need the network. The checks read the working tree, so
 they run only if the push includes `HEAD`. grype reads the pushed SBOM.
 
 **One list of checks (#292).** `scripts/gate.sh` holds each check once. `cgs gate`
-runs them all, the pre-push hook runs the ones marked `fast`, and each CI step runs
-one by name. A test fails if `ci.yml` and the list differ. The full gate also runs
+runs them all, the pre-push hook runs the ones marked `fast`, and each CI check step
+except e2e runs one by name. A test fails if `ci.yml` and the list differ. The full gate also runs
 `audit:fe` and `test:e2e`, and fails if one of them fails; no CI job requires them. No check changes a tracked file.
 
 **No agent-time tier.** A tool that runs only inside an agent session is not a
