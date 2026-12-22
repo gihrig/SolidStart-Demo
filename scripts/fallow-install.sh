@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Single pin for the dead-code and complexity tools (#332, #338, spec #343,
+# Single pin for the dead-code complexity and duplication tools (#332, #338, spec #343,
 # ADR-0035): `fallow` (front-end) and `cargo-fallow` (back-end). The
 # local `cgs fallow:*` recipes use the binaries this script installs, so an
 # upgrade changes this file only.
