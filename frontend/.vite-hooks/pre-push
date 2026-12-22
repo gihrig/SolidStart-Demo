@@ -1,9 +1,21 @@
 #!/usr/bin/env sh
-# Pre-push convenience gate (ADR-0022, #143): block a push on a high/critical
-# vulnerability. Vite+ runs this via .vite-hooks/_/pre-push. CI is the real
+# Pre-push convenience gate (ADR-0022, ADR-0035, #143, #292). It blocks a push on
+# a high/critical vulnerability in a pushed SBOM, or on a failed `fast` check of
+# scripts/gate.sh. Vite+ runs this via .vite-hooks/_/pre-push. CI is the real
 # enforcement; bypass in an emergency with `git push --no-verify`.
-# The logic and its test live in scripts/pre-push-scan{,.test}.sh.
+# The test lives in scripts/pre-push-scan.test.sh.
 # CDPATH= keeps a user's CDPATH from redirecting the cd (SC1007 is a false positive here).
 # shellcheck disable=SC1007
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-exec "$root/scripts/pre-push-scan.sh"
+refs=$(mktemp)
+trap 'rm -f "$refs"' EXIT
+cat >"$refs"
+"$root/scripts/pre-push-scan.sh" <"$refs" || exit 1
+
+# The fast checks read the working tree, so run them only if HEAD is pushed.
+# Each line on stdin: <local-ref> <local-sha> <remote-ref> <remote-sha>.
+grep -q "^[^ ]* $(git rev-parse HEAD) " "$refs" || exit 0
+"$root/scripts/gate.sh" fast || {
+	echo "pre-push: a fast check blocked this push. Emergency bypass: git push --no-verify (CI still enforces the checks)." >&2
+	exit 1
+}

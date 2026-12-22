@@ -3,6 +3,10 @@
 # change regenerates bindings and must re-run the front-end type-check. A
 # FE-only PR still runs the BE job, and vice-versa.
 #
+# Each check runs through scripts/gate.sh, the one list of checks (#292). To add
+# or change a check, edit that list; the gate-test check fails if this file and
+# the list differ.
+#
 # DB backend is Postgres only. The {turso, postgres} DB matrix and the SQLite
 # self-booting e2e (ADR-0010/#74 wording) belong to the Turso DB-swap track,
 # split out of #17 into #79 (seam #80, e2e self-boot #81) and land there — this
@@ -83,18 +87,18 @@ jobs:
         run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Format + lint + type-check (no --fix)
-        run: vp check
+        run: ../scripts/gate.sh fe-check
 
       # Proves the test-hygiene lint rules (#335, ADR-0035): each planted banned
       # pattern fails with its rule id, and the clean tree passes.
       - name: Prove test-lint gate behavior (planted pattern / clean tree)
-        run: ../scripts/test-lint.test.sh
+        run: ../scripts/gate.sh fe-lint-test
 
       - name: Unit + component tests
-        run: vp test
+        run: ../scripts/gate.sh fe-test
 
       - name: Production build
-        run: vp build
+        run: ../scripts/gate.sh fe-build
 
   # -- Back-end: fmt/clippy/build/nextest against a Postgres 17 service. The
   #    tests seed the DB via _dev_utils::init_dev_db (SERVICE_DB_URL and the
@@ -138,26 +142,26 @@ jobs:
 
       # Mirrors `cgs check` (fmt) but in check-mode: CI must not mutate.
       - name: Format check
-        run: cargo fmt --all --check
+        run: ../scripts/gate.sh be-fmt
 
       # Mirrors `cgs check` lint (backend/Scripts.toml), gated on warnings: the
       # tree is warning-clean, so `-D warnings` fails CI on any new clippy
       # warning. See the `-D warnings` note in the root Cargo.toml.
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: ../scripts/gate.sh be-clippy
 
       # Proves the clippy test-hygiene lints (#335, ADR-0035): each planted
       # pattern fails with its lint name, and the clean crate passes.
       - name: Prove clippy test-lint behavior (planted pattern / clean crate)
-        run: ../scripts/clippy-test-lints.test.sh
+        run: ../scripts/gate.sh be-clippy-test
 
       # Mirrors `cgs build`.
       - name: Build
-        run: cargo build
+        run: ../scripts/gate.sh be-build
 
       # Mirrors `cgs test`; touches Postgres (init_dev_db + model tests).
       - name: Tests
-        run: cargo nextest run -j1
+        run: ../scripts/gate.sh be-test
 
   # -- Bindings-drift guard (ADR-0010): regenerate ts-rs bindings, then fail if
   #    the committed copies lag the Rust types. ts-rs export tests need no DB.
@@ -178,15 +182,10 @@ jobs:
         with:
           workspaces: backend
 
-      # Equivalent to `cgs bindings` (backend/Scripts.toml: cargo test
-      # export_bindings); TS_RS_EXPORT_DIR and TS_RS_LARGE_INT are set in
-      # backend/.cargo/config.toml.
-      - name: Regenerate bindings
-        working-directory: backend
-        run: cargo test export_bindings
-
+      # Writes the bindings to a temporary folder, then compares them with the
+      # committed ones. TS_RS_LARGE_INT is set in backend/.cargo/config.toml.
       - name: Verify committed bindings are up to date
-        run: git diff --exit-code -- backend/crates/services/web-server/bindings
+        run: ./scripts/gate.sh bindings
 
       - name: Explain drift
         if: failure()
@@ -207,7 +206,10 @@ jobs:
           persist-credentials: false
 
       - name: Verify docs/adr/README.md is current
-        run: ./scripts/adr-index.sh check
+        run: ./scripts/gate.sh adr-index
+
+      - name: Prove gate recipe behavior (all / fast / named / same list as CI)
+        run: ./scripts/gate.sh gate-test
 
       - name: Explain drift
         if: failure()
@@ -251,10 +253,10 @@ jobs:
       # Equivalent to `cgs sbom:check`; must run before the determinism test,
       # which overwrites /sbom.cdx.json in the checkout.
       - name: Verify /sbom.cdx.json is current
-        run: ./scripts/sbom.sh check
+        run: ./scripts/gate.sh sbom
 
       - name: Prove determinism + ecosystem coverage
-        run: ./scripts/sbom.test.sh
+        run: ./scripts/gate.sh sbom-test
 
       - name: Explain drift
         if: failure()
@@ -295,29 +297,33 @@ jobs:
       # finding recorded `not_affected` (e.g. esbuild GHSA-67mh-4wv8-2f99) is
       # ignored with its justification rather than gating.
       - name: Scan the committed SBOM (fails on high/critical)
-        run: ./scripts/grype-scan.sh
+        run: ./scripts/gate.sh grype
 
       # Proves the gate: a planted high/critical finding fails, a clean SBOM
       # passes. Uses fixture SBOMs, not /sbom.cdx.json, so it does not flap as
       # new CVEs are disclosed.
       - name: Prove gate behaviour (planted finding / clean SBOM)
-        run: ./scripts/grype-scan.test.sh
+        run: ./scripts/gate.sh grype-test
 
       # Mirrors `cgs vex:check`: fail if any VEX statement no longer matches a
       # current finding (a stale/orphaned suppression — the dependency was fixed
       # or its version moved). Keeps /vex.openvex.json honest as deps change.
       - name: Verify VEX statements are not stale
-        run: ./scripts/vex-check.sh
+        run: ./scripts/gate.sh vex
 
       # Proves the guard: a statement matching a live finding passes, an orphan fails.
       - name: Prove VEX guard behaviour (live / orphan)
-        run: ./scripts/vex-check.test.sh
+        run: ./scripts/gate.sh vex-test
 
       # Proves the pre-push hook wrapper (#143): it forces grype offline
       # (GRYPE_DB_AUTO_UPDATE=false) and a finding blocks the push. The hook is a
       # local convenience gate; this job is the real enforcement.
       - name: Prove pre-push gate behaviour (offline / blocks / passes)
-        run: ./scripts/pre-push-scan.test.sh
+        run: ./scripts/gate.sh pre-push-test
+
+      # The audit itself is not a CI check; grype gates the same dependencies.
+      - name: Prove front-end audit behavior (accepted / other / error)
+        run: ./scripts/gate.sh audit-fe-test
 
   # -- Secret gate (#438, ADR-0035): gitleaks scans the tree and each new
   #    commit. BASE is the base branch on a PR (parent 1 of GitHub's merge
@@ -335,12 +341,12 @@ jobs:
 
       - name: Scan the tree and the new commits
         env:
-          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
-        run: ./scripts/gitleaks.sh scan "$BASE..HEAD"
+          GITLEAKS_BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: GITLEAKS_RANGE="$GITLEAKS_BASE..HEAD" ./scripts/gate.sh gitleaks
 
       # Proves the gate and the pre-commit hook: a planted secret fails both.
       - name: Prove gate behavior (hook / history / tree / clean / tool error)
-        run: ./scripts/gitleaks.test.sh
+        run: ./scripts/gate.sh gitleaks-test
 
   # -- Workflow gate (#438, ADR-0035): zizmor audits the workflows, for example
   #    for missing `permissions`. Mirrors `cgs zizmor`. Pin:
@@ -355,10 +361,10 @@ jobs:
           persist-credentials: false
 
       - name: Audit the workflows (fails on any finding)
-        run: ./scripts/zizmor.sh
+        run: ./scripts/gate.sh zizmor
 
       - name: Prove gate behavior (missing permissions / clean / broken)
-        run: ./scripts/zizmor.test.sh
+        run: ./scripts/gate.sh zizmor-test
 
   # -- Back-end RustSec gate (#139, ADR-0022): cargo-audit scans backend/Cargo.lock
   #    against the RustSec advisory database. `--deny warnings` fails on ANY
@@ -388,13 +394,12 @@ jobs:
       # Mirrors `cgs audit` (backend/Scripts.toml). Fetches the advisory DB, then
       # fails on any advisory not accepted in backend/.cargo/audit.toml.
       - name: Audit (fails on any advisory)
-        working-directory: backend
-        run: cargo audit --deny warnings
+        run: ./scripts/gate.sh audit-be
 
       # Proves the gate: an advisory trips it, a clean lockfile passes, an
       # unmaintained advisory is caught, and an accepted advisory is ignored.
       - name: Prove gate behaviour (advisory / clean / unmaintained / ignore-list)
-        run: ./scripts/cargo-audit.test.sh
+        run: ./scripts/gate.sh audit-be-test
 
   # -- Back-end dependency-policy gate (#140, ADR-0022): cargo-deny enforces the
   #    license allow-list, crate bans, and source rules in backend/deny.toml.
@@ -425,13 +430,12 @@ jobs:
       # Mirrors `cgs deny` (backend/Scripts.toml). Fails on a disallowed license,
       # a banned crate, or an untrusted source.
       - name: Deny (licenses / bans / sources)
-        working-directory: backend
-        run: cargo deny check licenses bans sources
+        run: ./scripts/gate.sh deny
 
       # Proves the gate: a banned crate fails, a disallowed license fails, an
       # untrusted source fails, and the real policy passes on a clean tree.
       - name: Prove gate behaviour (banned crate / disallowed license / source / clean)
-        run: ./scripts/cargo-deny.test.sh
+        run: ./scripts/gate.sh deny-test
 
   # -- Front-end import cycles (#334, spec #343, ADR-0035): dependency-cruiser,
   #    `no-circular` only (frontend/.dependency-cruiser.cjs). The JOB is
@@ -462,16 +466,16 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Guard (swc present and in use, modules read)
-        run: scripts/depcruise.sh guard
+        run: ./scripts/gate.sh depcruise
 
       - name: Report import cycles (report-only)
-        run: scripts/depcruise.sh report
+        run: ./scripts/gate.sh depcruise-report
 
       # Proves the job: a planted cycle shows in the report and the guard stays
       # green; a 0-module run, a missing or unused swc, and a tool error fail
       # the guard.
       - name: Prove guard + report behavior (cycle / 0 modules / no swc / swc unused)
-        run: scripts/depcruise.test.sh
+        run: ./scripts/gate.sh depcruise-test
 
   # -- Back-end release-binary embedding (#141, ADR-0022): cargo-auditable builds
   #    the release binary with its dependency list embedded, so a shipped binary
@@ -504,31 +508,14 @@ jobs:
         with:
           tool: cargo-auditable@0.7.8,cargo-audit@0.23.0
 
-      # Mirrors the build in `cgs auditable`: build the shipped web-server
-      # binary with its dependency list embedded (`cgs release` embeds the same
-      # way, over the whole workspace).
-      - name: Build release with embedded dependency data
-        working-directory: backend
-        run: cargo auditable build --release -p web-server
-
-      # Assert the binary carries the list. Grep the marker, not the exit code:
-      # `cargo audit bin` also exits non-zero on an advisory, which is the
-      # separate cargo-audit gate's concern, not this one. Strip ANSI first:
-      # CARGO_TERM_COLOR=always makes cargo-audit write a colour reset inside the
-      # marker ("Found\e[0m 'cargo auditable' data"), which breaks a literal grep.
-      - name: Verify the release binary carries its dependency list
-        working-directory: backend
-        run: |
-          report="$(cargo audit bin target/release/web-server 2>&1 | sed $'s/\x1b\\[[0-9;]*m//g')" || true
-          echo "$report"
-          grep -q "Found 'cargo auditable' data" <<<"$report" || {
-            echo "::error::Release binary lacks embedded cargo-auditable data."
-            exit 1
-          }
+      # Build the shipped web-server binary, then prove that it carries the list.
+      # An advisory does not fail it: that is the cargo-audit job's concern.
+      - name: Build release and verify its embedded dependency list
+        run: ./scripts/gate.sh auditable
 
       # Proves the tool distinguishes an embedded binary from a plain one.
       - name: Prove embedding behaviour (auditable vs plain build)
-        run: ./scripts/cargo-auditable.test.sh
+        run: ./scripts/gate.sh auditable-test
 
   # -- End-to-end (Playwright). Non-blocking at first (ADR-0010/#74): the job
   #    boots the Postgres BE itself and runs the FE e2e suite, but

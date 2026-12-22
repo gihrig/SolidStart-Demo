@@ -129,7 +129,7 @@ it blocks. `cgs check` runs rustfmt and clippy locally.
 | Each license is on the allow list   | `cgs deny`      | `deny.toml` `[licenses] allow`         |
 | No wildcard version                 | `cgs deny`      | `deny.toml`: `wildcards = "deny"`      |
 | Crates come from crates.io only     | `cgs deny`      | `unknown-registry`, `unknown-git` deny |
-| Committed bindings match the types  | bindings-drift  | `cargo test export_bindings` + diff    |
+| Committed bindings match the types  | bindings-drift  | `scripts/gate.sh bindings`             |
 | The release binary lists its crates | cargo-auditable | `cgs auditable`                        |
 
 Report-only: `cargo-geiger`, `cargo-fallow` and `cargo-mutants`.
