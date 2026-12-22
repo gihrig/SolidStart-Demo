@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 #
-# Dead-code and complexity report (#332, #338, spec #343, ADR-0035).
+# Dead-code, complexity and front-end duplication report (#332, #338, #453,
+# spec #343, ADR-0035).
 # REPORT-ONLY: a finding never fails the run. A tool error does.
 #
-#   scripts/fallow-report.sh frontend   # fallow dead-code + fallow health --complexity
+#   scripts/fallow-report.sh frontend   # fallow dead-code + fallow health --complexity + fallow dupes
 #   scripts/fallow-report.sh backend    # cargo fallow --only deps + cargo fallow complexity
 #
 # Both tools exit 0 when clean, 1 on findings, and 2 on an error (bad config,
-# unreadable manifest). This script passes on 0 or 1 if the output holds the
-# report header, and fails otherwise. It also fails if the installed tool is not
-# the version that scripts/fallow-install.sh pins.
+# unreadable manifest). `fallow dupes` exits 0 on findings too. This script
+# passes on 0 or 1 if the output holds the report header, and fails otherwise.
+# It also fails if the installed tool is not the version that
+# scripts/fallow-install.sh pins.
 #
 # Local only (#442). The report goes to stdout. Install the pinned tools with
 # scripts/fallow-install.sh. The front-end needs `bun install` first: fallow
@@ -61,6 +63,7 @@ case "$side" in
     cd "$ROOT/frontend"
     report "fallow dead-code" "^## Fallow" fallow dead-code --format github-summary
     report "fallow health" "^## Fallow" fallow health --complexity --format github-summary
+    report "fallow dupes" "^## Fallow" fallow dupes --format github-summary
     ;;
   backend)
     need_pin CARGO_FALLOW_VERSION cargo-fallow cargo fallow --version

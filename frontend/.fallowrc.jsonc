@@ -1,10 +1,13 @@
 // fallow config (#332, #338, spec #343, ADR-0035). Local and
-// report-only (#442): `cgs fallow:fe` from the repo root runs `fallow dead-code`
-// and `fallow health --complexity`.
+// report-only (#442): `cgs fallow:fe` from the repo root runs `fallow dead-code`,
+// `fallow health --complexity` and `fallow dupes`.
 {
 	// `planning/` holds plans and an archived copy of the old Jedi source, not
 	// app code. Archive notes cite those files by line, so they stay whole.
 	"ignorePatterns": ["planning/**"],
+	// fallow cannot see how SolidStart loads these files. The Solid plugin finds
+	// the app and the document by name, and `virtual:file-routes` loads the pages.
+	"entry": ["src/app.tsx", "src/Document.tsx", "src/routes/**/*.{tsx,mdx,md}"],
 	// Each entry is a false positive that fallow cannot see:
 	// - `~backend-bindings`: a tsconfig `paths` alias to the back-end ts-rs
 	//   bindings (`tsconfig.json`), not a package. Ignored, not mapped (#345):
@@ -33,5 +36,13 @@
 		// Size reports stay off (#338). fallow has no off switch for them, and 0
 		// flags every function, so the limit is set above any real function.
 		"maxUnitSize": 100000,
+	},
+	"duplicates": {
+		// `<fingerprint>:<instance count>`. Accepted (#440): the dark theme in
+		// `src/app.css` is there twice, and the second copy is inside
+		// `@media (prefers-color-scheme: dark)`. CSS cannot join the two selectors.
+		// A change to the dark theme can change the fingerprint. The group then
+		// shows again, and this entry needs the new value.
+		"ignoredClones": ["dup:82159e8d:2"],
 	},
 }
