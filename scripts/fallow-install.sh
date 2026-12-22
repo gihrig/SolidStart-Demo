@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
 # Single pin for the dead-code and complexity tools (#332, #338, spec #343,
-# ADR-0035): `fallow` (front-end) and `cargo-fallow` (back-end). CI and the
-# local `cgs fallow:*` recipes both use the binaries this script installs, so
-# an upgrade changes this file only.
+# ADR-0035): `fallow` (front-end) and `cargo-fallow` (back-end). The
+# local `cgs fallow:*` recipes use the binaries this script installs, so an
+# upgrade changes this file only.
 #
 # It downloads the pinned GitHub release asset and verifies its sha256 BEFORE
 # it unpacks it. A changed or replaced asset fails the install.
 #
-# Platforms: linux x86_64 (CI) and macOS arm64 (local).
+# Platforms: linux x86_64 and macOS arm64.
 #
 #   scripts/fallow-install.sh <fallow|cargo-fallow> [dest-dir]
 #

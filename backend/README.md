@@ -202,8 +202,9 @@ The root [`README.md`](../README.md#security-scanning) documents the full
 security posture: the SBOM, every scan, its `cgs` command, and the four
 run-surfaces (local, pre-push, PR, daily schedule).
 
-These Rust security crates are wired in (ADR-0022; `cgs` recipe + CI job each).
-"Gate" fails the build; "report" surfaces findings without blocking merge.
+These Rust security crates are wired in (ADR-0022). Each has a `cgs` recipe.
+A "gate" also has a CI job and fails the build. A "report" runs only locally: a
+finding does not fail it, but a tool failure does.
 
 - [cargo-audit](https://crates.io/crates/cargo-audit) — RustSec advisory **gate**
   (`cgs audit`; also runs on a daily schedule). Ignore-list: `.cargo/audit.toml`.
@@ -218,6 +219,7 @@ These Rust security crates are wired in (ADR-0022; `cgs` recipe + CI job each).
 - [cargo-geiger](https://crates.io/crates/cargo-geiger) — `unsafe`-code
   **report** for `web-server` + its deps (`cgs geiger`). Report-only: our crates
   forbid unsafe, so this reports the dependency tree, which we do not gate on.
+  If the pinned version is missing, the recipe prints the install command.
   The `gen-key` tool crate is out of scope by design (dev-only, unsafe-free, its
   deps are already covered).
 

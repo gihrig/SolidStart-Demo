@@ -4,8 +4,8 @@ Origin: #318 (map #317)
 
 The repo adds code-quality tools to its existing security gates. Each tool needs
 one place: when it runs, and if it can stop work. The first proposal mixed both
-properties in one list, but CI already uses them together (cargo-geiger runs on
-each PR and is report-only).
+properties in one list, but CI already uses them together (`e2e` runs on each PR
+and is report-only).
 
 ## Decisions
 
@@ -18,7 +18,7 @@ each PR and is report-only).
 | Pre-push   | git pre-push hook         | ≤ 60 s                            |
 | PR CI      | `pull_request`, push main | per job ≤ 10 min                  |
 | Scheduled  | daily CI cron             | per job ≤ 60 min                  |
-| Local run  | `cgs mutation`, by hand   | none (the 60 min limit is for CI) |
+| Local run  | a `cgs` recipe, by hand   | none (the 60 min limit is for CI) |
 | Vendor app | the vendor's PR check     | none (the vendor controls it)     |
 
 A tool over its tier's limit moves to a later tier.
@@ -36,6 +36,11 @@ minutes (#437), so they run on the maintainer's Mac, not in CI. They use their
 own checkout of `main` and temporary Postgres containers. They never change the
 working tree or the development database. The report goes to the git-ignored
 `reports/mutation/`. A surviving mutant does not fail the run; a tool error does.
+
+**cargo-geiger, fallow and cargo-fallow are also local runs (#442).** They only
+report, so they block nothing, and cargo-geiger alone took about 6 minutes for
+each PR. They read the working tree. A finding does not fail the recipe. A tool
+that fails, writes no report or is not installed does.
 
 **Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
 gates. A gate never runs only at pre-push.
@@ -71,10 +76,10 @@ blocked merge does not help.
 | front-end, back-end jobs                 | PR CI                   | blocking    |
 | bindings, ADR index, SBOM drift guards   | PR CI                   | blocking    |
 | depcruise guard                          | PR CI                   | blocking    |
-| cargo-geiger, e2e                        | PR CI                   | report-only |
-| fallow, cargo-fallow                     | PR CI                   | report-only |
+| e2e                                      | PR CI                   | report-only |
 | depcruise cycle report                   | PR CI                   | report-only |
 | Stryker, cargo-mutants                   | local run               | report-only |
+| cargo-geiger, fallow, cargo-fallow       | local run               | report-only |
 | CodeQL                                   | vendor (PR + weekly)    | report-only |
 | GitGuardian, Greptile, HeyDeer           | vendor (PR)             | report-only |
 
