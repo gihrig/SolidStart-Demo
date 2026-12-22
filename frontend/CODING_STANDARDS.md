@@ -153,4 +153,4 @@ Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`: tabs
 keeps 2 spaces. The back-end uses the same rule (ADR-0036).
 
 Report-only: the depcruise cycle report, `fallow` and Stryker. They report and
-do not block.
+do not block. `fallow` and Stryker run only locally.

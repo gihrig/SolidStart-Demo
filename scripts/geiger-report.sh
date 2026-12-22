@@ -4,9 +4,10 @@
 # ADR-0035). REPORT-ONLY: `unsafe` in a dependency never fails the run. A tool
 # failure does.
 #
-# cargo-geiger exits non-zero on a good run, because it counts build warnings
-# as errors. So the exit code cannot show success. The report header ("Metric
-# output format") does: no header means that no report was written.
+# cargo-geiger exits 1 on a good run, because it counts build warnings as
+# errors. So exit code 1 cannot show a failure. The report header ("Metric
+# output format") does: no header means that no report was written. An exit code
+# above 1 is a crash or a stopped run, also after the header.
 #
 # It builds in its own temporary folder. cargo-geiger reads each `.d` file in
 # the target folder, and an old one in `backend/target` can name a crate that
@@ -39,8 +40,8 @@ rc=0
 CARGO_TERM_COLOR=never CARGO_TARGET_DIR="$tmp/target" \
   cargo geiger >"$tmp/report" 2>"$tmp/log" || rc=$?
 
-if ! grep -q "Metric output format" "$tmp/report"; then
-  echo "geiger-report.sh: cargo-geiger wrote no report (exit $rc). The end of its log:" >&2
+if [[ "$rc" -gt 1 ]] || ! grep -q "Metric output format" "$tmp/report"; then
+  echo "geiger-report.sh: cargo-geiger failed or wrote no report (exit $rc). The end of its log:" >&2
   # The compiler's JSON artifact lines hide the error.
   { grep -v '^{"\$message_type"' "$tmp/log" || true; } | tail -n 20 >&2
   exit 1

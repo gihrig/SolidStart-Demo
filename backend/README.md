@@ -219,7 +219,7 @@ finding does not fail it, but a tool failure does.
 - [cargo-geiger](https://crates.io/crates/cargo-geiger) — `unsafe`-code
   **report** for `web-server` + its deps (`cgs geiger`). Report-only: our crates
   forbid unsafe, so this reports the dependency tree, which we do not gate on.
-  Install: `cargo install cargo-geiger --version =0.14.0 --locked`.
+  If the pinned version is missing, the recipe prints the install command.
   The `gen-key` tool crate is out of scope by design (dev-only, unsafe-free, its
   deps are already covered).
 

@@ -64,6 +64,12 @@ run_report_no_output() {
   PATH="$SAVE/stub:$PATH" run_report "$1"
 }
 
+# The run failed because the report script saw a tool failure, not for another
+# reason. $1 = the failure message.
+tool_failed() {
+  [[ "$RC" -ne 0 ]] && grep -q "the tool failed or wrote no report" "$SAVE/log" || fail "$1"
+}
+
 fail() { echo "FAIL: $1 (rc=$RC)." >&2; echo "$SUMMARY" >&2; cat "$SAVE/log" >&2; exit 1; }
 
 case "$side" in
@@ -97,17 +103,17 @@ case "$side" in
     echo "{ not json" >"$FE_CONFIG"
     run_report frontend
     restore
-    [[ "$RC" -ne 0 ]] || fail "a broken config did not fail the run"
+    tool_failed "a broken config did not fail the run"
     echo "  ok — tool error fails the run"
 
     echo "4/5 not installed: a missing fallow must fail the run"
     run_report_not_installed frontend
-    [[ "$RC" -ne 0 ]] || fail "a missing fallow did not fail the run"
+    tool_failed "a missing fallow did not fail the run"
     echo "  ok — missing tool fails the run"
 
     echo "5/5 no report: exit code 1 with no report must fail the run"
     run_report_no_output frontend fallow
-    [[ "$RC" -ne 0 ]] || fail "exit code 1 with no report did not fail the run"
+    tool_failed "exit code 1 with no report did not fail the run"
     echo "  ok — no report fails the run"
     ;;
   backend)
@@ -134,17 +140,17 @@ tokio = { workspace = true }
     echo "not toml" >"$BE_MANIFEST"
     run_report backend
     restore
-    [[ "$RC" -ne 0 ]] || fail "a broken Cargo.toml did not fail the run"
+    tool_failed "a broken Cargo.toml did not fail the run"
     echo "  ok — tool error fails the run"
 
     echo "4/5 not installed: a missing cargo-fallow must fail the run"
     run_report_not_installed backend
-    [[ "$RC" -ne 0 ]] || fail "a missing cargo-fallow did not fail the run"
+    tool_failed "a missing cargo-fallow did not fail the run"
     echo "  ok — missing tool fails the run"
 
     echo "5/5 no report: exit code 1 with no report must fail the run"
     run_report_no_output backend cargo
-    [[ "$RC" -ne 0 ]] || fail "exit code 1 with no report did not fail the run"
+    tool_failed "exit code 1 with no report did not fail the run"
     echo "  ok — no report fails the run"
     ;;
   *)
