@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+#
+# The local scheduled run (#443, ADR-0035): cargo-geiger, fallow, cargo-fallow
+# and the mutation tests, on `origin/main`. The maintainer starts it after the
+# backup. Nothing here installs a schedule.
+#
+#   cgs scheduled
+#
+# - The steps run only if `main` changed since the last run that passed.
+# - A failed step does not stop the others. The run then exits 1.
+# - It never changes the working tree: the steps use scripts/main-checkout.sh.
+# - It can start with an empty environment (`env -i`).
+#
+# Output, in the git-ignored reports/scheduled/: summary.txt and one log for each
+# step. A report is the log of its step. The mutation scores are in
+# reports/mutation/.
+#
+# macOS only (lockf). Needs Docker, the network and the tools of each recipe.
+# Test: scripts/scheduled-run.test.sh
+set -euo pipefail
+
+# With `env -i`, HOME is not set, and `~` comes from the user database.
+export HOME="${HOME:-$(cd ~ && pwd)}"
+export PATH="$HOME/.vite-plus/bin:$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT="$ROOT/reports/scheduled"
+LAST="$ROOT/.checkout/scheduled.last"
+
+die() { echo "scheduled-run.sh: $1" >&2; exit 1; }
+
+# First: root would leave files that the maintainer cannot change.
+[[ "$(id -u)" -ne 0 ]] || die "do not run it as root. Start it as the user that owns the repo."
+
+mkdir -p "$OUT" "$ROOT/.checkout"
+# Each lock is on an open file, so it ends with the run, also after a crash.
+exec 9>"$ROOT/.checkout/scheduled.lock"
+lockf -s -t 0 9 || die "a scheduled run is already in progress. This start did nothing."
+
+# From here, the summary file also gets each message: a backup tool can hide the
+# output.
+: >"$OUT/summary.txt"
+say() { echo "scheduled: $1" | tee -a "$OUT/summary.txt"; }
+stop() { say "$1" >&2; exit 1; }
+
+docker info >/dev/null 2>&1 || stop "Docker is not running."
+origin="$(git -C "$ROOT" remote get-url origin)"
+main="$(git ls-remote --exit-code "$origin" refs/heads/main | cut -f1)" ||
+  stop "cannot read main from $origin. Is the network up?"
+
+# Each step is a process group, so a stopped run also stops the recipe's tools.
+step_pid=""
+cleanup() {
+  [[ -z "$step_pid" ]] || kill -TERM -- "-$step_pid" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+failed=""
+# $1 = step name, $2 = folder, $3 = command.
+step() {
+  local name="$1" dir="$2" command="$3" start=$SECONDS rc=0 result=ok
+  set -m
+  (cd "$dir" && exec bash -c "$command") </dev/null >"$OUT/$name.log" 2>&1 &
+  step_pid=$!
+  set +m
+  wait "$step_pid" || rc=$?
+  step_pid=""
+  if [[ "$rc" -ne 0 ]]; then
+    result="FAILED (exit $rc)"
+    failed+=" $name"
+  fi
+  say "$(printf '%-10s %5d s  %s' "$name" "$((SECONDS - start))" "$result")"
+}
+
+if [[ "$main" == "$(cat "$LAST" 2>/dev/null)" ]]; then
+  say "main is still ${main:0:7}. No mutation test and no report."
+else
+  # The reports read the checkout that `cgs mutation` changes, so hold its lock.
+  exec 8>"$ROOT/.checkout/mutation.lock"
+  lockf -s -t 0 8 || stop "a mutation run is already in progress. This start did nothing."
+  checkout="$("$ROOT/scripts/main-checkout.sh")" || stop "the checkout of main failed."
+  say "main is ${main:0:7}."
+  step geiger "$checkout/backend" "cgs geiger"
+  step fallow-be "$checkout" "cgs fallow:be"
+  step fallow-fe "$checkout" "(cd frontend && bun install --frozen-lockfile) && cgs fallow:fe"
+  exec 8>&-
+  # From the working tree: it finds the checkout itself.
+  step mutation "$ROOT" "cgs mutation"
+  # A failed run does not count: the next start tries again.
+  [[ -n "$failed" ]] || echo "$main" >"$LAST"
+fi
+
+# Steps that run even if main did not change go here (`cgs update`, #444).
+
+[[ -z "$failed" ]] || stop "failed:$failed. See the logs in $OUT."
+say "all steps passed in $SECONDS s."
