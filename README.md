@@ -108,7 +108,9 @@ binary.
 
 Five surfaces run the scans. Each surface has a clear job.
 
-1. **Local.** A developer runs a `cgs` recipe above by hand, at any time.
+1. **Local.** A developer runs a `cgs` recipe above by hand, at any time. The
+   reports `cgs fallow:be` and `cgs geiger` run only here. A finding does not
+   fail them; a tool failure does.
 2. **Pre-commit.** A git hook (`frontend/.vite-hooks/pre-commit`) runs
    `gitleaks` on the staged changes and blocks a commit that adds a secret.
    Bypass in an emergency with `git commit --no-verify`; CI scans the commit again.
@@ -120,8 +122,7 @@ Five surfaces run the scans. Each surface has a clear job.
    pull request: `gitleaks`, `zizmor`, `sbom-drift`, `grype-scan`,
    `cargo-audit`, `cargo-deny`, and `cargo-auditable`. `cargo-auditable` blocks
    the merge if the release binary lacks its embedded dependency list, but never
-   on an advisory. The report-only jobs `cargo-fallow` and `cargo-geiger` also
-   run, but never block the merge.
+   on an advisory.
 5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
    and `grype-scan`. A newly disclosed advisory can trip an unchanged lockfile,
    so these two gates run daily; every other job is guarded PR/push-only.

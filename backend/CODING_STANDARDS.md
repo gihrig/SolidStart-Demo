@@ -133,4 +133,4 @@ it blocks. `cgs check` runs rustfmt and clippy locally.
 | The release binary lists its crates | cargo-auditable | `cgs auditable`                        |
 
 Report-only: `cargo-geiger`, `cargo-fallow` and `cargo-mutants`.
-They report and do not block.
+They run locally, report and do not block.

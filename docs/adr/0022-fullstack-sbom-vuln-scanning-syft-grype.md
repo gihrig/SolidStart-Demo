@@ -43,7 +43,8 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   - `cargo-deny` gates on licenses, bans and sources.
   - `cargo-auditable` embeds the dependency list in each release binary, so
     `cargo audit bin` can audit a shipped binary.
-  - `cargo-fallow` and `cargo-geiger` report only. cargo-fallow lists unused
+  - `cargo-fallow` and `cargo-geiger` report only, and run only locally (#442).
+    A finding does not fail them; a tool failure does. cargo-fallow lists unused
     dependencies. geiger counts `unsafe` in dependencies, which the project does
     not control; the workspace forbids `unsafe` in its own code.
   - cargo-fallow replaced `cargo-udeps` (#341). It found 7 unused dependencies in
