@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Test for the report-only dead-code reports (#332, #442, spec #343, ADR-0035).
+# Test for the report-only fallow reports (#332, #442, #453, spec #343, ADR-0035).
 # Proves the properties that `cgs fallow:fe` and `cgs fallow:be` depend on:
 #   frontend:
-#     1. Planted export and complex function — an unused export and a function
-#        over `maxCyclomatic` (20) added to a real module both show in the
-#        report, and the run passes.
-#     2. Clean          — the real tree passes, and the planted names are gone.
+#     1. Planted export, complex function and clone — an unused export, a
+#        function over `maxCyclomatic` (20) and two copies of one function,
+#        added to a real module, all show in the report, and the run passes.
+#     2. Clean          — the real tree passes, and the plants are gone.
 #     3. Tool error     — a broken fallow config fails the run.
 #     4. Not installed  — a missing fallow fails the run.
 #     5. No report      — exit code 1 with no report fails the run.
@@ -89,8 +89,10 @@ case "$side" in
   frontend)
     # The report row's cyclomatic cell is bold when it is over the limit.
     complex_plant() { grep -qE '`zzComplexPlant` \| [a-z]+ \| \*\*[0-9]+\*\*' <<<"$SUMMARY"; }
+    # The duplication report puts the two instances of a clone group on one line.
+    clone_plant() { grep -qE '`src/lib/theme\.ts:[0-9]+-[0-9]+`, `src/lib/theme\.ts:' <<<"$SUMMARY"; }
 
-    echo "1/6 planted export and complex function: must show in the report; the run passes"
+    echo "1/6 planted export, complex function and clone: must show in the report; the run passes"
     printf '\nexport const zzFallowPlant = 1;\n' >>"$FE_MODULE"
     # 21 branches: cyclomatic 22, over maxCyclomatic 20. `void` keeps it used.
     {
@@ -98,18 +100,36 @@ case "$side" in
       for i in $(seq 0 20); do printf '  if (n === %d) return %d;\n' "$i" "$i"; done
       printf '  return -1;\n}\nvoid zzComplexPlant;\n'
     } >>"$FE_MODULE"
+    # Two copies of one function, over the limits of 50 tokens and 5 lines.
+    for c in A B; do
+      cat <<PLANT
+
+function zzClonePlant$c(items: number[]): number {
+  let total = 0;
+  for (const item of items) {
+    if (item > 10) total += item * 2;
+    else if (item < 0) total -= item;
+    else total += 1;
+  }
+  return Math.max(total, items.length);
+}
+void zzClonePlant$c;
+PLANT
+    done >>"$FE_MODULE"
     run_report frontend
     restore
     [[ "$RC" -eq 0 ]] || fail "the report failed on a finding"
     grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export is not in the report"
     complex_plant || fail "the planted complex function is not in the report"
-    echo "  ok — zzFallowPlant and zzComplexPlant reported, run green"
+    clone_plant || fail "the planted clone is not in the report"
+    echo "  ok — zzFallowPlant, zzComplexPlant and the clone reported, run green"
 
-    echo "2/6 clean: the real tree passes; the planted names are gone"
+    echo "2/6 clean: the real tree passes; the plants are gone"
     run_report frontend
     [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
     ! grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export leaked into the clean run"
     ! complex_plant || fail "the planted complex function leaked into the clean run"
+    ! clone_plant || fail "the planted clone leaked into the clean run"
     echo "  ok — clean tree passes"
 
     echo "3/6 tool error: a broken fallow config must fail the run"
