@@ -90,7 +90,11 @@ case "$side" in
     # The report row's cyclomatic cell is bold when it is over the limit.
     complex_plant() { grep -qE '`zzComplexPlant` \| [a-z]+ \| \*\*[0-9]+\*\*' <<<"$SUMMARY"; }
     # The duplication report puts the two instances of a clone group on one line.
-    clone_plant() { grep -qE '`src/lib/theme\.ts:[0-9]+-[0-9]+`, `src/lib/theme\.ts:' <<<"$SUMMARY"; }
+    # Match the planted start lines, so a real clone in the module is not a plant.
+    clone_starts=()
+    clone_plant() {
+      grep -qE "\`src/lib/theme\.ts:${clone_starts[0]}-[0-9]+\`, \`src/lib/theme\.ts:${clone_starts[1]}-" <<<"$SUMMARY"
+    }
 
     echo "1/6 planted export, complex function and clone: must show in the report; the run passes"
     printf '\nexport const zzFallowPlant = 1;\n' >>"$FE_MODULE"
@@ -102,7 +106,8 @@ case "$side" in
     } >>"$FE_MODULE"
     # Two copies of one function, over the limits of 50 tokens and 5 lines.
     for c in A B; do
-      cat <<PLANT
+      clone_starts+=("$(($(wc -l <"$FE_MODULE") + 2))") # after the blank line
+      cat >>"$FE_MODULE" <<PLANT
 
 function zzClonePlant$c(items: number[]): number {
   let total = 0;
@@ -115,7 +120,7 @@ function zzClonePlant$c(items: number[]): number {
 }
 void zzClonePlant$c;
 PLANT
-    done >>"$FE_MODULE"
+    done
     run_report frontend
     restore
     [[ "$RC" -eq 0 ]] || fail "the report failed on a finding"
