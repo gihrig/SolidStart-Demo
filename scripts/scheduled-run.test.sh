@@ -3,7 +3,8 @@
 # Test for the local scheduled run (#443, ADR-0035). Proves the properties that
 # `cgs scheduled` depends on:
 #   1. Bare start — with `env -i`, each step runs on `main` and has a log.
-#   2. Unchanged main — a second start runs no step. A new commit runs them all.
+#   2. Unchanged main — a second start runs only the update. A new commit runs
+#      each step.
 #   3. Failed step — the other steps run, the run fails, and the summary names
 #      the step. The next start tries again.
 #   4. Start checks — as root, without Docker or without the network, it exits
@@ -50,7 +51,7 @@ mkdir -p "$TMP"/origin/{backend,frontend,scripts}
 cp "$ROOT/Scripts.toml" "$TMP/origin/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
 cp "$ROOT"/scripts/{scheduled-run,main-checkout}.sh "$TMP/origin/scripts/"
-for name in mutation geiger-report fallow-report; do
+for name in mutation geiger-report fallow-report update-pr; do
   cat >"$TMP/origin/scripts/$name.sh" <<'STUB'
 #!/usr/bin/env bash
 name="$(basename "$0" .sh)${1:+-$1}"
@@ -80,24 +81,24 @@ run() {
   if env -i HOME="$FAKE_HOME" "$REPO/scripts/scheduled-run.sh" >"$TMP/run.out" 2>&1; then RC=0; else RC=$?; fi
   [[ "$(state)" == "$before" ]] || fail "the working tree changed"
 }
-# The stub scripts that ran, as one line. The mutation stub runs from the working
-# tree: the real one makes its own checkout.
+# The stub scripts that ran, as one line. The mutation and update stubs run from
+# the working tree: the real ones make their own checkout.
 ran() { sed '/ finished$/d; s/ .*//' "$RAN" | sort | tr '\n' ' '; }
-ALL="fallow-report-backend fallow-report-frontend geiger-report mutation "
+ALL="fallow-report-backend fallow-report-frontend geiger-report mutation update-pr "
 
 echo "1/5 bare start: each step runs with env -i, on main, and has a log"
 run
 [[ "$RC" -eq 0 ]] || fail "the run failed"
 [[ "$(ran)" == "$ALL" ]] || fail "wrong steps: $(ran)"
-grep -v '^mutation' "$RAN" | grep -q dirty && fail "a report read the working tree"
-for name in mutation geiger-report fallow-report-frontend fallow-report-backend; do
+grep -vE '^(mutation|update-pr) ' "$RAN" | grep -q dirty && fail "a report read the working tree"
+for name in mutation geiger-report fallow-report-frontend fallow-report-backend update-pr; do
   grep -qrx "report of $name" "$OUT" || fail "no log of $name"
 done
 echo "  ok"
 
-echo "2/5 unchanged main: the second start runs no step; a new commit does"
+echo "2/5 unchanged main: the second start runs only the update; a new commit runs each step"
 run
-[[ "$RC" -eq 0 && "$(ran)" == "" ]] || fail "an unchanged main ran: $(ran)"
+[[ "$RC" -eq 0 && "$(ran)" == "update-pr " ]] || fail "an unchanged main ran: $(ran)"
 echo "main2" >"$TMP/origin/marker"
 git -C "$TMP/origin" commit -qam main2
 run

@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 #
-# Single grype pin for CI (ADR-0022, #225). ci.yml's grype-scan job and
-# deps.yml's security gate both call this, so a grype upgrade changes this
-# file only. It installs the pinned GitHub release to /usr/local/bin and
-# verifies the tarball's sha256 BEFORE running it, rather than piping the
-# mutable get.anchore.io/grype installer straight to `sh`. A compromised
-# installer endpoint therefore cannot execute arbitrary code in the runner:
-# the install fails unless the download matches the pinned checksum below.
+# Single grype pin for CI (ADR-0022, #225). ci.yml's grype-scan job calls this,
+# so a grype upgrade changes this file only. It installs the pinned GitHub
+# release to /usr/local/bin and verifies the tarball's sha256 BEFORE running it,
+# rather than piping the mutable get.anchore.io/grype installer straight to `sh`.
+# A compromised installer endpoint therefore cannot execute arbitrary code in the
+# runner: the install fails unless the download matches the pinned checksum below.
 #
 # grype is PINNED so its behavior is reproducible; the DB it downloads is
 # always current regardless of the pinned binary.

@@ -61,9 +61,10 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   4. A daily CI schedule, which finds a new advisory on an unchanged
      dependency.
 
-  The weekly dependency update (`deps.yml`) also runs `cargo audit`,
-  `cargo deny`, the grype gate and the VEX guard. A failure stops the job, so no
-  update PR opens.
+  The root `cgs update` updates the dependencies and regenerates the SBOM (#444,
+  ADR-0035). It then runs the full local gate, which includes `cargo audit`,
+  `cargo deny`, the grype gate and the VEX guard. If one fails, no update PR
+  opens.
 - **Fix a finding by a re-resolve first.** A fresh `bun.lock` from the declared
   ranges fixes most transitive findings. Use a `package.json` override only
   for a transitive that a parent pins to an exact vulnerable version. bun
@@ -105,6 +106,6 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   `--fail-on`, grype exits `0` even when it prints findings.
 - The pre-push hook is a local convenience. The CI job is the real gate, and
   `git push --no-verify` skips only the hook.
-- The weekly gate sees only advisories published before it runs. Before you
-  merge the weekly PR, run `cgs audit` and `cgs scan`.
+- The gate of `cgs update` sees only advisories published before it runs. Before
+  you merge the update PR, run `cgs audit` and `cgs scan`.
 - No third-party account or secret is needed.

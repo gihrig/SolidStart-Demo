@@ -19,7 +19,7 @@
 build = { command = "vpr build", info = "          Build the front-end (vp build)" }
 dev = { command = "vpr dev", info = "            Start the dev server (vp dev)" }
 start = { command = "vpr start", info = "          Serve the production build (node dist/server/node.js)" }
-update = { command = "vpr update", info = "         Update dependencies (bun update)" }
+update = { command = "vpr update", info = "         Update the working tree (bun update). The root `cgs update` opens a PR" }
 "update:latest" = { command = "vpr update:latest", info = "  Update dependencies to latest (bun update --latest)" }
 
 # --- Reports ---

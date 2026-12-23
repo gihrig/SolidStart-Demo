@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
-# The local scheduled run (#443, ADR-0035): cargo-geiger, fallow, cargo-fallow
-# and the mutation tests, on `origin/main`. The maintainer starts it after the
-# backup. Nothing here installs a schedule.
+# The local scheduled run (#443, ADR-0035): cargo-geiger, fallow, cargo-fallow,
+# the mutation tests and the dependency update, on `origin/main`. The maintainer
+# starts it after the backup. Nothing here installs a schedule.
 #
 #   cgs scheduled
 #
-# - The steps run only if `main` changed since the last run that passed.
+# - The reports and the mutation tests run only if `main` changed since their last
+#   run that passed. `cgs update` runs each time (#444): new versions do not
+#   depend on `main`.
 # - A failed step does not stop the others. The run then exits 1.
 # - It never changes the working tree: the steps use scripts/main-checkout.sh.
 # - It can start with an empty environment (`env -i`).
@@ -85,7 +87,7 @@ if [[ "$main" == "$(cat "$LAST" 2>/dev/null)" ]]; then
 else
   # The reports read the checkout that `cgs mutation` changes, so hold its lock.
   exec 8>"$ROOT/.checkout/mutation.lock"
-  lockf -s -t 0 8 || stop "a mutation run is already in progress. This start did nothing."
+  lockf -s -t 0 8 || stop "a mutation or update run is already in progress. This start did nothing."
   checkout="$("$ROOT/scripts/main-checkout.sh")" || stop "the checkout of main failed."
   # `main` can move after `ls-remote`: use the commit that the reports read.
   main="$(git -C "$checkout" rev-parse HEAD)"
@@ -96,11 +98,11 @@ else
   exec 8>&-
   # From the working tree: it finds the checkout itself.
   step mutation "$ROOT" "cgs mutation"
-  # A failed run does not count: the next start tries again.
+  # A failed step above does not count: the next start tries again.
   [[ -n "$failed" ]] || echo "$main" >"$LAST"
 fi
 
-# Steps that run even if main did not change go here (`cgs update`, #444).
+step update "$ROOT" "cgs update"
 
 [[ -z "$failed" ]] || stop "failed:$failed. See the logs in $OUT."
 say "no step failed; $SECONDS s."

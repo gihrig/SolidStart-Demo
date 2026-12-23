@@ -25,6 +25,18 @@ checks from the same list.
 | `scripts/gate.sh <check>...` | Run only the named checks, and show their output. |
 | `scripts/gate.sh list`       | List the checks.                                  |
 
+## Dependency updates
+
+`cgs update` at the repo root updates both subtrees in its own checkout of `main`.
+It regenerates the SBOM and runs the full gate with a temporary Postgres
+container. If the gate passes, it opens a PR from your `gh` login. If the gate
+fails, it opens no PR and exits non-zero. If there is no new version, or an update
+PR is still open, it opens no PR and exits 0. It needs Docker, the network, and
+free ports 3000, 3443 and 8080. It never changes your working tree.
+
+`cgs update` in `frontend/` or `backend/` updates the working tree, and nothing
+more.
+
 ## Security scanning
 
 The project scans dependencies for known vulnerabilities and policy breaks
@@ -144,6 +156,7 @@ Six surfaces run the scans. Each surface has a clear job.
    and `grype-scan`. A newly disclosed advisory can trip an unchanged lockfile,
    so these two gates run daily; every other job is guarded PR/push-only.
 6. **Local schedule.** `cgs scheduled` runs `cgs mutation` and the three reports
-   on `main`, only if `main` changed since the last run that passed. Start it
-   after the backup. It needs no arguments and no environment, but it needs
-   Docker and the network. `reports/scheduled/summary.txt` names each failed step.
+   on `main`, only if `main` changed since the last run that passed. It then runs
+   `cgs update` each time. Start it after the backup. It needs no arguments and no
+   environment, but it needs Docker and the network.
+   `reports/scheduled/summary.txt` names each failed step.

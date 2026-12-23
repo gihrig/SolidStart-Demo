@@ -58,7 +58,13 @@ export default defineConfig({
 
 		{
 			name: "firefox",
-			use: { ...devices["Desktop Firefox"] },
+			use: {
+				...devices["Desktop Firefox"],
+				/* Do not import the CAs that macOS trusts. After `cgs caddy:trust`, the CA of
+           another checkout has the same name but another key, and Firefox then
+           fails with SEC_ERROR_UNKNOWN in spite of `ignoreHTTPSErrors` (#444). */
+				launchOptions: { firefoxUserPrefs: { "security.enterprise_roots.enabled": false } },
+			},
 			testIgnore: LIVE_SPEC,
 		},
 
