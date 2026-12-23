@@ -13,6 +13,7 @@ import { DRAFT_DISCARDED_NOTICE } from "~/lib/createDraftGuard";
 import { createRpcAction } from "~/lib/createRpcAction";
 import { hygieneLength } from "~/lib/hygieneLength";
 import { isImeKey } from "~/lib/isImeKey";
+import { onValueChange } from "~/lib/onValueChange";
 import type { CommentThreadState } from "~/lib/jedi/createCommentThread";
 import { sanitizeCommentHtml } from "~/lib/sanitizeCommentHtml";
 import type { HygieneCaps } from "~/types/backend";
@@ -372,9 +373,11 @@ function useHoldWhilePressed(setHeld: CommentThreadState["setHeld"]) {
 // The most characters of the Comment's text that the delete question shows.
 const QUESTION_TEXT_MAX = 80;
 
-/** The delete question (#469). It shows the start of the Comment's text, on one
- *  line, so the User sees which Comment it deletes. */
-function deleteQuestion(text: string): string {
+/** The delete question (#469) of a Comment with this body. It shows the start of
+ *  the text, on one line, so the User sees which Comment it deletes. */
+function deleteQuestion(contentHtml: string): string {
+	const body = new DOMParser().parseFromString(sanitizeCommentHtml(contentHtml), "text/html").body;
+	const text = body.textContent;
 	const chars = Array.from(text.replace(/\s+/g, " ").trim());
 	if (chars.length === 0) return "Delete this Comment?";
 	const start = chars.slice(0, QUESTION_TEXT_MAX).join("");
@@ -421,13 +424,17 @@ function CommentItem(props: CommentItemProps) {
 		},
 		{ fallbackError: "Could not delete the Comment" },
 	);
-	// The delete question while it is open, else undefined.
-	const [question, setQuestion] = createSignal<string>();
-	let bodyRef: HTMLDivElement | undefined;
+	// Whether the delete question is open. A logoff closes it, so it does not
+	// return at the next login.
+	const [asking, setAsking] = createSignal(false);
+	onValueChange(
+		() => props.isOwner,
+		() => setAsking(false),
+	);
 	let deleteRef: HTMLButtonElement | undefined;
 	// The close removes the dialog at the flush, so the focus waits for it.
 	const closeQuestion = () => {
-		setQuestion(undefined);
+		setAsking(false);
 		flush();
 		deleteRef?.focus();
 	};
@@ -472,7 +479,7 @@ function CommentItem(props: CommentItemProps) {
 							<button
 								ref={(el) => (deleteRef = el)}
 								type="button"
-								onClick={() => setQuestion(deleteQuestion(bodyRef?.textContent ?? ""))}
+								onClick={() => setAsking(true)}
 								disabled={remove.pending()}
 								class="theme-button disabled:opacity-50"
 								aria-label="Delete Comment"
@@ -481,8 +488,8 @@ function CommentItem(props: CommentItemProps) {
 							</button>
 						</div>
 						<ConfirmDialog
-							open={question() !== undefined}
-							message={question() ?? ""}
+							open={asking()}
+							message={deleteQuestion(props.comment.contentHtml)}
 							confirmLabel="Delete"
 							cancelLabel="Cancel"
 							onConfirm={confirmDelete}
@@ -494,7 +501,6 @@ function CommentItem(props: CommentItemProps) {
 					when={editOpen()}
 					fallback={
 						<div
-							ref={(el) => (bodyRef = el)}
 							class="comment-body wrap-break-word"
 							innerHTML={sanitizeCommentHtml(props.comment.contentHtml)}
 						/>

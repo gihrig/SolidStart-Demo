@@ -353,6 +353,41 @@ describe("<CommentThread /> — the delete question (#469)", () => {
 		expect(thread.remove).toHaveBeenCalledExactlyOnceWith(1);
 	});
 
+	it("follows an edit of its Comment from another tab, so it shows what it deletes", async () => {
+		const user = userEvent.setup();
+		const { setComments } = renderThread(comment(1, 2, "draft"));
+
+		await user.click(deleteButton(rowOf("draft")));
+		setComments([comment(1, 2, "final", { mtime: "2026-10-10T12:00:01Z" })]);
+		flush();
+		expect(dialog()).toHaveAccessibleName("Delete this Comment? “final”");
+		expect(answer("Cancel"), "the dialog stays, with its focus").toHaveFocus();
+	});
+
+	it("closes at a logoff, and does not return at the next login", async () => {
+		const user = userEvent.setup();
+		const { thread } = fakeThread([comment(1, 2, "mine")]);
+		const [loggedIn, setLoggedIn] = createSignal(true);
+		render(() => (
+			<CommentThread
+				id="t"
+				thread={thread}
+				composeLabel="Post Comment"
+				loggedIn={loggedIn()}
+				userId={2}
+			/>
+		));
+
+		await user.click(deleteButton(rowOf("mine")));
+		setLoggedIn(false);
+		flush();
+		expect(dialog()).toBeNull();
+		setLoggedIn(true);
+		flush();
+		expect(deleteButton(rowOf("mine"))).toBeInTheDocument();
+		expect(dialog()).toBeNull();
+	});
+
 	it("closes when its Comment is deleted elsewhere", async () => {
 		const user = userEvent.setup();
 		const { setComments } = renderThread(comment(2, 2, "other"), comment(1, 2, "mine"));
