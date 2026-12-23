@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page, type Response } from "@playwright/test";
 import { waitForHydration } from "./hydration";
+import { deleteComment } from "./comments";
 import { loginAs } from "./login";
 
 // Jedi is the home page now (#62): it renders at `/` under the global Jedi nav.
@@ -824,7 +825,7 @@ test.describe("Jedi Page - Comment row (#125)", () => {
 		await expect(row.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
 
 		// Delete it, so a rerun starts clean.
-		await row.getByRole("button", { name: "Delete Comment" }).click();
+		await deleteComment(row);
 		await expect(row).toHaveCount(0);
 	});
 });
@@ -848,7 +849,7 @@ test.describe("Jedi Page - Comment markdown (#126)", () => {
 		await expect(row).not.toContainText("**");
 
 		// Delete it, so a rerun starts clean.
-		await row.getByRole("button", { name: "Delete Comment" }).click();
+		await deleteComment(row);
 		await expect(row).toHaveCount(0);
 	});
 });
@@ -875,7 +876,7 @@ test.describe("Jedi Page - Caption Comments (#127)", () => {
 		await expect(row.getByText("demo1", { exact: true })).toBeVisible();
 
 		// Delete it, so a rerun starts clean.
-		await row.getByRole("button", { name: "Delete Comment" }).click();
+		await deleteComment(row);
 		await expect(row).toHaveCount(0);
 	});
 });

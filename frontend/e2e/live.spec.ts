@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { deleteComment } from "./comments";
 import { loginAs } from "./login";
 
 // Two clients, two Users (#129): client A (demo1) acts, and client B (Bart)
@@ -185,7 +186,7 @@ test.describe("Live updates across Users (#129)", () => {
 			await expect(rowB.getByText("demo1", { exact: true })).toBeVisible();
 
 			// Undo: A deletes it, and B sees the row go.
-			await rowA.getByRole("button", { name: "Delete Comment" }).click();
+			await deleteComment(rowA);
 			await expect(rowA).toHaveCount(0);
 			await expect(rowB).toHaveCount(0);
 		} finally {
