@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vite-plus/test";
+import { afterEach, describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, waitFor, within, fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { createSignal, createStore, flush, reconcile } from "solid-js";
@@ -48,6 +48,7 @@ function fakeThread(initial: CommentView[] | undefined) {
 	const thread: CommentThreadState = {
 		open: () => true,
 		setOpen: () => {},
+		setHeld: vi.fn(),
 		draftScope: createDraftScope("post-comments"),
 		comments: () => state.rows,
 		deleted: (id) => state.rows !== undefined && state.rows.every((c) => c.id !== id),
@@ -477,6 +478,42 @@ describe("<CommentThread /> — the Comment row (#125)", () => {
 		expect(screen.getByText("mine").closest(".comment-body")).not.toBeNull();
 		expect(composeBox()).toHaveClass("text-base");
 		expect(await openEdit(user)).toHaveClass("text-base");
+	});
+});
+
+describe("<CommentThread /> — the hold during a press (#465)", () => {
+	afterEach(() => vi.useRealTimers());
+
+	it.each(["pointerup", "pointercancel", "contextmenu", "dragstart"])(
+		"holds the thread from a press in the list until just after its %s",
+		(end) => {
+			vi.useFakeTimers();
+			const { thread } = fakeThread([comment(1, 2, "mine")]);
+			render(() => <CommentThread id="t" thread={thread} composeLabel="Post Comment" />);
+
+			fireEvent.pointerDown(screen.getByText("mine"));
+			expect(thread.setHeld).toHaveBeenLastCalledWith(true);
+
+			// The press can end anywhere on the page. The click comes after it, so
+			// the hold must last a little longer.
+			fireEvent(document.body, new Event(end, { bubbles: true }));
+			expect(thread.setHeld).toHaveBeenLastCalledWith(true);
+			vi.runAllTimers();
+			expect(thread.setHeld).toHaveBeenLastCalledWith(false);
+		},
+	);
+
+	it("a second press just after a release keeps the hold", () => {
+		vi.useFakeTimers();
+		const { thread } = fakeThread([comment(1, 2, "mine")]);
+		render(() => <CommentThread id="t" thread={thread} composeLabel="Post Comment" />);
+
+		fireEvent.pointerDown(screen.getByText("mine"));
+		fireEvent.pointerUp(document.body);
+		fireEvent.pointerDown(screen.getByText("mine"));
+		vi.runAllTimers();
+		expect(thread.setHeld).not.toHaveBeenCalledWith(false);
+		fireEvent.pointerUp(document.body);
 	});
 });
 

@@ -318,6 +318,29 @@ function CommentForm(props: CommentFormProps) {
 	);
 }
 
+// The events that end a press. A context menu or a drag can take the release, so
+// the page gets no `pointerup`.
+const PRESS_ENDS = ["pointerup", "pointercancel", "contextmenu", "dragstart"] as const;
+// The click comes after the `pointerup`, and with a touch pointer possibly in a
+// later task. So the hold lasts a little longer than the press.
+const HOLD_AFTER_PRESS_MS = 100;
+
+/** Hold the thread from a press in `list` until just after its release (#465).
+ *  Else a live Comment moves the row between the two, and the button under the
+ *  pointer gets no click. The press can end anywhere on the page. */
+function holdWhilePressed(list: HTMLElement, setHeld: CommentThreadState["setHeld"]) {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const endPress = () => {
+		for (const type of PRESS_ENDS) window.removeEventListener(type, endPress, true);
+		timer = setTimeout(() => setHeld(false), HOLD_AFTER_PRESS_MS);
+	};
+	list.addEventListener("pointerdown", () => {
+		clearTimeout(timer);
+		setHeld(true);
+		for (const type of PRESS_ENDS) window.addEventListener(type, endPress, true);
+	});
+}
+
 interface CommentItemProps {
 	/** The thread's element id. The edit form's id derives from it, so two open
 	 *  threads never share an id (#127): a Post Comment and a Caption Comment
@@ -456,7 +479,7 @@ export default function CommentThread(props: CommentThreadProps) {
 						when={comments().length > 0}
 						fallback={<p class="text-(--theme-muted)">No Comments yet</p>}
 					>
-						<ul>
+						<ul ref={(el) => holdWhilePressed(el, (held) => props.thread.setHeld(held))}>
 							<For each={comments()}>
 								{(comment) => (
 									<CommentItem

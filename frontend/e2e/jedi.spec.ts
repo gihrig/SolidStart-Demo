@@ -881,6 +881,96 @@ test.describe("Jedi Page - Caption Comments (#127)", () => {
 	});
 });
 
+// The newest Comment comes first, so a live Comment moves the rows below it. The
+// thread holds it while the mouse is pressed in the list, or the press loses its
+// click (#465). Only a real browser moves the row under the mouse.
+test.describe("Jedi Page - a live Comment during a press (#465)", () => {
+	/** Press the mouse on `button`, and do not release it. Another test's Comment
+	 *  can move the row before the press, so check it, and try again. A release at
+	 *  the page corner clicks nothing. */
+	async function pressOn(page: Page, button: Locator) {
+		await expect(async () => {
+			await page.mouse.move(0, 0);
+			await page.mouse.up();
+			await button.hover({ timeout: 1000 });
+			await page.mouse.down();
+			expect(await button.evaluate((el) => el.matches(":active"))).toBe(true);
+		}).toPass({ timeout: 10_000 });
+	}
+
+	async function addComment(article: Locator, text: string): Promise<Locator> {
+		await article.getByRole("textbox", { name: "Post Comment" }).fill(text);
+		await article.getByRole("button", { name: "Add Comment" }).click();
+		const row = article.getByRole("listitem").filter({ hasText: text });
+		await expect(row).toBeVisible();
+		return row;
+	}
+
+	test("Delete and Edit still work, and a release outside the button starts nothing", async ({
+		page,
+		browser,
+	}) => {
+		// Each frame that demo1's Feed receives: it shows that the Comment arrived.
+		const frames: string[] = [];
+		page.on("websocket", (ws) => ws.on("framereceived", (f) => frames.push(String(f.payload))));
+		const context = await browser.newContext();
+		try {
+			const other = await context.newPage();
+			await Promise.all([page.goto("/"), other.goto("/")]);
+			await Promise.all([loginAs(page, "demo1", "welcome"), loginAs(other, "Bart", "bart_01")]);
+			const article = page.locator("article").first();
+			const otherArticle = other.locator("article").first();
+			for (const each of [article, otherArticle]) {
+				await each.getByRole("button", { name: /^Post Comments, /i }).click();
+			}
+			const stamp = Date.now();
+			const row = await addComment(article, `e2e press ${stamp}`);
+
+			/** Bart adds a Comment during the press: it reaches demo1, and does not show. */
+			const addDuringPress = async (text: string) => {
+				const otherRow = await addComment(otherArticle, text);
+				await expect.poll(() => frames.some((f) => f.includes(text))).toBe(true);
+				await expect(article.getByText(text)).toHaveCount(0);
+				return otherRow;
+			};
+
+			// A release outside the button starts nothing, and shows the held Comment
+			// above the older one.
+			await pressOn(page, row.getByRole("button", { name: "Delete Comment" }));
+			const first = await addDuringPress(`e2e held 1 ${stamp}`);
+			await page.mouse.move(0, 0);
+			await page.mouse.up();
+			await expect(article.getByRole("listitem").filter({ hasText: `${stamp}` })).toContainText([
+				`e2e held 1 ${stamp}`,
+				`e2e press ${stamp}`,
+			]);
+			await expect(row.getByRole("button", { name: "Delete Comment" })).toBeEnabled();
+
+			await pressOn(page, row.getByRole("button", { name: "Edit Comment" }));
+			const second = await addDuringPress(`e2e held 2 ${stamp}`);
+			await page.mouse.up();
+			const edit = article.getByRole("textbox", { name: "Edit your Comment" });
+			await expect(edit).toHaveValue(`e2e press ${stamp}`);
+			await expect(article.getByText(`e2e held 2 ${stamp}`)).toBeVisible();
+			await edit.press("Escape");
+
+			await pressOn(page, row.getByRole("button", { name: "Delete Comment" }));
+			const third = await addDuringPress(`e2e held 3 ${stamp}`);
+			await page.mouse.up();
+			await expect(row).toHaveCount(0);
+			await expect(article.getByText(`e2e held 3 ${stamp}`)).toBeVisible();
+
+			// Delete Bart's Comments, so a rerun starts clean.
+			for (const otherRow of [first, second, third]) {
+				await deleteComment(otherRow);
+				await expect(otherRow).toHaveCount(0);
+			}
+		} finally {
+			await context.close();
+		}
+	});
+});
+
 // An avatar keeps its circle in a narrow flex row (#203). jsdom does not
 // calculate layout, so only a real browser shows the squeeze. User 12 has the
 // maximum 32-character name and no image, so the Nav shows its initials.

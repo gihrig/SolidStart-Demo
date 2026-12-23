@@ -3,6 +3,7 @@ import {
 	createMemo,
 	createSignal,
 	createStore,
+	deep,
 	reconcile,
 	type Accessor,
 	type Signal,
@@ -71,6 +72,10 @@ export interface CommentThreadState {
 	/** Open or close the Comments panel on the parent shown. A close unmounts
 	 *  the panel's forms, so it goes through the Draft guard, in `draftScope`. */
 	setOpen: (open: boolean) => void;
+	/** Hold what `comments` and `error` show while true, as while a press in the
+	 *  list is down (#465): a change that moved the pressed row would lose the
+	 *  press its click. False shows the changes that came during the hold. */
+	setHeld: (held: boolean) => void;
 	/** The scope of the panel's forms (ADR-0030): a close asks only about their
 	 *  Drafts. */
 	draftScope: DraftScope;
@@ -181,10 +186,46 @@ export function createCommentThread(deps: CommentThreadDeps): {
 		});
 	});
 
-	const comments = (): CommentView[] | undefined => {
-		const id = shownParentId();
-		return id !== undefined && store.parentId === id ? store.rows : undefined;
+	// What the view shows: a copy of the thread, which a hold keeps still (#465).
+	// The copy is made when a change commits, not when it arrives: the thread
+	// reads the parent shown, so while the Posts refetch, Solid keeps a change
+	// back until they land, and that can be during a press. The rows reconcile
+	// by id, so a row keeps its identity. The clone matters: else the two stores
+	// share the row objects, and an edit shows during the hold.
+	interface Shown {
+		parentId?: number;
+		rows: CommentView[];
+		error?: string;
+	}
+	const [shown, setShown] = createStore<Shown>({ rows: [] });
+	const show = (next: Shown): void =>
+		setShown((s) => {
+			s.parentId = next.parentId;
+			s.error = next.error;
+			reconcile(next.rows, "id")(s.rows);
+		});
+	let held = false;
+	let latest: Shown = { rows: [] };
+	createEffect(
+		(): Shown => {
+			const id = shownParentId();
+			return id !== undefined && store.parentId === id
+				? { parentId: id, rows: structuredClone(deep(store.rows)), error: error() }
+				: { rows: [], error: error() };
+		},
+		(next) => {
+			// Another parent, or a closed panel, does not wait: the pressed row goes.
+			const sameParent = next.parentId === latest.parentId;
+			latest = next;
+			if (!held || !sameParent) show(next);
+		},
+	);
+	const setHeld = (value: boolean): void => {
+		held = value;
+		if (!held) show(latest);
 	};
+	const comments = (): CommentView[] | undefined =>
+		shown.parentId === undefined ? undefined : shown.rows;
 
 	const deleted = (id: number): boolean => comments()?.every((c) => c.id !== id) === true;
 
@@ -266,10 +307,11 @@ export function createCommentThread(deps: CommentThreadDeps): {
 		thread: {
 			open,
 			setOpen,
+			setHeld,
 			draftScope,
 			comments,
 			deleted,
-			error,
+			error: () => shown.error,
 			add,
 			update,
 			remove,
