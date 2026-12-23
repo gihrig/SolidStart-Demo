@@ -31,8 +31,9 @@ checks from the same list.
 It regenerates the SBOM and runs the full gate with a temporary Postgres
 container. If the gate passes, it opens a PR from your `gh` login. If the gate
 fails, it opens no PR and exits non-zero. If there is no new version, or an update
-PR is still open, it opens no PR and exits 0. It needs Docker, the network, and
-free ports 3000, 3443 and 8080. It never changes your working tree.
+PR is still open, it opens no PR and exits 0. It runs only on macOS. It needs
+Docker, the network, and free ports 3000, 3443 and 8080. It never changes your
+working tree.
 
 `cgs update` in `frontend/` or `backend/` updates the working tree, and nothing
 more.

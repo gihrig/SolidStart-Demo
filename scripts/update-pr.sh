@@ -43,6 +43,8 @@ trap 'exit 143' TERM
 remove_postgres
 
 cd "$ROOT"
+# The old branch, if any. The push replaces only this one.
+old_tip="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)" || die "cannot read origin. Is the network up?"
 # A fork can use the same branch name; its PR does not count.
 open_pr="$(gh pr list --state open --head "$BRANCH" --json url,isCrossRepository \
   --jq '.[] | select(.isCrossRepository | not) | .url')" || die "cannot list the PRs with gh."
@@ -79,8 +81,10 @@ pgport="$("$ROOT/scripts/test-postgres.sh" start "$LABEL")"
 PGPORT="$pgport" ./scripts/gate.sh ||
   die "the gate failed, so no PR opens. Logs: $checkout/reports/gate/"
 
-# --force: the branch of a closed or merged PR can still exist. None is open.
-git -c core.hooksPath=/dev/null push --quiet --force origin "HEAD:refs/heads/$BRANCH"
+# The branch of a closed or merged PR can still exist, so the push replaces it. The
+# lease refuses a branch that another machine pushed during the gate.
+git -c core.hooksPath=/dev/null push --quiet --force-with-lease="refs/heads/$BRANCH:$old_tip" \
+  origin "HEAD:refs/heads/$BRANCH"
 gh pr create --base main --head "$BRANCH" --title "$TITLE" --label greptile-skip --body "\
 Dependency update by the root \`cgs update\` (\`scripts/update-pr.sh\`, ADR-0035).
 

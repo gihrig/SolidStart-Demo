@@ -4,7 +4,8 @@
 # root `cgs update` depends on:
 #   1. New versions — one commit on `main` with both lockfiles and the SBOM. The
 #      gate reads that commit, with its own Postgres server. Then a PR opens.
-#   2. Open PR — a second run starts no update and opens no second PR.
+#   2. Open PR — a second run starts no update and opens no second PR. A branch
+#      that another machine pushes during the gate stays.
 #   3. No new version — no gate and no PR; exit 0.
 #   4. Failed gate — nothing is pushed, no PR opens, and the run fails.
 #   5. Port in use — the run stops with a message; the server keeps running.
@@ -73,6 +74,7 @@ cat >"$TMP/seed/scripts/gate.sh" <<'STUB'
 cd "$(dirname "$0")/.."
 echo "gate marker=$(cat marker) port=${PGPORT:-none} dirty=$(git status --porcelain | wc -l | tr -d ' ') commits=$(git rev-list --count origin/main..HEAD)" >>"$TMP/log"
 [[ ! -e "$TMP/slow-gate" ]] || sleep 30
+[[ ! -e "$TMP/other-push" ]] || git push -q -f origin origin/main:refs/heads/deps/update
 [[ ! -e "$TMP/fail-gate" ]]
 STUB
 chmod +x "$TMP"/seed/scripts/*.sh
@@ -126,6 +128,11 @@ run
 [[ "$RC" -eq 0 && "$(pushed)" != "$branch" ]] || fail "an old branch stopped the update"
 ran 'pr create' || fail "no PR after the last one closed"
 rm "$TMP/pr"
+touch "$TMP/other-push"
+run
+[[ "$RC" -ne 0 && "$(pushed)" == "$(git -C "$TMP/origin" rev-parse main)" ]] || fail "the run replaced the push of another machine"
+ran 'pr create' && fail "a refused push opened a PR"
+rm "$TMP/other-push"
 echo "  ok"
 
 echo "3/7 no new version: no gate and no PR; exit 0"
