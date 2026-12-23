@@ -20,7 +20,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
-trap 'rm -rf "$TMP"' EXIT
+PID=""
+cleanup() {
+  [[ -z "$PID" ]] || kill -TERM "$PID" 2>/dev/null || true
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
 REPO="$TMP/repo"
 OUT="$REPO/reports/scheduled"
 # The run sets PATH from HOME, and `env -i` removes all other variables. So the
@@ -66,7 +71,7 @@ git clone -q "$TMP/origin" "$REPO"
 git -C "$REPO" switch -qc feature
 echo "dirty" >"$REPO/marker"
 echo "untracked" >"$REPO/frontend/new.ts"
-state() { git -C "$REPO" status --porcelain --branch; git -C "$REPO" rev-parse HEAD; git -C "$REPO" diff; cat "$REPO/.git/config"; }
+state() { git -C "$REPO" status --porcelain --branch; git -C "$REPO" rev-parse HEAD; git -C "$REPO" diff; cat "$REPO/frontend/new.ts"; cat "$REPO/.git/config"; }
 before="$(state)"
 
 # Sets RC. The output is in $TMP/run.out.
@@ -154,6 +159,7 @@ echo "5/5 one run at a time: a second start exits; SIGTERM stops the step"
 start_slow
 start_refused "a second start did not exit"
 wait "$PID" || fail "the second start disturbed the first run"
+PID=""
 [[ "$(ran)" == "$ALL" ]] || fail "the first run did not finish"
 
 echo "main5" >"$TMP/origin/marker"
@@ -161,6 +167,8 @@ git -C "$TMP/origin" commit -qam main5
 start_slow
 kill -TERM "$PID"
 if wait "$PID"; then fail "a stopped run passed"; fi
+PID=""
+grep -q "stopped during geiger" "$OUT/summary.txt" || fail "the summary does not name the stopped step"
 sleep 5
 grep -q finished "$RAN" && fail "the step of the stopped run did not stop"
 [[ "$(ran)" == "geiger-report " ]] || fail "a stopped run started the next step"

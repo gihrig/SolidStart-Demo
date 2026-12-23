@@ -27,13 +27,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/reports/scheduled"
 LAST="$ROOT/.checkout/scheduled.last"
 
-die() { echo "scheduled-run.sh: $1" >&2; exit 1; }
+die() { echo "scheduled: $1" >&2; exit 1; }
 
 # First: root would leave files that the maintainer cannot change.
 [[ "$(id -u)" -ne 0 ]] || die "do not run it as root. Start it as the user that owns the repo."
 
 mkdir -p "$OUT" "$ROOT/.checkout"
-# Each lock is on an open file, so it ends with the run, also after a crash.
+# Each lock is on an open file, so it ends with the run and its tools, also after
+# a crash.
 exec 9>"$ROOT/.checkout/scheduled.lock"
 lockf -s -t 0 9 || die "a scheduled run is already in progress. This start did nothing."
 
@@ -50,8 +51,11 @@ main="$(git ls-remote --exit-code "$origin" refs/heads/main | cut -f1)" ||
 
 # Each step is a process group, so a stopped run also stops the recipe's tools.
 step_pid=""
+step_name=""
 cleanup() {
-  [[ -z "$step_pid" ]] || kill -TERM -- "-$step_pid" 2>/dev/null || true
+  [[ -n "$step_pid" ]] || return 0
+  kill -TERM -- "-$step_pid" 2>/dev/null || true
+  say "stopped during $step_name."
 }
 trap cleanup EXIT
 trap 'exit 129' HUP
@@ -62,6 +66,7 @@ failed=""
 # $1 = step name, $2 = folder, $3 = command.
 step() {
   local name="$1" dir="$2" command="$3" start=$SECONDS rc=0 result=ok
+  step_name="$name"
   set -m
   (cd "$dir" && exec bash -c "$command") </dev/null >"$OUT/$name.log" 2>&1 &
   step_pid=$!
@@ -82,6 +87,8 @@ else
   exec 8>"$ROOT/.checkout/mutation.lock"
   lockf -s -t 0 8 || stop "a mutation run is already in progress. This start did nothing."
   checkout="$("$ROOT/scripts/main-checkout.sh")" || stop "the checkout of main failed."
+  # `main` can move after `ls-remote`: use the commit that the reports read.
+  main="$(git -C "$checkout" rev-parse HEAD)"
   say "main is ${main:0:7}."
   step geiger "$checkout/backend" "cgs geiger"
   step fallow-be "$checkout" "cgs fallow:be"
@@ -96,4 +103,4 @@ fi
 # Steps that run even if main did not change go here (`cgs update`, #444).
 
 [[ -z "$failed" ]] || stop "failed:$failed. See the logs in $OUT."
-say "all steps passed in $SECONDS s."
+say "no step failed; $SECONDS s."
