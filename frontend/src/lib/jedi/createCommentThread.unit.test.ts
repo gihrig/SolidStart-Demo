@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
-import { createRoot, createSignal, flush } from "solid-js";
+import { createMemo, createRoot, createSignal, flush, refresh } from "solid-js";
 import { Channel } from "~/lib/channel";
 import { createMemoryFeed, type MemoryFeed } from "~/lib/feed.memory";
 import type { CommentApi } from "~/lib/jedi/jedi-api";
@@ -417,6 +417,99 @@ describe("createCommentThread — the live Events", () => {
 			await tick();
 
 			expect(contents(thread)).toEqual(["third", "second", "first"]);
+		}));
+});
+
+describe("createCommentThread — the hold during a press (#465)", () => {
+	it("holds each change of the rows, and shows them at the release", () =>
+		withThread(async ({ thread, mem }) => {
+			await tick();
+			thread.setHeld(true);
+			mem.emit({ event_type: "post_comment", payload: wire(comment(12, 1, "third")) });
+			mem.emit({ event_type: "post_comment", payload: wire(comment(13, 1, "fourth")) });
+			mem.emit({ event_type: "post_comment_removal", payload: { id: 12, parent_id: 1 } });
+			await thread.remove(11);
+			await thread.update(10, "first, edited");
+			expect(contents(thread)).toEqual(["second", "first"]);
+
+			thread.setHeld(false);
+			expect(contents(thread)).toEqual(["fourth", "first, edited"]);
+
+			mem.emit({ event_type: "post_comment", payload: wire(comment(14, 1, "fifth")) });
+			expect(contents(thread), "no hold after the release").toEqual([
+				"fifth",
+				"fourth",
+				"first, edited",
+			]);
+		}));
+
+	// The parent shown comes from the Post list. While that list refetches, Solid
+	// keeps a change of the thread back until the list lands.
+	it("holds a change that came before the press, and that a refetch kept back", async () => {
+		const mem = createMemoryFeed();
+		mem.setConnected(true);
+		flush();
+		const refetched = deferred<number>();
+		const loadParent = vi
+			.fn<() => Promise<number>>()
+			.mockResolvedValueOnce(1)
+			.mockReturnValueOnce(refetched.promise);
+		const { thread, parentId, dispose } = createRoot((dispose) => {
+			const parentId = createMemo(() => loadParent());
+			const { thread, connectFeed } = createCommentThread({
+				parentId,
+				api,
+				target: POST_COMMENT_TARGET,
+			});
+			connectFeed(mem.feed);
+			return { thread, parentId, dispose };
+		});
+		await tick();
+		thread.setOpen(true);
+		flush();
+		await tick();
+		expect(contents(thread)).toEqual(["second", "first"]);
+
+		void refresh(parentId);
+		mem.emit({ event_type: "post_comment", payload: wire(comment(12, 1, "third")) });
+		flush();
+		thread.setHeld(true);
+		refetched.resolve(1);
+		await tick();
+		expect(contents(thread)).toEqual(["second", "first"]);
+
+		thread.setHeld(false);
+		expect(contents(thread)).toEqual(["third", "second", "first"]);
+		dispose();
+	});
+
+	it("holds a reload", () =>
+		withThread(async ({ thread, mem }) => {
+			await tick();
+			thread.setHeld(true);
+			threads.get(1)!.unshift(comment(12, 1, "third"));
+			reconnect(mem);
+			await tick();
+			expect(contents(thread)).toEqual(["second", "first"]);
+
+			thread.setHeld(false);
+			expect(contents(thread)).toEqual(["third", "second", "first"]);
+		}));
+
+	it("a held change does not reach the thread of another Post", () =>
+		withThread(async ({ thread, mem, select }) => {
+			await tick();
+			thread.setHeld(true);
+			reconnect(mem);
+			await tick(); // the reload of Post 1 is held...
+			mem.emit({ event_type: "post_comment", payload: wire(comment(12, 1, "third")) });
+			select(2); // ...and Post 2 shows before the release
+			flush();
+			thread.setOpen(true);
+			flush();
+			thread.setHeld(false);
+			await tick();
+			expect(contents(thread)).toEqual(["other post"]);
 		}));
 });
 

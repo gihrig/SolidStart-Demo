@@ -718,6 +718,7 @@ describe("<PostCard /> — the Comments panel (#124)", () => {
 		return {
 			open,
 			setOpen,
+			setHeld: () => {},
 			draftScope: createDraftScope("post-comments"),
 			comments,
 			deleted: () => false,
@@ -879,6 +880,7 @@ describe("<PostCard /> — the Caption Comments panel (#127)", () => {
 		return {
 			open,
 			setOpen,
+			setHeld: () => {},
 			draftScope: createDraftScope("comments"),
 			comments,
 			deleted: () => false,
