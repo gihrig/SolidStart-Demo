@@ -1,9 +1,14 @@
 import { afterEach, describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, waitFor, within, fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal, createStore, flush, reconcile } from "solid-js";
+import { createSignal, createStore, flush, reconcile, Show } from "solid-js";
 import { createDraftGuard, createDraftScope, type DraftGuard } from "~/lib/createDraftGuard";
-import type { CommentThreadState } from "~/lib/jedi/createCommentThread";
+import { createMemoryFeed } from "~/lib/feed.memory";
+import {
+	createCommentThread,
+	POST_COMMENT_TARGET,
+	type CommentThreadState,
+} from "~/lib/jedi/createCommentThread";
 import { trustedUrl } from "~/lib/sanitizeUrl";
 import type { CommentView } from "~/types/jedi";
 import CommentThread from "./CommentThread";
@@ -484,36 +489,125 @@ describe("<CommentThread /> — the Comment row (#125)", () => {
 describe("<CommentThread /> — the hold during a press (#465)", () => {
 	afterEach(() => vi.useRealTimers());
 
-	it.each(["pointerup", "pointercancel", "contextmenu", "dragstart"])(
-		"holds the thread from a press in the list until just after its %s",
-		(end) => {
-			vi.useFakeTimers();
-			const { thread } = fakeThread([comment(1, 2, "mine")]);
-			render(() => <CommentThread id="t" thread={thread} composeLabel="Post Comment" />);
-
-			fireEvent.pointerDown(screen.getByText("mine"));
-			expect(thread.setHeld).toHaveBeenLastCalledWith(true);
-
-			// The press can end anywhere on the page. The click comes after it, so
-			// the hold must last a little longer.
-			fireEvent(document.body, new Event(end, { bubbles: true }));
-			expect(thread.setHeld).toHaveBeenLastCalledWith(true);
-			vi.runAllTimers();
-			expect(thread.setHeld).toHaveBeenLastCalledWith(false);
-		},
-	);
-
-	it("a second press just after a release keeps the hold", () => {
+	const renderList = () => {
 		vi.useFakeTimers();
 		const { thread } = fakeThread([comment(1, 2, "mine")]);
-		render(() => <CommentThread id="t" thread={thread} composeLabel="Post Comment" />);
+		const view = render(() => (
+			<CommentThread id="t" thread={thread} composeLabel="Post Comment" loggedIn userId={2} />
+		));
+		return { ...view, setHeld: vi.mocked(thread.setHeld) };
+	};
+	const press = (pointerId = 1) => fireEvent.pointerDown(screen.getByText("mine"), { pointerId });
 
-		fireEvent.pointerDown(screen.getByText("mine"));
-		fireEvent.pointerUp(document.body);
-		fireEvent.pointerDown(screen.getByText("mine"));
+	it.each([
+		["pointerup", () => fireEvent.pointerUp(document.body, { pointerId: 1 })],
+		["pointercancel", () => fireEvent.pointerCancel(document.body, { pointerId: 1 })],
+		["contextmenu", () => fireEvent.contextMenu(document.body)],
+		["dragstart", () => fireEvent.dragStart(document.body)],
+		["window blur", () => fireEvent.blur(window)],
+	])("holds the thread from a press in the list until just after its %s", (_, end) => {
+		const { setHeld } = renderList();
+
+		press();
+		expect(setHeld).toHaveBeenLastCalledWith(true);
+
+		// The press can end anywhere on the page. The click comes after it, so
+		// the hold must last a little longer.
+		end();
+		expect(setHeld).toHaveBeenLastCalledWith(true);
 		vi.runAllTimers();
-		expect(thread.setHeld).not.toHaveBeenCalledWith(false);
-		fireEvent.pointerUp(document.body);
+		expect(setHeld).toHaveBeenLastCalledWith(false);
+	});
+
+	it("a second press just after a release keeps the hold", () => {
+		const { setHeld } = renderList();
+
+		press();
+		fireEvent.pointerUp(document.body, { pointerId: 1 });
+		press();
+		vi.runAllTimers();
+		expect(setHeld).not.toHaveBeenCalledWith(false);
+	});
+
+	it("a press that takes the focus from a text field keeps the hold", () => {
+		const { setHeld } = renderList();
+
+		press();
+		fireEvent.blur(composeBox());
+		vi.runAllTimers();
+		expect(setHeld).not.toHaveBeenCalledWith(false);
+	});
+
+	it("with two fingers, the hold lasts until both are up", () => {
+		const { setHeld } = renderList();
+
+		press(1);
+		press(2);
+		fireEvent.pointerUp(document.body, { pointerId: 2 });
+		fireEvent.pointerUp(document.body, { pointerId: 3 }); // not pressed in the list
+		vi.runAllTimers();
+		expect(setHeld).not.toHaveBeenCalledWith(false);
+
+		fireEvent.pointerUp(document.body, { pointerId: 1 });
+		vi.runAllTimers();
+		expect(setHeld).toHaveBeenLastCalledWith(false);
+	});
+
+	it.each([
+		["during a press", () => {}],
+		["just after a release", () => fireEvent.pointerUp(document.body, { pointerId: 1 })],
+	])("an unmount %s ends the hold, and nothing ends a later one", async (_, before) => {
+		const { setHeld, unmount } = renderList();
+
+		press();
+		before();
+		unmount();
+		await Promise.resolve();
+		expect(setHeld).toHaveBeenLastCalledWith(false);
+
+		setHeld.mockClear();
+		fireEvent.pointerUp(document.body, { pointerId: 1 });
+		vi.runAllTimers();
+		expect(setHeld).not.toHaveBeenCalled();
+	});
+
+	it("a panel closed during a press shows live changes again when it reopens", async () => {
+		const mem = createMemoryFeed();
+		mem.setConnected(true);
+		flush();
+		const rows = [comment(1, 2, "mine")];
+		const unused = () => Promise.reject(new Error("not used here"));
+		let thread!: CommentThreadState;
+		render(() => {
+			const made = createCommentThread({
+				parentId: () => 1,
+				api: {
+					list: () => Promise.resolve(structuredClone(rows)),
+					add: unused,
+					update: unused,
+					remove: unused,
+					source: unused,
+				},
+				target: POST_COMMENT_TARGET,
+			});
+			made.connectFeed(mem.feed);
+			thread = made.thread;
+			return (
+				<Show when={made.thread.open()}>
+					<CommentThread id="t" thread={made.thread} composeLabel="Post Comment" />
+				</Show>
+			);
+		});
+		thread.setOpen(true);
+		fireEvent.pointerDown(await screen.findByText("mine"), { pointerId: 1 });
+		thread.setOpen(false);
+		flush();
+		expect(screen.queryByText("mine")).toBeNull();
+
+		thread.setOpen(true);
+		await screen.findByText("mine");
+		mem.emit({ event_type: "post_comment_removal", payload: { id: 1, parent_id: 1 } });
+		await waitFor(() => expect(screen.queryByText("mine")).toBeNull());
 	});
 });
 

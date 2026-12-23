@@ -4,6 +4,7 @@ import {
 	createSignal,
 	flush,
 	For,
+	onCleanup,
 	onSettled,
 	Show,
 	untrack,
@@ -318,27 +319,53 @@ function CommentForm(props: CommentFormProps) {
 	);
 }
 
-// The events that end a press. A context menu or a drag can take the release, so
-// the page gets no `pointerup`.
-const PRESS_ENDS = ["pointerup", "pointercancel", "contextmenu", "dragstart"] as const;
+// The events that end a press. A context menu, a drag or another window can take
+// the release, so the page gets no `pointerup`.
+const PRESS_ENDS = ["pointerup", "pointercancel", "contextmenu", "dragstart", "blur"] as const;
 // The click comes after the `pointerup`, and with a touch pointer possibly in a
 // later task. So the hold lasts a little longer than the press.
 const HOLD_AFTER_PRESS_MS = 100;
 
-/** Hold the thread from a press in `list` until just after its release (#465).
- *  Else a live Comment moves the row between the two, and the button under the
- *  pointer gets no click. The press can end anywhere on the page. */
-function holdWhilePressed(list: HTMLElement, setHeld: CommentThreadState["setHeld"]) {
+/** Hold the thread from a press in the list until just after its release
+ *  (#465). Else a live Comment moves the row between the two, and the button
+ *  under the pointer gets no click. The press can end anywhere on the page. With
+ *  more than one finger, the hold lasts until the last one is up. An unmount
+ *  ends it, as the thread outlives the list. Returns the list's `ref`. */
+function useHoldWhilePressed(setHeld: CommentThreadState["setHeld"]) {
+	const pressed = new Set<number>();
+	let holding = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	const endPress = () => {
-		for (const type of PRESS_ENDS) window.removeEventListener(type, endPress, true);
-		timer = setTimeout(() => setHeld(false), HOLD_AFTER_PRESS_MS);
+	const release = () => {
+		holding = false;
+		setHeld(false);
 	};
-	list.addEventListener("pointerdown", () => {
+	const stopListening = () => {
+		for (const type of PRESS_ENDS) window.removeEventListener(type, endPress, true);
+	};
+	const endPress = (e: Event) => {
+		// Only the window's own blur: a press also takes the focus from a field.
+		if (e.type === "blur" && e.target instanceof Node) return;
+		if (e.type === "pointerup" || e.type === "pointercancel")
+			pressed.delete((e as PointerEvent).pointerId);
+		else pressed.clear();
+		if (pressed.size > 0) return;
+		stopListening();
+		timer = setTimeout(release, HOLD_AFTER_PRESS_MS);
+	};
+	onCleanup(() => {
+		stopListening();
 		clearTimeout(timer);
-		setHeld(true);
-		for (const type of PRESS_ENDS) window.addEventListener(type, endPress, true);
+		// Solid allows no state write in a cleanup, so the release comes just after.
+		if (holding) queueMicrotask(release);
 	});
+	return (list: HTMLElement) =>
+		list.addEventListener("pointerdown", (e) => {
+			clearTimeout(timer);
+			pressed.add(e.pointerId);
+			holding = true;
+			setHeld(true);
+			for (const type of PRESS_ENDS) window.addEventListener(type, endPress, true);
+		});
 }
 
 interface CommentItemProps {
@@ -459,6 +486,8 @@ function CommentItem(props: CommentItemProps) {
  * scope (`DraftScopeContext`, #271).
  */
 export default function CommentThread(props: CommentThreadProps) {
+	// The thread is one object for the component's life (`PostCard` keys it).
+	const holdWhilePressed = useHoldWhilePressed(untrack(() => props.thread.setHeld));
 	return (
 		<DraftScopeContext value={props.thread.draftScope}>
 			<Show when={props.loggedIn}>
@@ -479,7 +508,7 @@ export default function CommentThread(props: CommentThreadProps) {
 						when={comments().length > 0}
 						fallback={<p class="text-(--theme-muted)">No Comments yet</p>}
 					>
-						<ul ref={(el) => holdWhilePressed(el, (held) => props.thread.setHeld(held))}>
+						<ul ref={holdWhilePressed}>
 							<For each={comments()}>
 								{(comment) => (
 									<CommentItem
