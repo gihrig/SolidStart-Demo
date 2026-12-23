@@ -1,6 +1,6 @@
 import { test, expect, type Locator, type Page, type Response } from "@playwright/test";
 import { waitForHydration } from "./hydration";
-import { deleteComment } from "./comments";
+import { answerDelete, deleteComment } from "./comments";
 import { loginAs } from "./login";
 
 // Jedi is the home page now (#62): it renders at `/` under the global Jedi nav.
@@ -957,6 +957,10 @@ test.describe("Jedi Page - a live Comment during a press (#465)", () => {
 			await pressOn(page, row.getByRole("button", { name: "Delete Comment" }));
 			const third = await addDuringPress(`e2e held 3 ${stamp}`);
 			await page.mouse.up();
+			await expect(row.getByRole("dialog")).toHaveAccessibleName(
+				`Delete this Comment? “e2e press ${stamp}”`,
+			);
+			await answerDelete(row);
 			await expect(row).toHaveCount(0);
 			await expect(article.getByText(`e2e held 3 ${stamp}`)).toBeVisible();
 

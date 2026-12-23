@@ -18,6 +18,7 @@ import { sanitizeCommentHtml } from "~/lib/sanitizeCommentHtml";
 import type { HygieneCaps } from "~/types/backend";
 import type { CommentView } from "~/types/jedi";
 import Avatar from "~/components/Avatar";
+import ConfirmDialog from "~/components/ConfirmDialog";
 import { DraftScopeContext, useDraftForm } from "~/components/DraftGuardContext";
 
 // Mirrors the back-end caps (`PostCommentBmc::hygiene_rules` and
@@ -368,6 +369,18 @@ function useHoldWhilePressed(setHeld: CommentThreadState["setHeld"]) {
 		});
 }
 
+// The most characters of the Comment's text that the delete question shows.
+const QUESTION_TEXT_MAX = 80;
+
+/** The delete question (#469). It shows the start of the Comment's text, on one
+ *  line, so the User sees which Comment it deletes. */
+function deleteQuestion(text: string): string {
+	const chars = Array.from(text.replace(/\s+/g, " ").trim());
+	if (chars.length === 0) return "Delete this Comment?";
+	const start = chars.slice(0, QUESTION_TEXT_MAX).join("");
+	return `Delete this Comment? “${start}${chars.length > QUESTION_TEXT_MAX ? "…" : ""}”`;
+}
+
 interface CommentItemProps {
 	/** The thread's element id. The edit form's id derives from it, so two open
 	 *  threads never share an id (#127): a Post Comment and a Caption Comment
@@ -382,7 +395,8 @@ interface CommentItemProps {
  * One Comment, in the chat layout (#125): the avatar in a left column; at its
  * right, the name line and then the body. The name line holds the name, the
  * time, the "(edited)" mark and, for the Owner, Edit and Delete. An open edit
- * replaces only the body, and the buttons hide. The body is the server's
+ * replaces only the body, and the buttons hide. Delete asks first (#469), as for
+ * a Post: the question belongs to this row, so it closes with it. The body is the server's
  * sanitized render, injected as HTML only after the `sanitizeCommentHtml`
  * backstop (#126); `.comment-body` styles it.
  */
@@ -407,6 +421,20 @@ function CommentItem(props: CommentItemProps) {
 		},
 		{ fallbackError: "Could not delete the Comment" },
 	);
+	// The delete question while it is open, else undefined.
+	const [question, setQuestion] = createSignal<string>();
+	let bodyRef: HTMLDivElement | undefined;
+	let deleteRef: HTMLButtonElement | undefined;
+	// The close removes the dialog at the flush, so the focus waits for it.
+	const closeQuestion = () => {
+		setQuestion(undefined);
+		flush();
+		deleteRef?.focus();
+	};
+	const confirmDelete = () => {
+		closeQuestion();
+		void remove.run(undefined);
+	};
 
 	return (
 		<li class="flex gap-2 border-b border-(--theme-muted) py-2 last:border-b-0">
@@ -442,8 +470,9 @@ function CommentItem(props: CommentItemProps) {
 								Edit
 							</button>
 							<button
+								ref={(el) => (deleteRef = el)}
 								type="button"
-								onClick={() => void remove.run(undefined)}
+								onClick={() => setQuestion(deleteQuestion(bodyRef?.textContent ?? ""))}
 								disabled={remove.pending()}
 								class="theme-button disabled:opacity-50"
 								aria-label="Delete Comment"
@@ -451,12 +480,21 @@ function CommentItem(props: CommentItemProps) {
 								Delete
 							</button>
 						</div>
+						<ConfirmDialog
+							open={question() !== undefined}
+							message={question() ?? ""}
+							confirmLabel="Delete"
+							cancelLabel="Cancel"
+							onConfirm={confirmDelete}
+							onCancel={closeQuestion}
+						/>
 					</Show>
 				</div>
 				<Show
 					when={editOpen()}
 					fallback={
 						<div
+							ref={(el) => (bodyRef = el)}
 							class="comment-body wrap-break-word"
 							innerHTML={sanitizeCommentHtml(props.comment.contentHtml)}
 						/>

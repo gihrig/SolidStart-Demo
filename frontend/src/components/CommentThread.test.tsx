@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from "vite-plus/test";
+import { afterEach, beforeAll, describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, waitFor, within, fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { createSignal, createStore, flush, reconcile, Show } from "solid-js";
@@ -10,9 +10,12 @@ import {
 	type CommentThreadState,
 } from "~/lib/jedi/createCommentThread";
 import { trustedUrl } from "~/lib/sanitizeUrl";
+import { stubDialogModal } from "~/lib/test-utils";
 import type { CommentView } from "~/types/jedi";
 import CommentThread from "./CommentThread";
 import { DraftGuardContext } from "./DraftGuardContext";
+
+beforeAll(stubDialogModal);
 
 // A Comment by User `authorId`, whose stored text is `text`: its author is its
 // Owner. The fake render wraps the text in a `<p>`, unescaped, so a test can
@@ -286,32 +289,104 @@ describe("<CommentThread />", () => {
 		expect(thread.update).not.toHaveBeenCalled();
 		expect(screen.getByText("mine")).toBeInTheDocument();
 	});
+});
 
-	it("deletes the User's own Comment", async () => {
-		const user = userEvent.setup();
-		const { thread } = fakeThread([comment(1, 2, "mine")]);
+describe("<CommentThread /> — the delete question (#469)", () => {
+	const dialog = () => screen.queryByRole("dialog");
+	const deleteButton = (row: HTMLElement) =>
+		within(row).getByRole("button", { name: "Delete Comment" });
+	const rowOf = (text: string) =>
+		screen.getAllByRole("listitem").find((li) => li.textContent.includes(text))!;
+	const answer = (name: string) => within(dialog()!).getByRole("button", { name });
+
+	function renderThread(...rows: CommentView[]) {
+		const fake = fakeThread(rows);
 		render(() => (
-			<CommentThread id="t" thread={thread} composeLabel="Post Comment" loggedIn userId={2} />
+			<CommentThread id="t" thread={fake.thread} composeLabel="Post Comment" loggedIn userId={2} />
 		));
+		return fake;
+	}
 
-		await user.click(screen.getByRole("button", { name: "Delete Comment" }));
+	it("asks first and shows the Comment's text; Delete then deletes that Comment", async () => {
+		const user = userEvent.setup();
+		const { thread } = renderThread(comment(2, 2, "newer"), comment(1, 2, "older"));
 
-		expect(thread.remove).toHaveBeenCalledWith(1);
-		await waitFor(() => expect(screen.queryByText("mine")).toBeNull());
+		await user.click(deleteButton(rowOf("older")));
+		expect(dialog()).toHaveAccessibleName("Delete this Comment? “older”");
+		expect(thread.remove).not.toHaveBeenCalled();
+
+		await user.click(answer("Delete"));
+		expect(thread.remove).toHaveBeenCalledExactlyOnceWith(1);
+		expect(dialog()).toBeNull();
+		await waitFor(() => expect(screen.queryByText("older")).toBeNull());
+		expect(screen.getByText("newer")).toBeInTheDocument();
+	});
+
+	it("Cancel is the default; Cancel and Escape delete nothing, and focus returns to Delete", async () => {
+		const user = userEvent.setup();
+		const { thread } = renderThread(comment(1, 2, "mine"));
+		const button = deleteButton(rowOf("mine"));
+
+		await user.click(button);
+		expect(answer("Cancel")).toHaveFocus();
+		await user.click(answer("Cancel"));
+		expect(dialog()).toBeNull();
+		expect(button).toHaveFocus();
+
+		await user.click(button);
+		fireEvent(dialog()!, new Event("cancel", { cancelable: true }));
+		expect(dialog()).toBeNull();
+		expect(button).toHaveFocus();
+		expect(thread.remove).not.toHaveBeenCalled();
+	});
+
+	it("a Comment that arrives while the question is open does not change what it deletes", async () => {
+		const user = userEvent.setup();
+		const mine = comment(1, 2, "mine");
+		const { thread, setComments } = renderThread(mine);
+
+		await user.click(deleteButton(rowOf("mine")));
+		setComments([comment(2, 2, "just arrived"), mine]);
+		flush();
+		expect(dialog()).toHaveAccessibleName("Delete this Comment? “mine”");
+		await user.click(answer("Delete"));
+		expect(thread.remove).toHaveBeenCalledExactlyOnceWith(1);
+	});
+
+	it("closes when its Comment is deleted elsewhere", async () => {
+		const user = userEvent.setup();
+		const { setComments } = renderThread(comment(2, 2, "other"), comment(1, 2, "mine"));
+
+		await user.click(deleteButton(rowOf("mine")));
+		setComments([comment(2, 2, "other")]);
+		flush();
+		expect(dialog()).toBeNull();
+	});
+
+	it.each([
+		[
+			"on one line, and only the start of a long one",
+			`<p>a\nb</p>\n<p>${"x".repeat(100)}</p>`,
+			` “a b ${"x".repeat(76)}…”`,
+		],
+		["and none for a Comment with no text", "<hr />", ""],
+	])("shows the text %s", async (_, contentHtml, shown) => {
+		const user = userEvent.setup();
+		renderThread(comment(1, 2, "", { contentHtml }));
+
+		await user.click(deleteButton(screen.getByRole("listitem")));
+		expect(dialog()).toHaveAccessibleName(`Delete this Comment?${shown}`);
 	});
 
 	it("shows a failed delete as an alert on that Comment", async () => {
 		const user = userEvent.setup();
-		const { thread } = fakeThread([comment(1, 2, "mine")]);
+		const { thread } = renderThread(comment(1, 2, "mine"));
 		vi.mocked(thread.remove).mockRejectedValueOnce(new Error("Network down"));
-		render(() => (
-			<CommentThread id="t" thread={thread} composeLabel="Post Comment" loggedIn userId={2} />
-		));
 
-		await user.click(screen.getByRole("button", { name: "Delete Comment" }));
+		await user.click(deleteButton(rowOf("mine")));
+		await user.click(answer("Delete"));
 
-		const item = screen.getByRole("listitem");
-		expect(await within(item).findByRole("alert")).toHaveTextContent("Network down");
+		expect(await within(rowOf("mine")).findByRole("alert")).toHaveTextContent("Network down");
 	});
 });
 
