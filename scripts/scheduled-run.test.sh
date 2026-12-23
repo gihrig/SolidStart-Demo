@@ -2,13 +2,14 @@
 #
 # Test for the local scheduled run (#443, ADR-0035). Proves the properties that
 # `cgs scheduled` depends on:
-#   1. Bare start — with `env -i`, each step runs on `main` and has a log.
+#   1. Bare start — with `env -i`, each step runs on `main` and has a log. If
+#      Docker is not running, the run starts it.
 #   2. Unchanged main — a second start runs only the update. A new commit runs
 #      each step.
 #   3. Failed step — the other steps run, the run fails, and the summary names
 #      the step. The next start tries again.
-#   4. Start checks — as root, without Docker or without the network, it exits
-#      with a clear message and runs no step.
+#   4. Start checks — as root, if Docker does not start or without the network,
+#      it exits with a clear message and runs no step.
 #   5. One at a time — a second start exits, also during a `cgs mutation` by
 #      hand. SIGTERM stops the running step.
 # After each run, the working tree is unchanged.
@@ -39,7 +40,15 @@ fail() { echo "FAIL: $1 (rc=${RC:-})." >&2; cat "$TMP"/*.out "$OUT"/*.log >&2 ||
 
 mkdir -p "$BIN"
 ln -s "$(command -v cgs)" "$BIN/cgs"
-printf '#!/bin/sh\nexit 0\n' >"$BIN/docker"
+# Docker is down until `docker desktop start`. That leaves a process that runs
+# longer than the scheduled run, as Docker Desktop does.
+cat >"$BIN/docker" <<'STUB'
+#!/bin/sh
+case "$1" in
+info) [ -e "$HOME/docker-up" ] ;;
+desktop) [ ! -e "$HOME/fail-docker" ] && touch "$HOME/docker-up" && { sleep 60 & } ;;
+esac
+STUB
 printf '#!/bin/sh\nexit 0\n' >"$BIN/bun"
 chmod +x "$BIN"/{docker,bun}
 
@@ -86,9 +95,10 @@ run() {
 ran() { sed '/ finished$/d; s/ .*//' "$RAN" | sort | tr '\n' ' '; }
 ALL="fallow-report-backend fallow-report-frontend geiger-report mutation update-pr "
 
-echo "1/5 bare start: each step runs with env -i, on main, and has a log"
+echo "1/5 bare start: Docker starts; each step runs with env -i, on main, and has a log"
 run
 [[ "$RC" -eq 0 ]] || fail "the run failed"
+grep -q "Starting Docker Desktop" "$OUT/summary.txt" || fail "the summary does not tell that Docker started"
 [[ "$(ran)" == "$ALL" ]] || fail "wrong steps: $(ran)"
 grep -vE '^(mutation|update-pr) ' "$RAN" | grep -q dirty && fail "a report read the working tree"
 for name in mutation geiger-report fallow-report-frontend fallow-report-backend update-pr; do
@@ -97,6 +107,7 @@ done
 echo "  ok"
 
 echo "2/5 unchanged main: the second start runs only the update; a new commit runs each step"
+# This start also fails if Docker Desktop holds the lock of the first run.
 run
 [[ "$RC" -eq 0 && "$(ran)" == "update-pr " ]] || fail "an unchanged main ran: $(ran)"
 echo "main2" >"$TMP/origin/marker"
@@ -119,7 +130,7 @@ run
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "the start after a failed run ran: $(ran)"
 echo "  ok"
 
-echo "4/5 start checks: root, no Docker or no network exits with a message; no step runs"
+echo "4/5 start checks: root, no Docker start or no network exits with a message; no step runs"
 echo "main4" >"$TMP/origin/marker"
 git -C "$TMP/origin" commit -qam main4
 # $1 = the expected message.
@@ -132,9 +143,11 @@ printf '#!/bin/sh\necho 0\n' >"$BIN/id"
 chmod +x "$BIN/id"
 check_refused "do not run it as root"
 rm "$BIN/id"
-printf '#!/bin/sh\nexit 1\n' >"$BIN/docker"
-check_refused "Docker is not running"
-printf '#!/bin/sh\nexit 0\n' >"$BIN/docker"
+rm "$FAKE_HOME/docker-up"
+touch "$FAKE_HOME/fail-docker"
+check_refused "Docker Desktop did not start"
+rm "$FAKE_HOME/fail-docker"
+touch "$FAKE_HOME/docker-up"
 mv "$TMP/origin" "$TMP/offline"
 check_refused "cannot read main from .*/origin"
 mv "$TMP/offline" "$TMP/origin"
