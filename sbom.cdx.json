@@ -4837,7 +4837,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/expect-json@1.11.0?package-id=6ba9b24ffb12a383",
+      "bom-ref": "pkg:cargo/expect-json@1.11.0?package-id=238741134023837e",
       "type": "library",
       "name": "expect-json",
       "version": "1.11.0",
@@ -13605,7 +13605,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/reserve-port@2.5.0?package-id=099e14deb690d2d8",
+      "bom-ref": "pkg:cargo/reserve-port@2.5.0?package-id=c0cca2eea17a64f0",
       "type": "library",
       "name": "reserve-port",
       "version": "2.5.0",
@@ -13853,7 +13853,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=24a8e265b5e68b6e",
+      "bom-ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=96a1903270f7ed8c",
       "type": "library",
       "name": "rust-multipart-rfc7578_2",
       "version": "0.9.0",
@@ -14521,7 +14521,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=3aeec146530bd32c",
+      "bom-ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=b2894a727e11e9e9",
       "type": "library",
       "name": "sea-query-derive",
       "version": "1.0.0",
@@ -16145,7 +16145,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
+      "bom-ref": "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
       "type": "library",
       "name": "sqlx-core",
       "version": "0.9.1",
@@ -16209,7 +16209,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=7ef4197ad2cb8b06",
+      "bom-ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=322dabeefbc85616",
       "type": "library",
       "name": "sqlx-macros-core",
       "version": "0.9.1",
@@ -16353,7 +16353,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=8b0f827444d67e1e",
+      "bom-ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=f6585dc4c8c7712a",
       "type": "library",
       "name": "sqlx-mysql",
       "version": "0.9.1",
@@ -16417,7 +16417,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=825a21944ea947f7",
+      "bom-ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=61b260fe9113c19c",
       "type": "library",
       "name": "sqlx-postgres",
       "version": "0.9.1",
@@ -16481,7 +16481,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=3437b1017f7d1602",
+      "bom-ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=559a68c5b757b452",
       "type": "library",
       "name": "sqlx-sqlite",
       "version": "0.9.1",
@@ -17505,12 +17505,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/thiserror-impl@2.0.22?package-id=d459725fa8a59f6a",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.24?package-id=03b46fc578d1344e",
       "type": "library",
       "name": "thiserror-impl",
-      "version": "2.0.22",
-      "cpe": "cpe:2.3:a:thiserror-impl_project:thiserror-impl:2.0.22:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/thiserror-impl@2.0.22",
+      "version": "2.0.24",
+      "cpe": "cpe:2.3:a:thiserror-impl_project:thiserror-impl:2.0.24:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/thiserror-impl@2.0.24",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17536,31 +17536,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror-impl_project:thiserror_impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror-impl_project:thiserror_impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror-impl:thiserror-impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror-impl:thiserror-impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror-impl:thiserror_impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror-impl:thiserror_impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror_impl:thiserror-impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror_impl:thiserror-impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror_impl:thiserror_impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror_impl:thiserror_impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror:thiserror-impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror:thiserror-impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror:thiserror_impl:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror:thiserror_impl:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -17609,12 +17609,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+      "bom-ref": "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
       "type": "library",
       "name": "thiserror",
-      "version": "2.0.22",
-      "cpe": "cpe:2.3:a:thiserror_project:thiserror:2.0.22:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/thiserror@2.0.22",
+      "version": "2.0.24",
+      "cpe": "cpe:2.3:a:thiserror_project:thiserror:2.0.24:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/thiserror@2.0.24",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17640,7 +17640,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror:thiserror:2.0.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror:thiserror:2.0.24:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -19169,7 +19169,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243",
+      "bom-ref": "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d",
       "type": "library",
       "name": "ts-rs",
       "version": "12.0.1",
@@ -19233,7 +19233,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/tungstenite@0.29.0?package-id=ef64ebae4328ab6e",
+      "bom-ref": "pkg:cargo/tungstenite@0.29.0?package-id=5ecc09351a132914",
       "type": "library",
       "name": "tungstenite",
       "version": "0.29.0",
@@ -27787,12 +27787,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40napi-rs/wasm-runtime@1.3.0?package-id=9df327bb09850435",
+      "bom-ref": "pkg:npm/%40napi-rs/wasm-runtime@1.3.1?package-id=8333120fc69c0049",
       "type": "library",
       "name": "@napi-rs/wasm-runtime",
-      "version": "1.3.0",
-      "cpe": "cpe:2.3:a:\\@napi-rs\\/wasm-runtime:\\@napi-rs\\/wasm-runtime:1.3.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40napi-rs/wasm-runtime@1.3.0",
+      "version": "1.3.1",
+      "cpe": "cpe:2.3:a:\\@napi-rs\\/wasm-runtime:\\@napi-rs\\/wasm-runtime:1.3.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40napi-rs/wasm-runtime@1.3.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -27812,39 +27812,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi-rs\\/wasm-runtime:\\@napi_rs\\/wasm_runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi-rs\\/wasm-runtime:\\@napi_rs\\/wasm_runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi_rs\\/wasm_runtime:\\@napi-rs\\/wasm-runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi_rs\\/wasm_runtime:\\@napi-rs\\/wasm-runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi_rs\\/wasm_runtime:\\@napi_rs\\/wasm_runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi_rs\\/wasm_runtime:\\@napi_rs\\/wasm_runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi-rs\\/wasm:\\@napi-rs\\/wasm-runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi-rs\\/wasm:\\@napi-rs\\/wasm-runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi-rs\\/wasm:\\@napi_rs\\/wasm_runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi-rs\\/wasm:\\@napi_rs\\/wasm_runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi_rs\\/wasm:\\@napi-rs\\/wasm-runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi_rs\\/wasm:\\@napi-rs\\/wasm-runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi_rs\\/wasm:\\@napi_rs\\/wasm_runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi_rs\\/wasm:\\@napi_rs\\/wasm_runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi:\\@napi-rs\\/wasm-runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi:\\@napi-rs\\/wasm-runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@napi:\\@napi_rs\\/wasm_runtime:1.3.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@napi:\\@napi_rs\\/wasm_runtime:1.3.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33113,12 +33113,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-android-arm-eabi@5.2.0?package-id=8060ed9a383823da",
+      "bom-ref": "pkg:npm/%40rollup/rollup-android-arm-eabi@5.2.1?package-id=a103e4a390f7630d",
       "type": "library",
       "name": "@rollup/rollup-android-arm-eabi",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-android-arm-eabi:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-android-arm-eabi@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-android-arm-eabi:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-android-arm-eabi@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33138,55 +33138,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm-eabi:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm-eabi:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm_eabi:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm_eabi:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm_eabi:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm_eabi:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-android-arm-eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-android-arm-eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_android_arm_eabi:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_android_arm_eabi:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33195,12 +33195,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-android-arm64@5.2.0?package-id=390d68c405b19896",
+      "bom-ref": "pkg:npm/%40rollup/rollup-android-arm64@5.2.1?package-id=48718142a3c5a88a",
       "type": "library",
       "name": "@rollup/rollup-android-arm64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-android-arm64:\\@rollup\\/rollup-android-arm64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-android-arm64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-android-arm64:\\@rollup\\/rollup-android-arm64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-android-arm64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33220,39 +33220,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm64:\\@rollup\\/rollup_android_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-arm64:\\@rollup\\/rollup_android_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm64:\\@rollup\\/rollup-android-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm64:\\@rollup\\/rollup-android-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm64:\\@rollup\\/rollup_android_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_arm64:\\@rollup\\/rollup_android_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup-android-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup-android-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup_android_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup_android_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup-android-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup-android-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup_android_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup_android_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-android-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-android-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_android_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_android_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33261,12 +33261,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-android-x64@5.2.0?package-id=ea9606bf651f2bb0",
+      "bom-ref": "pkg:npm/%40rollup/rollup-android-x64@5.2.1?package-id=47d4c1cb5b09c74e",
       "type": "library",
       "name": "@rollup/rollup-android-x64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-android-x64:\\@rollup\\/rollup-android-x64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-android-x64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-android-x64:\\@rollup\\/rollup-android-x64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-android-x64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33286,39 +33286,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-x64:\\@rollup\\/rollup_android_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android-x64:\\@rollup\\/rollup_android_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_x64:\\@rollup\\/rollup-android-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_x64:\\@rollup\\/rollup-android-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_x64:\\@rollup\\/rollup_android_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android_x64:\\@rollup\\/rollup_android_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup-android-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup-android-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup_android_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-android:\\@rollup\\/rollup_android_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup-android-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup-android-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup_android_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_android:\\@rollup\\/rollup_android_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-android-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-android-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_android_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_android_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33327,12 +33327,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-darwin-arm64@5.2.0?package-id=eb3fe238b3e1c19b",
+      "bom-ref": "pkg:npm/%40rollup/rollup-darwin-arm64@5.2.1?package-id=19dc3a1c9361b161",
       "type": "library",
       "name": "@rollup/rollup-darwin-arm64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-darwin-arm64:\\@rollup\\/rollup-darwin-arm64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-darwin-arm64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-darwin-arm64:\\@rollup\\/rollup-darwin-arm64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-darwin-arm64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33352,39 +33352,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin-arm64:\\@rollup\\/rollup_darwin_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin-arm64:\\@rollup\\/rollup_darwin_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_arm64:\\@rollup\\/rollup-darwin-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_arm64:\\@rollup\\/rollup-darwin-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_arm64:\\@rollup\\/rollup_darwin_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_arm64:\\@rollup\\/rollup_darwin_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup-darwin-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup-darwin-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup_darwin_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup_darwin_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup-darwin-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup-darwin-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup_darwin_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup_darwin_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-darwin-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-darwin-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_darwin_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_darwin_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33393,12 +33393,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-darwin-x64@5.2.0?package-id=56e536378112fbf6",
+      "bom-ref": "pkg:npm/%40rollup/rollup-darwin-x64@5.2.1?package-id=bb08ad68f413a852",
       "type": "library",
       "name": "@rollup/rollup-darwin-x64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-darwin-x64:\\@rollup\\/rollup-darwin-x64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-darwin-x64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-darwin-x64:\\@rollup\\/rollup-darwin-x64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-darwin-x64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33418,39 +33418,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin-x64:\\@rollup\\/rollup_darwin_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin-x64:\\@rollup\\/rollup_darwin_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_x64:\\@rollup\\/rollup-darwin-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_x64:\\@rollup\\/rollup-darwin-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_x64:\\@rollup\\/rollup_darwin_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin_x64:\\@rollup\\/rollup_darwin_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup-darwin-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup-darwin-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup_darwin_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-darwin:\\@rollup\\/rollup_darwin_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup-darwin-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup-darwin-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup_darwin_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_darwin:\\@rollup\\/rollup_darwin_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-darwin-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-darwin-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_darwin_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_darwin_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33459,12 +33459,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-freebsd-arm64@5.2.0?package-id=585adc483d351109",
+      "bom-ref": "pkg:npm/%40rollup/rollup-freebsd-arm64@5.2.1?package-id=16287d977b10cfe8",
       "type": "library",
       "name": "@rollup/rollup-freebsd-arm64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-arm64:\\@rollup\\/rollup-freebsd-arm64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-freebsd-arm64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-arm64:\\@rollup\\/rollup-freebsd-arm64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-freebsd-arm64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33484,39 +33484,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-arm64:\\@rollup\\/rollup_freebsd_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-arm64:\\@rollup\\/rollup_freebsd_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_arm64:\\@rollup\\/rollup-freebsd-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_arm64:\\@rollup\\/rollup-freebsd-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_arm64:\\@rollup\\/rollup_freebsd_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_arm64:\\@rollup\\/rollup_freebsd_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup-freebsd-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup-freebsd-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup_freebsd_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup_freebsd_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup-freebsd-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup-freebsd-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup_freebsd_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup_freebsd_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-freebsd-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-freebsd-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_freebsd_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_freebsd_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33525,12 +33525,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-freebsd-x64@5.2.0?package-id=bf5f3782c59bc6ca",
+      "bom-ref": "pkg:npm/%40rollup/rollup-freebsd-x64@5.2.1?package-id=520f328bd5caad7a",
       "type": "library",
       "name": "@rollup/rollup-freebsd-x64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-x64:\\@rollup\\/rollup-freebsd-x64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-freebsd-x64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-x64:\\@rollup\\/rollup-freebsd-x64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-freebsd-x64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33550,39 +33550,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-x64:\\@rollup\\/rollup_freebsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd-x64:\\@rollup\\/rollup_freebsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_x64:\\@rollup\\/rollup-freebsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_x64:\\@rollup\\/rollup-freebsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_x64:\\@rollup\\/rollup_freebsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd_x64:\\@rollup\\/rollup_freebsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup-freebsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup-freebsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup_freebsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-freebsd:\\@rollup\\/rollup_freebsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup-freebsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup-freebsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup_freebsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_freebsd:\\@rollup\\/rollup_freebsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-freebsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-freebsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_freebsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_freebsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33591,12 +33591,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@5.2.0?package-id=bb5493616881c4f2",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@5.2.1?package-id=7ce843ea39dfb249",
       "type": "library",
       "name": "@rollup/rollup-linux-arm-gnueabihf",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-gnueabihf:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-gnueabihf:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33616,55 +33616,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-gnueabihf:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-gnueabihf:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_gnueabihf:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_gnueabihf:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_gnueabihf:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_gnueabihf:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm-gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm_gnueabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33673,12 +33673,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@5.2.0?package-id=523b0a73c5903448",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@5.2.1?package-id=ae5ee1baffadf3c3",
       "type": "library",
       "name": "@rollup/rollup-linux-arm-musleabihf",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-musleabihf:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-musleabihf:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33698,55 +33698,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-musleabihf:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm-musleabihf:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_musleabihf:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_musleabihf:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_musleabihf:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm_musleabihf:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm-musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm_musleabihf:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33755,12 +33755,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@5.2.0?package-id=22dd56b9296262b4",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@5.2.1?package-id=b8ae5f1b34041268",
       "type": "library",
       "name": "@rollup/rollup-linux-arm64-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-gnu:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-gnu:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33780,55 +33780,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-gnu:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-gnu:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_gnu:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_gnu:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_gnu:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_gnu:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33837,12 +33837,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm64-musl@5.2.0?package-id=ab34a0762857cde1",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm64-musl@5.2.1?package-id=3f8b21739be29d8b",
       "type": "library",
       "name": "@rollup/rollup-linux-arm64-musl",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-musl:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-musl@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-musl:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-musl@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33862,55 +33862,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-musl:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64-musl:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_musl:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_musl:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_musl:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64_musl:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-arm64:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_arm64:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-arm64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_arm64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -33919,12 +33919,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-loong64-gnu@5.2.0?package-id=932572cbef8d5fab",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-loong64-gnu@5.2.1?package-id=253bb65ebbac9c70",
       "type": "library",
       "name": "@rollup/rollup-linux-loong64-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-gnu:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-loong64-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-gnu:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-loong64-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -33944,55 +33944,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-gnu:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-gnu:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_gnu:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_gnu:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_gnu:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_gnu:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-loong64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-loong64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_loong64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_loong64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34001,12 +34001,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-loong64-musl@5.2.0?package-id=6a810dc7b639130b",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-loong64-musl@5.2.1?package-id=7b85047d195151c0",
       "type": "library",
       "name": "@rollup/rollup-linux-loong64-musl",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-musl:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-loong64-musl@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-musl:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-loong64-musl@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34026,55 +34026,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-musl:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64-musl:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_musl:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_musl:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_musl:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64_musl:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-loong64:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_loong64:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-loong64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-loong64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_loong64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_loong64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34083,12 +34083,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@5.2.0?package-id=59080f037710d538",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@5.2.1?package-id=bc11f6ef19180674",
       "type": "library",
       "name": "@rollup/rollup-linux-ppc64-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-gnu:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-gnu:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34108,55 +34108,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-gnu:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-gnu:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_gnu:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_gnu:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_gnu:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_gnu:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-ppc64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_ppc64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34165,12 +34165,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-ppc64-musl@5.2.0?package-id=dc583dbe1b256bc3",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-ppc64-musl@5.2.1?package-id=6e3652ebffd0b1a4",
       "type": "library",
       "name": "@rollup/rollup-linux-ppc64-musl",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-musl:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-ppc64-musl@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-musl:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-ppc64-musl@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34190,55 +34190,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-musl:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64-musl:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_musl:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_musl:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_musl:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64_musl:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-ppc64:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_ppc64:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-ppc64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-ppc64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_ppc64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_ppc64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34247,12 +34247,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@5.2.0?package-id=6accb809ce57dbc6",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@5.2.1?package-id=df80586c8a44a7b1",
       "type": "library",
       "name": "@rollup/rollup-linux-riscv64-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-gnu:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-gnu:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34272,55 +34272,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-gnu:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-gnu:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_gnu:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_gnu:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_gnu:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_gnu:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-riscv64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_riscv64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34329,12 +34329,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-riscv64-musl@5.2.0?package-id=b5e6c46f65df1973",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-riscv64-musl@5.2.1?package-id=881e8c3b22052128",
       "type": "library",
       "name": "@rollup/rollup-linux-riscv64-musl",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-musl:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-riscv64-musl@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-musl:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-riscv64-musl@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34354,55 +34354,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-musl:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64-musl:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_musl:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_musl:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_musl:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64_musl:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-riscv64:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_riscv64:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-riscv64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-riscv64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_riscv64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_riscv64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34411,12 +34411,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-s390x-gnu@5.2.0?package-id=7f462681c65c0a35",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-s390x-gnu@5.2.1?package-id=29ed323538a24088",
       "type": "library",
       "name": "@rollup/rollup-linux-s390x-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x-gnu:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-s390x-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x-gnu:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-s390x-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34436,55 +34436,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x-gnu:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x-gnu:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x_gnu:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x_gnu:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x_gnu:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x_gnu:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-s390x:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_s390x:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-s390x-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-s390x-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_s390x_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_s390x_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34493,12 +34493,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-x64-gnu@5.2.0?package-id=77d785709b1d46a5",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-x64-gnu@5.2.1?package-id=55f3eed89ebda5c1",
       "type": "library",
       "name": "@rollup/rollup-linux-x64-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-gnu:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-x64-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-gnu:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34518,55 +34518,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-gnu:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-gnu:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_gnu:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_gnu:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_gnu:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_gnu:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34575,12 +34575,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-linux-x64-musl@5.2.0?package-id=2825e774e9f05155",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-x64-musl@5.2.1?package-id=d03e6eaa60b07849",
       "type": "library",
       "name": "@rollup/rollup-linux-x64-musl",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-musl:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-linux-x64-musl@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-musl:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-musl@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34600,55 +34600,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-musl:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64-musl:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_musl:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_musl:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_musl:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64_musl:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux-x64:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux_x64:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-linux:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_linux:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-x64-musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-linux-x64-musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_x64_musl:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_linux_x64_musl:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34657,12 +34657,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-openbsd-x64@5.2.0?package-id=58dc405f24e8c579",
+      "bom-ref": "pkg:npm/%40rollup/rollup-openbsd-x64@5.2.1?package-id=c6e55235bc270d38",
       "type": "library",
       "name": "@rollup/rollup-openbsd-x64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-openbsd-x64:\\@rollup\\/rollup-openbsd-x64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-openbsd-x64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-openbsd-x64:\\@rollup\\/rollup-openbsd-x64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-openbsd-x64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34682,39 +34682,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-openbsd-x64:\\@rollup\\/rollup_openbsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-openbsd-x64:\\@rollup\\/rollup_openbsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd_x64:\\@rollup\\/rollup-openbsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd_x64:\\@rollup\\/rollup-openbsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd_x64:\\@rollup\\/rollup_openbsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd_x64:\\@rollup\\/rollup_openbsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-openbsd:\\@rollup\\/rollup-openbsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-openbsd:\\@rollup\\/rollup-openbsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-openbsd:\\@rollup\\/rollup_openbsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-openbsd:\\@rollup\\/rollup_openbsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd:\\@rollup\\/rollup-openbsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd:\\@rollup\\/rollup-openbsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd:\\@rollup\\/rollup_openbsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openbsd:\\@rollup\\/rollup_openbsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-openbsd-x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-openbsd-x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_openbsd_x64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_openbsd_x64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34723,12 +34723,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-openharmony-arm64@5.2.0?package-id=1b18cd8734251bba",
+      "bom-ref": "pkg:npm/%40rollup/rollup-openharmony-arm64@5.2.1?package-id=3ccd744ea739c76c",
       "type": "library",
       "name": "@rollup/rollup-openharmony-arm64",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-openharmony-arm64:\\@rollup\\/rollup-openharmony-arm64:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-openharmony-arm64@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-openharmony-arm64:\\@rollup\\/rollup-openharmony-arm64:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-openharmony-arm64@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34748,39 +34748,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-openharmony-arm64:\\@rollup\\/rollup_openharmony_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-openharmony-arm64:\\@rollup\\/rollup_openharmony_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony_arm64:\\@rollup\\/rollup-openharmony-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony_arm64:\\@rollup\\/rollup-openharmony-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony_arm64:\\@rollup\\/rollup_openharmony_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony_arm64:\\@rollup\\/rollup_openharmony_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-openharmony:\\@rollup\\/rollup-openharmony-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-openharmony:\\@rollup\\/rollup-openharmony-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-openharmony:\\@rollup\\/rollup_openharmony_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-openharmony:\\@rollup\\/rollup_openharmony_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony:\\@rollup\\/rollup-openharmony-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony:\\@rollup\\/rollup-openharmony-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony:\\@rollup\\/rollup_openharmony_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_openharmony:\\@rollup\\/rollup_openharmony_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-openharmony-arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-openharmony-arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_openharmony_arm64:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_openharmony_arm64:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34789,12 +34789,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@5.2.0?package-id=209a5facef74efb9",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@5.2.1?package-id=5a46a7ad2b06b6a3",
       "type": "library",
       "name": "@rollup/rollup-win32-arm64-msvc",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64-msvc:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64-msvc:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34814,55 +34814,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64-msvc:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64-msvc:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64_msvc:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64_msvc:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64_msvc:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64_msvc:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-arm64:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_arm64:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-arm64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-arm64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_arm64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_arm64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34871,12 +34871,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-win32-ia32-msvc@5.2.0?package-id=b516549bba42288f",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-ia32-msvc@5.2.1?package-id=7f1266a09a845a7a",
       "type": "library",
       "name": "@rollup/rollup-win32-ia32-msvc",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32-msvc:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-win32-ia32-msvc@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32-msvc:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-win32-ia32-msvc@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34896,55 +34896,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32-msvc:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32-msvc:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32_msvc:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32_msvc:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32_msvc:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32_msvc:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-ia32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_ia32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-ia32-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-ia32-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_ia32_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_ia32_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -34953,12 +34953,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-win32-x64-gnu@5.2.0?package-id=2aaa5375694ace53",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-x64-gnu@5.2.1?package-id=0640f5eb4b21a01a",
       "type": "library",
       "name": "@rollup/rollup-win32-x64-gnu",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-gnu:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-win32-x64-gnu@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-gnu:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-win32-x64-gnu@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -34978,55 +34978,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-gnu:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-gnu:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_gnu:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_gnu:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_gnu:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_gnu:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-x64-gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-x64-gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_x64_gnu:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_x64_gnu:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -35035,12 +35035,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40rollup/rollup-win32-x64-msvc@5.2.0?package-id=e289b8b2a35578b1",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-x64-msvc@5.2.1?package-id=05d0b18562be1728",
       "type": "library",
       "name": "@rollup/rollup-win32-x64-msvc",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-msvc:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40rollup/rollup-win32-x64-msvc@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-msvc:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40rollup/rollup-win32-x64-msvc@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -35060,55 +35060,55 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-msvc:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64-msvc:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_msvc:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_msvc:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_msvc:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64_msvc:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32-x64:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32_x64:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup-win32:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup_win32:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-x64-msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup-win32-x64-msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_x64_msvc:5.2.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@rollup\\/rollup:\\@rollup\\/rollup_win32_x64_msvc:5.2.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -38947,6 +38947,56 @@
         {
           "name": "syft:cpe23",
           "value": "cpe:2.3:a:\\@tybys\\/wasm:\\@tybys\\/wasm_util:0.10.5:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40tybys/wasm-util@0.11.3?package-id=0051df3cdee66b9d",
+      "type": "library",
+      "name": "@tybys/wasm-util",
+      "version": "0.11.3",
+      "cpe": "cpe:2.3:a:\\@tybys\\/wasm-util:\\@tybys\\/wasm-util:0.11.3:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tybys/wasm-util@0.11.3",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tybys\\/wasm-util:\\@tybys\\/wasm_util:0.11.3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tybys\\/wasm_util:\\@tybys\\/wasm-util:0.11.3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tybys\\/wasm_util:\\@tybys\\/wasm_util:0.11.3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tybys\\/wasm:\\@tybys\\/wasm-util:0.11.3:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tybys\\/wasm:\\@tybys\\/wasm_util:0.11.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -49755,12 +49805,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/inline-style-parser@0.2.9?package-id=7b90b71ff1498615",
+      "bom-ref": "pkg:npm/inline-style-parser@0.2.10?package-id=9232650028548f7d",
       "type": "library",
       "name": "inline-style-parser",
-      "version": "0.2.9",
-      "cpe": "cpe:2.3:a:inline-style-parser:inline-style-parser:0.2.9:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/inline-style-parser@0.2.9",
+      "version": "0.2.10",
+      "cpe": "cpe:2.3:a:inline-style-parser:inline-style-parser:0.2.10:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/inline-style-parser@0.2.10",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -49780,39 +49830,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline-style-parser:inline_style_parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline-style-parser:inline_style_parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline_style_parser:inline-style-parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline_style_parser:inline-style-parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline_style_parser:inline_style_parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline_style_parser:inline_style_parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline-style:inline-style-parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline-style:inline-style-parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline-style:inline_style_parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline-style:inline_style_parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline_style:inline-style-parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline_style:inline-style-parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline_style:inline_style_parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline_style:inline_style_parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline:inline-style-parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline:inline-style-parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inline:inline_style_parser:0.2.9:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:inline:inline_style_parser:0.2.10:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -52597,12 +52647,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/lru-cache@11.6.4?package-id=e6a55a4bdf99f890",
+      "bom-ref": "pkg:npm/lru-cache@11.6.6?package-id=c9d8d56396b8acb1",
       "type": "library",
       "name": "lru-cache",
-      "version": "11.6.4",
-      "cpe": "cpe:2.3:a:isaacs:lru-cache:11.6.4:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/lru-cache@11.6.4",
+      "version": "11.6.6",
+      "cpe": "cpe:2.3:a:isaacs:lru-cache:11.6.6:*:*:*:*:node.js:*:*",
+      "purl": "pkg:npm/lru-cache@11.6.6",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -58767,12 +58817,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/rollup@5.2.0?package-id=9d028b7c129710c4",
+      "bom-ref": "pkg:npm/rollup@5.2.1?package-id=c6c7d349600bd299",
       "type": "library",
       "name": "rollup",
-      "version": "5.2.0",
-      "cpe": "cpe:2.3:a:rollupjs:rollup:5.2.0:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/rollup@5.2.0",
+      "version": "5.2.1",
+      "cpe": "cpe:2.3:a:rollupjs:rollup:5.2.1:*:*:*:*:node.js:*:*",
+      "purl": "pkg:npm/rollup@5.2.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -60453,12 +60503,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/style-to-object@2.0.2?package-id=88ba9f9125a26f09",
+      "bom-ref": "pkg:npm/style-to-object@2.0.3?package-id=2a1a56724bca2bf0",
       "type": "library",
       "name": "style-to-object",
-      "version": "2.0.2",
-      "cpe": "cpe:2.3:a:style-to-object:style-to-object:2.0.2:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/style-to-object@2.0.2",
+      "version": "2.0.3",
+      "cpe": "cpe:2.3:a:style-to-object:style-to-object:2.0.3:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/style-to-object@2.0.3",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -60478,39 +60528,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style-to-object:style_to_object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style-to-object:style_to_object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style_to_object:style-to-object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style_to_object:style-to-object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style_to_object:style_to_object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style_to_object:style_to_object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style-to:style-to-object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style-to:style-to-object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style-to:style_to_object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style-to:style_to_object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style_to:style-to-object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style_to:style-to-object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style_to:style_to_object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style_to:style_to_object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style:style-to-object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style:style-to-object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:style:style_to_object:2.0.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:style:style_to_object:2.0.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -60877,12 +60927,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/tinybench@6.2.5?package-id=785c4cdd6337a410",
+      "bom-ref": "pkg:npm/tinybench@6.2.6?package-id=1f686956028d8690",
       "type": "library",
       "name": "tinybench",
-      "version": "6.2.5",
-      "cpe": "cpe:2.3:a:tinybench:tinybench:6.2.5:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/tinybench@6.2.5",
+      "version": "6.2.6",
+      "cpe": "cpe:2.3:a:tinybench:tinybench:6.2.6:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/tinybench@6.2.6",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -61917,12 +61967,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/underscore@1.13.8?package-id=9a99fa16ee3fe57a",
+      "bom-ref": "pkg:npm/underscore@1.13.9?package-id=f444d7c725bd89e0",
       "type": "library",
       "name": "underscore",
-      "version": "1.13.8",
-      "cpe": "cpe:2.3:a:underscorejs:underscore:1.13.8:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/underscore@1.13.8",
+      "version": "1.13.9",
+      "cpe": "cpe:2.3:a:underscorejs:underscore:1.13.9:*:*:*:*:node.js:*:*",
+      "purl": "pkg:npm/underscore@1.13.9",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -63818,7 +63868,7 @@
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
-        "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243",
+        "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d",
         "pkg:cargo/unicode-normalization@0.1.26?package-id=e9a506b6278d76aa",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf"
       ]
@@ -63843,7 +63893,7 @@
         "pkg:cargo/tower-cookies@0.11.0?package-id=622c6094f7a71060",
         "pkg:cargo/tower-http@0.7.1?package-id=67731335962572dd",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
-        "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243",
+        "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf"
       ]
     },
@@ -63867,7 +63917,7 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
         "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
-        "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243",
+        "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf"
       ]
     },
@@ -63889,7 +63939,7 @@
         "pkg:cargo/tower-cookies@0.11.0?package-id=622c6094f7a71060",
         "pkg:cargo/tracing-subscriber@0.3.24?package-id=462a7bfd0841b928",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
-        "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243"
+        "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d"
       ]
     },
     {
@@ -63903,7 +63953,7 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
         "pkg:cargo/serde_with@3.25.0?package-id=bc4174b0f4325cd6",
-        "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243"
+        "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d"
       ]
     },
     {
@@ -63982,15 +64032,15 @@
         "pkg:cargo/bytesize@2.9.0?package-id=8c4928ca207fa316",
         "pkg:cargo/cookie@0.18.4?package-id=9f825ec461f086e4",
         "pkg:cargo/educe@0.7.6?package-id=c487c948f4a2dddc",
-        "pkg:cargo/expect-json@1.11.0?package-id=6ba9b24ffb12a383",
+        "pkg:cargo/expect-json@1.11.0?package-id=238741134023837e",
         "pkg:cargo/http-body-util@0.1.5?package-id=6c55578f0e67d34d",
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
         "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/pretty_assertions@1.4.1?package-id=06bce4fb9d3848f3",
-        "pkg:cargo/reserve-port@2.5.0?package-id=099e14deb690d2d8",
-        "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=24a8e265b5e68b6e",
+        "pkg:cargo/reserve-port@2.5.0?package-id=c0cca2eea17a64f0",
+        "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=96a1903270f7ed8c",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
         "pkg:cargo/serde_urlencoded@0.7.1?package-id=b15793bd5fd72a0f",
@@ -64409,7 +64459,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/expect-json@1.11.0?package-id=6ba9b24ffb12a383",
+      "ref": "pkg:cargo/expect-json@1.11.0?package-id=238741134023837e",
       "dependsOn": [
         "pkg:cargo/chrono@0.4.46?package-id=e4237998990c834a",
         "pkg:cargo/email_address@0.2.10?package-id=1e77ccb7ee10e3e8",
@@ -64418,7 +64468,7 @@
         "pkg:cargo/regex@1.13.2?package-id=bb7dbfdff556f4dd",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/typetag@0.2.23?package-id=544e93654578ff84",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf"
       ]
@@ -65305,9 +65355,9 @@
       ]
     },
     {
-      "ref": "pkg:cargo/reserve-port@2.5.0?package-id=099e14deb690d2d8",
+      "ref": "pkg:cargo/reserve-port@2.5.0?package-id=c0cca2eea17a64f0",
       "dependsOn": [
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d"
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82"
       ]
     },
     {
@@ -65344,7 +65394,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=24a8e265b5e68b6e",
+      "ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=96a1903270f7ed8c",
       "dependsOn": [
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
@@ -65352,7 +65402,7 @@
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/rand@0.10.5?package-id=dcf6cbe0509be2b9",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d"
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82"
       ]
     },
     {
@@ -65414,14 +65464,14 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=3aeec146530bd32c",
+      "ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=b2894a727e11e9e9",
       "dependsOn": [
         "pkg:cargo/darling@0.20.11?package-id=3c8725b85ddf9048",
         "pkg:cargo/heck@0.4.1?package-id=881ac06fb5e5aead",
         "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d"
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82"
       ]
     },
     {
@@ -65435,7 +65485,7 @@
       "ref": "pkg:cargo/sea-query@1.0.2?package-id=431c5b120b3fae91",
       "dependsOn": [
         "pkg:cargo/itoa@1.0.19?package-id=8133c630b1736729",
-        "pkg:cargo/sea-query-derive@1.0.0?package-id=3aeec146530bd32c",
+        "pkg:cargo/sea-query-derive@1.0.0?package-id=b2894a727e11e9e9",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf"
       ]
@@ -65609,7 +65659,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
+      "ref": "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
       "dependsOn": [
         "pkg:cargo/base64@0.22.1?package-id=b74355108b3a28f3",
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
@@ -65632,7 +65682,7 @@
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
         "pkg:cargo/smallvec@1.16.7?package-id=32b13b4d9e5eb381",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tokio-stream@0.1.19?package-id=95d63d37d3913357",
         "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
@@ -65642,7 +65692,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=7ef4197ad2cb8b06",
+      "ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=322dabeefbc85616",
       "dependsOn": [
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/dotenvy@0.15.7?package-id=80d0e7375a90f87a",
@@ -65654,12 +65704,12 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
-        "pkg:cargo/sqlx-mysql@0.9.1?package-id=8b0f827444d67e1e",
-        "pkg:cargo/sqlx-postgres@0.9.1?package-id=825a21944ea947f7",
-        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=3437b1017f7d1602",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
+        "pkg:cargo/sqlx-mysql@0.9.1?package-id=f6585dc4c8c7712a",
+        "pkg:cargo/sqlx-postgres@0.9.1?package-id=61b260fe9113c19c",
+        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=559a68c5b757b452",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
         "pkg:cargo/url@2.5.9?package-id=43d635ee45a074d6"
       ]
@@ -65669,13 +65719,13 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
-        "pkg:cargo/sqlx-macros-core@0.9.1?package-id=7ef4197ad2cb8b06",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
+        "pkg:cargo/sqlx-macros-core@0.9.1?package-id=322dabeefbc85616",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=8b0f827444d67e1e",
+      "ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=f6585dc4c8c7712a",
       "dependsOn": [
         "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
         "pkg:cargo/byteorder@1.5.1?package-id=4cb4a636c66f0f26",
@@ -65692,15 +65742,15 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/sha1@0.11.0?package-id=0815247d3401654a",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf"
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=825a21944ea947f7",
+      "ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=61b260fe9113c19c",
       "dependsOn": [
         "pkg:cargo/atoi@2.0.0?package-id=ddd98be9d6f7094d",
         "pkg:cargo/base64@0.22.1?package-id=b74355108b3a28f3",
@@ -65724,9 +65774,9 @@
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
         "pkg:cargo/smallvec@1.16.7?package-id=32b13b4d9e5eb381",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
         "pkg:cargo/stringprep@0.1.5?package-id=38176fe5c977ea56",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
         "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf",
@@ -65734,7 +65784,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=3437b1017f7d1602",
+      "ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=559a68c5b757b452",
       "dependsOn": [
         "pkg:cargo/atoi@2.0.0?package-id=ddd98be9d6f7094d",
         "pkg:cargo/flume@0.12.0?package-id=96f42b9c1a486ad5",
@@ -65748,8 +65798,8 @@
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/percent-encoding@2.3.2?package-id=b8f6f04eb1c2b0da",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
         "pkg:cargo/url@2.5.9?package-id=43d635ee45a074d6",
@@ -65759,11 +65809,11 @@
     {
       "ref": "pkg:cargo/sqlx@0.9.1?package-id=c38e9aa4edf96b7d",
       "dependsOn": [
-        "pkg:cargo/sqlx-core@0.9.1?package-id=72b553a5136d0c59",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
         "pkg:cargo/sqlx-macros@0.9.1?package-id=9ea171271ed35c8b",
-        "pkg:cargo/sqlx-mysql@0.9.1?package-id=8b0f827444d67e1e",
-        "pkg:cargo/sqlx-postgres@0.9.1?package-id=825a21944ea947f7",
-        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=3437b1017f7d1602"
+        "pkg:cargo/sqlx-mysql@0.9.1?package-id=f6585dc4c8c7712a",
+        "pkg:cargo/sqlx-postgres@0.9.1?package-id=61b260fe9113c19c",
+        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=559a68c5b757b452"
       ]
     },
     {
@@ -65877,7 +65927,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/thiserror-impl@2.0.22?package-id=d459725fa8a59f6a",
+      "ref": "pkg:cargo/thiserror-impl@2.0.24?package-id=03b46fc578d1344e",
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
@@ -65891,9 +65941,9 @@
       ]
     },
     {
-      "ref": "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+      "ref": "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
       "dependsOn": [
-        "pkg:cargo/thiserror-impl@2.0.22?package-id=d459725fa8a59f6a"
+        "pkg:cargo/thiserror-impl@2.0.24?package-id=03b46fc578d1344e"
       ]
     },
     {
@@ -65963,7 +66013,7 @@
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
-        "pkg:cargo/tungstenite@0.29.0?package-id=ef64ebae4328ab6e"
+        "pkg:cargo/tungstenite@0.29.0?package-id=5ecc09351a132914"
       ]
     },
     {
@@ -66109,14 +66159,14 @@
       ]
     },
     {
-      "ref": "pkg:cargo/ts-rs@12.0.1?package-id=898dfc5150ee6243",
+      "ref": "pkg:cargo/ts-rs@12.0.1?package-id=5781cae8490b2f2d",
       "dependsOn": [
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d",
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82",
         "pkg:cargo/ts-rs-macros@12.0.1?package-id=a22dec8eebe248dd"
       ]
     },
     {
-      "ref": "pkg:cargo/tungstenite@0.29.0?package-id=ef64ebae4328ab6e",
+      "ref": "pkg:cargo/tungstenite@0.29.0?package-id=5ecc09351a132914",
       "dependsOn": [
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/data-encoding@2.11.1?package-id=7db89c38af0bc1ff",
@@ -66125,7 +66175,7 @@
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/rand@0.9.5?package-id=b97b3fab96a9a6ff",
         "pkg:cargo/sha1@0.10.7?package-id=173c8049ba6b691d",
-        "pkg:cargo/thiserror@2.0.22?package-id=43f30fe43377ba6d"
+        "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82"
       ]
     },
     {
@@ -66969,9 +67019,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40napi-rs/wasm-runtime@1.3.0?package-id=9df327bb09850435",
+      "ref": "pkg:npm/%40napi-rs/wasm-runtime@1.3.1?package-id=8333120fc69c0049",
       "dependsOn": [
-        "pkg:npm/%40tybys/wasm-util@0.10.5?package-id=786127f4f7f38381"
+        "pkg:npm/%40tybys/wasm-util@0.11.3?package-id=0051df3cdee66b9d"
       ]
     },
     {
@@ -66993,7 +67043,7 @@
       "dependsOn": [
         "pkg:npm/%40emnapi/core@1.11.1?package-id=6f0edd8d6750624d",
         "pkg:npm/%40emnapi/runtime@1.11.1?package-id=4399951de8e26d34",
-        "pkg:npm/%40napi-rs/wasm-runtime@1.3.0?package-id=9df327bb09850435"
+        "pkg:npm/%40napi-rs/wasm-runtime@1.3.1?package-id=8333120fc69c0049"
       ]
     },
     {
@@ -67028,7 +67078,7 @@
       "dependsOn": [
         "pkg:npm/%40emnapi/core@1.11.3?package-id=15da22ad82ac45e2",
         "pkg:npm/%40emnapi/runtime@1.11.3?package-id=db86ccd57579c07a",
-        "pkg:npm/%40napi-rs/wasm-runtime@1.3.0?package-id=9df327bb09850435"
+        "pkg:npm/%40napi-rs/wasm-runtime@1.3.1?package-id=8333120fc69c0049"
       ]
     },
     {
@@ -67846,7 +67896,7 @@
         "pkg:npm/mdast-util-mdxjs-esm@2.0.1?package-id=3377ef3a0aa26755",
         "pkg:npm/property-information@7.2.0?package-id=13b088fadd450587",
         "pkg:npm/space-separated-tokens@2.0.2?package-id=cf2ecbafe6997488",
-        "pkg:npm/style-to-object@2.0.2?package-id=88ba9f9125a26f09",
+        "pkg:npm/style-to-object@2.0.3?package-id=2a1a56724bca2bf0",
         "pkg:npm/unist-util-position@5.0.0?package-id=08ed2f8f2038c3cf",
         "pkg:npm/zwitch@2.0.4?package-id=ca5f941fc56f639d"
       ]
@@ -67866,7 +67916,7 @@
         "pkg:npm/mdast-util-mdxjs-esm@2.0.1?package-id=3377ef3a0aa26755",
         "pkg:npm/property-information@7.2.0?package-id=13b088fadd450587",
         "pkg:npm/space-separated-tokens@2.0.2?package-id=cf2ecbafe6997488",
-        "pkg:npm/style-to-object@2.0.2?package-id=88ba9f9125a26f09",
+        "pkg:npm/style-to-object@2.0.3?package-id=2a1a56724bca2bf0",
         "pkg:npm/unist-util-position@5.0.0?package-id=08ed2f8f2038c3cf",
         "pkg:npm/vfile-message@4.0.4?package-id=c6f660adb31e30e0"
       ]
@@ -67938,7 +67988,7 @@
         "pkg:npm/decimal.js@10.6.0?package-id=1616cf2f92e475bb",
         "pkg:npm/html-encoding-sniffer@7.0.0?package-id=380c2f76e181dde2",
         "pkg:npm/is-potential-custom-element-name@1.0.1?package-id=8c82ee97461e476c",
-        "pkg:npm/lru-cache@11.6.4?package-id=e6a55a4bdf99f890",
+        "pkg:npm/lru-cache@11.6.6?package-id=c9d8d56396b8acb1",
         "pkg:npm/parse5-parser-stream@8.1.1?package-id=69a6c92d2b18e2f3",
         "pkg:npm/parse5@8.1.1?package-id=f6dc691ed1bc35b9",
         "pkg:npm/saxes@6.0.0?package-id=515d1a7e4b40579e",
@@ -68663,34 +68713,34 @@
       ]
     },
     {
-      "ref": "pkg:npm/rollup@5.2.0?package-id=9d028b7c129710c4",
+      "ref": "pkg:npm/rollup@5.2.1?package-id=c6c7d349600bd299",
       "dependsOn": [
-        "pkg:npm/%40rollup/rollup-android-arm-eabi@5.2.0?package-id=8060ed9a383823da",
-        "pkg:npm/%40rollup/rollup-android-arm64@5.2.0?package-id=390d68c405b19896",
-        "pkg:npm/%40rollup/rollup-android-x64@5.2.0?package-id=ea9606bf651f2bb0",
-        "pkg:npm/%40rollup/rollup-darwin-arm64@5.2.0?package-id=eb3fe238b3e1c19b",
-        "pkg:npm/%40rollup/rollup-darwin-x64@5.2.0?package-id=56e536378112fbf6",
-        "pkg:npm/%40rollup/rollup-freebsd-arm64@5.2.0?package-id=585adc483d351109",
-        "pkg:npm/%40rollup/rollup-freebsd-x64@5.2.0?package-id=bf5f3782c59bc6ca",
-        "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@5.2.0?package-id=bb5493616881c4f2",
-        "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@5.2.0?package-id=523b0a73c5903448",
-        "pkg:npm/%40rollup/rollup-linux-arm64-gnu@5.2.0?package-id=22dd56b9296262b4",
-        "pkg:npm/%40rollup/rollup-linux-arm64-musl@5.2.0?package-id=ab34a0762857cde1",
-        "pkg:npm/%40rollup/rollup-linux-loong64-gnu@5.2.0?package-id=932572cbef8d5fab",
-        "pkg:npm/%40rollup/rollup-linux-loong64-musl@5.2.0?package-id=6a810dc7b639130b",
-        "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@5.2.0?package-id=59080f037710d538",
-        "pkg:npm/%40rollup/rollup-linux-ppc64-musl@5.2.0?package-id=dc583dbe1b256bc3",
-        "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@5.2.0?package-id=6accb809ce57dbc6",
-        "pkg:npm/%40rollup/rollup-linux-riscv64-musl@5.2.0?package-id=b5e6c46f65df1973",
-        "pkg:npm/%40rollup/rollup-linux-s390x-gnu@5.2.0?package-id=7f462681c65c0a35",
-        "pkg:npm/%40rollup/rollup-linux-x64-gnu@5.2.0?package-id=77d785709b1d46a5",
-        "pkg:npm/%40rollup/rollup-linux-x64-musl@5.2.0?package-id=2825e774e9f05155",
-        "pkg:npm/%40rollup/rollup-openbsd-x64@5.2.0?package-id=58dc405f24e8c579",
-        "pkg:npm/%40rollup/rollup-openharmony-arm64@5.2.0?package-id=1b18cd8734251bba",
-        "pkg:npm/%40rollup/rollup-win32-arm64-msvc@5.2.0?package-id=209a5facef74efb9",
-        "pkg:npm/%40rollup/rollup-win32-ia32-msvc@5.2.0?package-id=b516549bba42288f",
-        "pkg:npm/%40rollup/rollup-win32-x64-gnu@5.2.0?package-id=2aaa5375694ace53",
-        "pkg:npm/%40rollup/rollup-win32-x64-msvc@5.2.0?package-id=e289b8b2a35578b1"
+        "pkg:npm/%40rollup/rollup-android-arm-eabi@5.2.1?package-id=a103e4a390f7630d",
+        "pkg:npm/%40rollup/rollup-android-arm64@5.2.1?package-id=48718142a3c5a88a",
+        "pkg:npm/%40rollup/rollup-android-x64@5.2.1?package-id=47d4c1cb5b09c74e",
+        "pkg:npm/%40rollup/rollup-darwin-arm64@5.2.1?package-id=19dc3a1c9361b161",
+        "pkg:npm/%40rollup/rollup-darwin-x64@5.2.1?package-id=bb08ad68f413a852",
+        "pkg:npm/%40rollup/rollup-freebsd-arm64@5.2.1?package-id=16287d977b10cfe8",
+        "pkg:npm/%40rollup/rollup-freebsd-x64@5.2.1?package-id=520f328bd5caad7a",
+        "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@5.2.1?package-id=7ce843ea39dfb249",
+        "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@5.2.1?package-id=ae5ee1baffadf3c3",
+        "pkg:npm/%40rollup/rollup-linux-arm64-gnu@5.2.1?package-id=b8ae5f1b34041268",
+        "pkg:npm/%40rollup/rollup-linux-arm64-musl@5.2.1?package-id=3f8b21739be29d8b",
+        "pkg:npm/%40rollup/rollup-linux-loong64-gnu@5.2.1?package-id=253bb65ebbac9c70",
+        "pkg:npm/%40rollup/rollup-linux-loong64-musl@5.2.1?package-id=7b85047d195151c0",
+        "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@5.2.1?package-id=bc11f6ef19180674",
+        "pkg:npm/%40rollup/rollup-linux-ppc64-musl@5.2.1?package-id=6e3652ebffd0b1a4",
+        "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@5.2.1?package-id=df80586c8a44a7b1",
+        "pkg:npm/%40rollup/rollup-linux-riscv64-musl@5.2.1?package-id=881e8c3b22052128",
+        "pkg:npm/%40rollup/rollup-linux-s390x-gnu@5.2.1?package-id=29ed323538a24088",
+        "pkg:npm/%40rollup/rollup-linux-x64-gnu@5.2.1?package-id=55f3eed89ebda5c1",
+        "pkg:npm/%40rollup/rollup-linux-x64-musl@5.2.1?package-id=d03e6eaa60b07849",
+        "pkg:npm/%40rollup/rollup-openbsd-x64@5.2.1?package-id=c6e55235bc270d38",
+        "pkg:npm/%40rollup/rollup-openharmony-arm64@5.2.1?package-id=3ccd744ea739c76c",
+        "pkg:npm/%40rollup/rollup-win32-arm64-msvc@5.2.1?package-id=5a46a7ad2b06b6a3",
+        "pkg:npm/%40rollup/rollup-win32-ia32-msvc@5.2.1?package-id=7f1266a09a845a7a",
+        "pkg:npm/%40rollup/rollup-win32-x64-gnu@5.2.1?package-id=0640f5eb4b21a01a",
+        "pkg:npm/%40rollup/rollup-win32-x64-msvc@5.2.1?package-id=05d0b18562be1728"
       ]
     },
     {
@@ -68830,9 +68880,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/style-to-object@2.0.2?package-id=88ba9f9125a26f09",
+      "ref": "pkg:npm/style-to-object@2.0.3?package-id=2a1a56724bca2bf0",
       "dependsOn": [
-        "pkg:npm/inline-style-parser@0.2.9?package-id=7b90b71ff1498615"
+        "pkg:npm/inline-style-parser@0.2.10?package-id=9232650028548f7d"
       ]
     },
     {
@@ -68921,7 +68971,7 @@
         "pkg:npm/js-md4@0.3.2?package-id=cffe9c33a898cc51",
         "pkg:npm/qs@6.17.1?package-id=d70aadae41498bba",
         "pkg:npm/tunnel@0.0.6?package-id=a149b0519ce6fd28",
-        "pkg:npm/underscore@1.13.8?package-id=9a99fa16ee3fe57a"
+        "pkg:npm/underscore@1.13.9?package-id=f444d7c725bd89e0"
       ]
     },
     {
@@ -69061,7 +69111,7 @@
         "pkg:npm/obug@3.0.0?package-id=1732cbc57502b02c",
         "pkg:npm/picomatch@4.0.7?package-id=062014e806916f6b",
         "pkg:npm/std-env@4.3.0?package-id=8277bca3c633b85b",
-        "pkg:npm/tinybench@6.2.5?package-id=785c4cdd6337a410",
+        "pkg:npm/tinybench@6.2.6?package-id=1f686956028d8690",
         "pkg:npm/tinyexec@1.6.0?package-id=dd84fcffae1e849d",
         "pkg:npm/tinyglobby@0.2.17?package-id=dc70bd4c33a6ba35",
         "pkg:npm/why-is-node-running@3.2.1?package-id=1ceb21b3a674a615"
