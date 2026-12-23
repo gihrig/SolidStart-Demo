@@ -90,12 +90,14 @@ if be_ready || [ -n "$(lsof -ti tcp:8080 -sTCP:LISTEN 2>/dev/null || true)" ]; t
   exit 1
 fi
 
-# Refuse another listener on :3443, which our edge could not bind (for example
-# the edge of a running `cgs dev`).
-if [ -n "$(lsof -ti tcp:3443 -sTCP:LISTEN 2>/dev/null || true)" ]; then
-  echo "Error: a server is already listening on :3443. Stop it, then run the e2e tests again." >&2
-  exit 1
-fi
+# Refuse another listener on :3000 or :3443, which our front-end or edge could not
+# bind (for example a running `cgs dev`). The tests would then read that server.
+for port in 3000 3443; do
+  if [ -n "$(lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null || true)" ]; then
+    echo "Error: a server is already listening on :$port. Stop it, then run the e2e tests again." >&2
+    exit 1
+  fi
+done
 
 # Our back-end is quiet by default (it logs at debug via .cargo/config.toml,
 # which is noisy under Playwright). Override the level per run, e.g.

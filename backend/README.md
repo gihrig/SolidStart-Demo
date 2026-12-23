@@ -152,7 +152,8 @@ cgs start
 ## Dependencies & toolchain
 
 ```sh
-# Update Cargo dependencies (cargo update -> Cargo.lock).
+# Update Cargo dependencies in the working tree (cargo update -> Cargo.lock).
+# From the repo root, `cgs update` updates both subtrees and opens a PR.
 cgs update
 
 # Update the Rust toolchain (rustup update).

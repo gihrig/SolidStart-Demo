@@ -36,7 +36,7 @@ private = { ignore = true }
 [bans]
 # Transitive duplicate versions (rand, windows-sys, syn, …) are outside our
 # control and clear only when upstream version bounds converge. Surface them in
-# the log; do not gate — a hard gate would break the weekly deps updater (#140).
+# the log; do not gate — a hard gate would stop the update PR of `cgs update` (#140).
 multiple-versions = "warn"
 # Forbid a `crate = "*"` version requirement; a wildcard defeats pinning.
 wildcards = "deny"

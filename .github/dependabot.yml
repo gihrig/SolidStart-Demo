@@ -4,7 +4,7 @@
 # trailing `# <tag>` comment, so pinning does not mean going stale.
 #
 # Scope: github-actions only. Cargo and npm/bun deps are pinned by Cargo.lock /
-# bun.lock and are updated through the existing `cgs update` flow.
+# bun.lock and are updated by the root `cgs update`.
 version: 2
 updates:
   - package-ecosystem: "github-actions"

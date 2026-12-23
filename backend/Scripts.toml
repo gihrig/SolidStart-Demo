@@ -18,7 +18,7 @@ doc = { command = "cargo doc --no-deps --open", info = "       Build project doc
 quick = { command = "cargo run -p web-server --example quick_dev", info = "     Run the quick-dev example program (requires server)" }
 release = { command = "cargo auditable build --release", info = "   Build in release mode with an embedded dependency list (needs cargo-auditable)" }
 start = { command = "cargo auditable run -p web-server --release", info = "     Build release /w dependency list; run web-server (requires Postgres)" }
-update = { command = "cargo update", info = "    Update dependencies (Cargo.lock)" }
+update = { command = "cargo update", info = "    Update the working tree (Cargo.lock). The root `cgs update` opens a PR" }
 upgrade = { command = "rustup update", info = "   Update the Rust toolchain" }
 
 # --- Reports ---

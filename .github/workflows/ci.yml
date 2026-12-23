@@ -42,7 +42,7 @@ jobs:
   #    vite-plus install after `bun install`.
   frontend:
     name: Front-end (vp check / test / build)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -98,7 +98,7 @@ jobs:
   #    dev SQL are wired through backend/.cargo/config.toml).
   backend:
     name: Back-end (fmt / clippy / build / nextest — postgres)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -160,7 +160,7 @@ jobs:
   #    the committed copies lag the Rust types. ts-rs export tests need no DB.
   bindings-drift:
     name: Bindings drift guard
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -191,7 +191,7 @@ jobs:
   #    underlying script, per the CI convention above — no cargo/cgs, no DB.
   adr-index:
     name: ADR index guard
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -220,7 +220,7 @@ jobs:
   #    (syft's bun.lock reader is unreliable).
   sbom-drift:
     name: SBOM drift guard
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -265,13 +265,11 @@ jobs:
   #    cannot hide a finding here. Runs on every PR, on push to main, AND on the
   #    daily schedule: grype auto-updates its vulnerability DB each run, so the
   #    scheduled run surfaces a newly disclosed CVE in an unchanged dependency.
-  #    Its only guard skips the deps/weekly-update PR; deps.yml runs this gate
-  #    itself (#225). Mirrors `cgs scan`.
+  #    Mirrors `cgs scan`.
   #    grype is PINNED so its behaviour is reproducible; the DB it downloads is
   #    always current regardless of the pinned binary.
   grype-scan:
     name: grype (project-wide vulnerability gate)
-    if: github.head_ref != 'deps/weekly-update'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -279,7 +277,7 @@ jobs:
           persist-credentials: false
 
       # Installs the pinned, checksum-verified grype release. The pin (version +
-      # sha256) and its rationale live in the script; deps.yml calls it too.
+      # sha256) and its rationale live in the script.
       - name: Install grype (pinned release, checksum-verified)
         run: ./scripts/grype-install.sh
 
@@ -364,12 +362,10 @@ jobs:
   #    advisory, including the RustSec-only signals grype does not carry
   #    (unmaintained / unsound / notice / yanked). Accepted risks live in
   #    backend/.cargo/audit.toml. Runs on every PR, on push to main, and on the
-  #    daily schedule (a fresh advisory can trip an unchanged Cargo.lock). Its
-  #    only guard skips the deps/weekly-update PR; deps.yml runs this gate
-  #    itself (#225). Mirrors `cgs audit`.
+  #    daily schedule (a fresh advisory can trip an unchanged Cargo.lock).
+  #    Mirrors `cgs audit`.
   cargo-audit:
     name: cargo-audit (back-end RustSec)
-    if: github.head_ref != 'deps/weekly-update'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -403,7 +399,7 @@ jobs:
   #    Mirrors `cgs deny`.
   cargo-deny:
     name: cargo-deny (back-end dependency policy)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -439,7 +435,7 @@ jobs:
   #    `cgs depcruise`.
   depcruise:
     name: dependency-cruiser (front-end import cycles)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -480,7 +476,7 @@ jobs:
   #    build --release`.
   cargo-auditable:
     name: cargo-auditable (release binary carries dependency list)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -516,7 +512,7 @@ jobs:
   #    with the self-booting `cgs test:e2e` on the Turso track.
   e2e:
     name: e2e (non-blocking)
-    if: github.event_name != 'schedule' && github.head_ref != 'deps/weekly-update'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     continue-on-error: true
     services:
