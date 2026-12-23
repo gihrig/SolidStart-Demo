@@ -37,7 +37,7 @@ function OpenConfirmDialog(props: ConfirmDialogProps) {
 
 	return (
 		<ModalDialog onCancel={cancel} labelledBy={messageId} class="max-w-sm">
-			<p id={messageId} class="mb-4">
+			<p id={messageId} class="mb-4 wrap-break-word">
 				{props.message}
 			</p>
 			<div class="flex justify-end gap-2">
