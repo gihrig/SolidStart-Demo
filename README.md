@@ -121,11 +121,11 @@ binary.
 
 ## Where the scans run
 
-Five surfaces run the scans. Each surface has a clear job.
+Six surfaces run the scans. Each surface has a clear job.
 
 1. **Local.** A developer runs a `cgs` recipe above by hand, at any time. The
-   reports `cgs fallow:fe`, `cgs fallow:be` and `cgs geiger` run only here. A
-   finding does not fail them; a tool failure does.
+   reports `cgs fallow:fe`, `cgs fallow:be` and `cgs geiger` run only on this
+   machine. A finding does not fail them; a tool failure does.
 2. **Pre-commit.** A git hook (`frontend/.vite-hooks/pre-commit`) runs
    `gitleaks` on the staged changes and blocks a commit that adds a secret.
    Bypass in an emergency with `git commit --no-verify`; CI scans the commit again.
@@ -143,3 +143,7 @@ Five surfaces run the scans. Each surface has a clear job.
 5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
    and `grype-scan`. A newly disclosed advisory can trip an unchanged lockfile,
    so these two gates run daily; every other job is guarded PR/push-only.
+6. **Local schedule.** `cgs scheduled` runs `cgs mutation` and the three reports
+   on `main`, only if `main` changed since the last run that passed. Start it
+   after the backup. It needs no arguments and no environment, but it needs
+   Docker and the network. `reports/scheduled/summary.txt` names each failed step.

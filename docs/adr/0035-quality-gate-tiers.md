@@ -17,7 +17,8 @@ and is report-only).
 | Pre-commit | git pre-commit hook       | ≤ 10 s                            |
 | Pre-push   | git pre-push hook         | ≤ 60 s                            |
 | PR CI      | `pull_request`, push main | per job ≤ 10 min                  |
-| Scheduled  | daily CI cron             | per job ≤ 60 min                  |
+| Scheduled  | CI: daily cron            | per job ≤ 60 min                  |
+| Scheduled  | local: after the backup   | none (the 60 min limit is for CI) |
 | Local run  | a `cgs` recipe, by hand   | none (the 60 min limit is for CI) |
 | Vendor app | the vendor's PR check     | none (the vendor controls it)     |
 
@@ -29,7 +30,7 @@ becomes a required check.
 
 **Blocking in the scheduled tier means a red run.** The job turns red when it
 falls below its baseline, and GitHub sends its usual failure email. A report-only
-scheduled job stays green and writes a job summary. No issue opens automatically.
+scheduled CI job stays green and writes a job summary. No issue opens automatically.
 
 **A local run uses no Actions minutes.** The mutation tests took most of the
 minutes (#437), so they run on the maintainer's Mac, not in CI. They use their
@@ -39,8 +40,17 @@ working tree or the development database. The report goes to the git-ignored
 
 **cargo-geiger, fallow and cargo-fallow are also local runs (#442).** They only
 report, so they block nothing, and cargo-geiger alone took about 6 minutes for
-each PR. They read the working tree. A finding does not fail the recipe. A tool
-that fails, writes no report or is not installed does.
+each PR. By hand, they read the working tree. A finding does not fail the recipe.
+A tool that fails, writes no report or is not installed does.
+
+**The scheduled tier has a CI part and a local part (#443).** `cgs scheduled`
+runs the mutation tests and the three reports above on the maintainer's Mac. The
+maintainer starts it after the backup; the repo installs no schedule. The steps
+run only if `main` changed since the last run that passed, and the reports read
+the checkout of `main`. A failed step does not stop the others, but the run then
+fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype` and
+`cargo-audit` scan stays in CI, because without a backup the local run does not
+start.
 
 **Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
 gates. A gate never runs only at pre-push. It skips the back-end tests, because
@@ -90,8 +100,8 @@ blocked merge does not help.
 | audit:fe                               | local run                   | blocking    |
 | e2e                                    | PR CI                       | report-only |
 | depcruise cycle report                 | PR CI                       | report-only |
-| Stryker, cargo-mutants                 | local run                   | report-only |
-| cargo-geiger, fallow, cargo-fallow     | local run                   | report-only |
+| Stryker, cargo-mutants                 | scheduled, local run        | report-only |
+| cargo-geiger, fallow, cargo-fallow     | scheduled, local run        | report-only |
 | CodeQL                                 | vendor (PR + weekly)        | report-only |
 | GitGuardian, Greptile, HeyDeer         | vendor (PR)                 | report-only |
 
