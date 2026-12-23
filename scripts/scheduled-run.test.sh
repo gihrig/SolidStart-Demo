@@ -112,7 +112,7 @@ touch "$FAKE_HOME/fail-geiger-report" "$FAKE_HOME/fail-mutation"
 run
 [[ "$RC" -ne 0 ]] || fail "a failed step did not fail the run"
 [[ "$(ran)" == "$ALL" ]] || fail "a failed step stopped the others: $(ran)"
-grep -q 'failed: geiger mutation\.' "$TMP/run.out" || fail "the summary does not name each failed step"
+grep -q 'failed: geiger mutation\.' "$OUT/summary.txt" || fail "the summary does not name each failed step"
 rm "$FAKE_HOME"/fail-*
 run
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "the start after a failed run ran: $(ran)"
