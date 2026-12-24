@@ -228,7 +228,8 @@ function card({ id, title, step, links, read: readReport }, { main, steps }) {
 		result.failure = failure;
 		const log = `scheduled/${step}.log`;
 		// A `cgs mutation` by hand writes no such log, so an earlier one is not its log.
-		const started = Date.parse(failure.finished) - 1000 * failure.seconds;
+		// The caller rounds the seconds down, and this script starts after the step.
+		const started = Date.parse(failure.finished) - 1000 * (failure.seconds + 5);
 		const written = statSync(join(DIR, log), { throwIfNoEntry: false })?.mtimeMs ?? 0;
 		if (written >= started) result.links.push({ name: "Log of the failed run", href: log });
 	}

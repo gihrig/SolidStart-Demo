@@ -36,8 +36,8 @@ const write = (path, text) => {
 	writeFileSync(file, text);
 };
 /** Records one step, as scheduled-run.sh does, and returns the cards by id. */
-const record = (step, result, commit = A) => {
-	execFileSync("bun", [join(TMP, "scripts/report-summary.mjs"), step, result, commit, "12"]);
+const record = (step, result, commit = A, seconds = 12) => {
+	execFileSync("bun", [join(TMP, "scripts/report-summary.mjs"), step, result, commit, String(seconds)]);
 	const window = {};
 	new Function("window", readFileSync(join(REPORTS, "summary.js"), "utf8"))(window);
 	return Object.fromEntries(window.reportSummary.reports.map((card) => [card.id, card]));
@@ -164,6 +164,11 @@ test("a failed step keeps the last good numbers and commit, and links its log", 
 	assert.equal(card.commit, A);
 	assert.deepEqual(numbers(card), { "checks passed": 35 });
 	assert.ok(card.links.some((link) => link.href === "scheduled/gate.log"));
+	// The seconds are rounded down, so the log of a short step can look too early.
+	const justNow = Date.now() / 1000 - 1;
+	utimesSync(join(REPORTS, "scheduled/gate.log"), justNow, justNow);
+	const short = record("gate", "failed", B, 0).gate;
+	assert.ok(short.links.some((link) => link.href === "scheduled/gate.log"));
 	// The log of an earlier run is not the log of this failure.
 	const hourAgo = Date.now() / 1000 - 3600;
 	utimesSync(join(REPORTS, "scheduled/gate.log"), hourAgo, hourAgo);
