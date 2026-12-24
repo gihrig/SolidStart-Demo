@@ -15949,12 +15949,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/siphasher@1.0.5?package-id=4b9473efdf8f607e",
+      "bom-ref": "pkg:cargo/siphasher@1.0.6?package-id=e9524d6cb5af22d5",
       "type": "library",
       "name": "siphasher",
-      "version": "1.0.5",
-      "cpe": "cpe:2.3:a:siphasher_project:siphasher:1.0.5:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/siphasher@1.0.5",
+      "version": "1.0.6",
+      "cpe": "cpe:2.3:a:siphasher_project:siphasher:1.0.6:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/siphasher@1.0.6",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -15980,7 +15980,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:siphasher:siphasher:1.0.5:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:siphasher:siphasher:1.0.6:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -52777,12 +52777,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853",
+      "bom-ref": "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77",
       "type": "library",
       "name": "magic-string",
-      "version": "1.5.2",
-      "cpe": "cpe:2.3:a:magic-string:magic-string:1.5.2:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/magic-string@1.5.2",
+      "version": "1.5.3",
+      "cpe": "cpe:2.3:a:magic-string:magic-string:1.5.3:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/magic-string@1.5.3",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -52802,23 +52802,23 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:magic-string:magic_string:1.5.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:magic-string:magic_string:1.5.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:magic_string:magic-string:1.5.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:magic_string:magic-string:1.5.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:magic_string:magic_string:1.5.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:magic_string:magic_string:1.5.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:magic:magic-string:1.5.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:magic:magic-string:1.5.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:magic:magic_string:1.5.2:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:magic:magic_string:1.5.3:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -65194,7 +65194,7 @@
     {
       "ref": "pkg:cargo/phf_shared@0.14.0?package-id=a22466156b779673",
       "dependsOn": [
-        "pkg:cargo/siphasher@1.0.5?package-id=4b9473efdf8f607e"
+        "pkg:cargo/siphasher@1.0.6?package-id=e9524d6cb5af22d5"
       ]
     },
     {
@@ -67216,7 +67216,7 @@
         "pkg:npm/enhanced-resolve@5.27.0?package-id=d2d125cd9a710c1c",
         "pkg:npm/jiti@2.7.0?package-id=a0dd11c399ed4b31",
         "pkg:npm/lightningcss@1.33.0?package-id=c8e5f41f3d818039",
-        "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853",
+        "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77",
         "pkg:npm/source-map-js@1.3.0?package-id=379d9f23c88372d6",
         "pkg:npm/tailwindcss@4.3.5?package-id=793e5dedead13b57"
       ]
@@ -67361,7 +67361,7 @@
         "pkg:npm/%40vitest/mocker@5.1.2?package-id=39c98259c781a05b",
         "pkg:npm/%40vitest/ui@5.1.2?package-id=b500685ccc95157c",
         "pkg:npm/%40vitest/utils@5.1.2?package-id=c97d4b100f806c6b",
-        "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853",
+        "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77",
         "pkg:npm/pngjs@7.0.0?package-id=838cf22686fda848",
         "pkg:npm/sirv@3.0.2?package-id=1a2765ea0a0a40a0",
         "pkg:npm/tinyrainbow@3.2.1?package-id=6f1f6a8b9b2184c6",
@@ -67393,7 +67393,7 @@
         "pkg:npm/%40jridgewell/trace-mapping@0.3.31?package-id=4d0d7e547912d210",
         "pkg:npm/%40vitest/spy@5.1.2?package-id=b9d5c3c8264bcc1e",
         "pkg:npm/estree-walker@3.0.3?package-id=cebc18a67669cf4c",
-        "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853"
+        "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77"
       ]
     },
     {
@@ -67407,7 +67407,7 @@
       "dependsOn": [
         "pkg:npm/%40vitest/pretty-format@5.1.2?package-id=0f09cecd78f929a5",
         "pkg:npm/%40vitest/utils@5.1.2?package-id=c97d4b100f806c6b",
-        "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853",
+        "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77",
         "pkg:npm/pathe@2.0.3?package-id=e0040e6131f732fe"
       ]
     },
@@ -68056,7 +68056,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853",
+      "ref": "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77",
       "dependsOn": [
         "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0?package-id=6606597f18e097de"
       ]
@@ -69107,7 +69107,7 @@
         "pkg:npm/chai@6.3.0?package-id=7241b2c5a1fe1b0f",
         "pkg:npm/es-module-lexer@2.3.2?package-id=ea8c1696cdd3ddee",
         "pkg:npm/expect-type@1.4.0?package-id=0a8b4cce42ad829c",
-        "pkg:npm/magic-string@1.5.2?package-id=2b0eaf33cbf49853",
+        "pkg:npm/magic-string@1.5.3?package-id=6d0ccdb0fe3e0f77",
         "pkg:npm/obug@3.0.0?package-id=1732cbc57502b02c",
         "pkg:npm/picomatch@4.0.7?package-id=062014e806916f6b",
         "pkg:npm/std-env@4.3.0?package-id=8277bca3c633b85b",
