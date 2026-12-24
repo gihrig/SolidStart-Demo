@@ -64,11 +64,12 @@ jobs:
         with:
           tool: cargo-audit@0.23.0,cargo-deny@0.22.3
 
-      # The pin (version + sha256) and its rationale live in the script.
+      # The pin (version + sha256) and its rationale live in the script. A failed
+      # install of one scanner does not stop the other scanner.
       - name: Install grype (pinned release, checksum-verified)
+        if: ${{ !cancelled() }}
         run: ./scripts/grype-install.sh
 
-      # Runs also if the grype install fails, so that cargo-audit still reports.
       - name: Scan for vulnerabilities (grype, cargo-audit)
         if: ${{ !cancelled() }}
         run: ./scripts/gate.sh grype audit-be
