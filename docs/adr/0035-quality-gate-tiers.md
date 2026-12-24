@@ -75,9 +75,9 @@ except e2e runs its checks by name. A test fails if `ci.yml` and the list differ
 `audit:fe` and `test:e2e`, and fails if one of them fails; no CI job requires them. No check changes a tracked file.
 
 **The short checks share three CI jobs (#445).** GitHub rounds each job up to a full
-minute, so nine short jobs cost more minutes than they used. The jobs are `Security`,
+minute, so eleven short jobs cost more minutes than they used. The jobs are `Security`,
 `Front-end` and `Back-end artifacts`. The long back-end job and `e2e` stay separate.
-A failed check does not stop the next one in its job, and the last line of the log
+A failed check does not stop the next one in its job, and the last line of its step
 names each failed check. On the daily schedule, only the `grype` and `cargo-audit`
 scans run. The tests that prove the gates and the stale-VEX check run on each PR and
 each push to `main`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Test for the project-wide vulnerability gate (grype, ADR-0022 / spec #137, T2;
-# #142). Proves the five behaviours the `grype` check depends on:
+# #142). Proves the five behaviors the `grype` check depends on:
 #   1. Finding    — a planted high/critical vulnerability fails the gate (grype 2).
 #   2. Clean      — an SBOM with no known vulnerability passes the gate (grype 0).
 #   3. DB upgrade — grype exit 100 passes with a notice, NOT a failure.

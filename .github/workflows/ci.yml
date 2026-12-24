@@ -9,7 +9,7 @@
 #
 # GitHub rounds each job up to a full minute, so the short checks share three jobs
 # (#445). One gate.sh call runs each check that it names, also after a failure.
-# Its last line names the failed ones. Each call must stay on one line.
+# The last line of the call names the failed ones. Each call must stay on one line.
 #
 # DB backend is Postgres only. The {turso, postgres} DB matrix and the SQLite
 # self-booting e2e (ADR-0010/#74 wording) belong to the Turso DB-swap track,
@@ -68,7 +68,9 @@ jobs:
       - name: Install grype (pinned release, checksum-verified)
         run: ./scripts/grype-install.sh
 
+      # Runs also if the grype install fails, so that cargo-audit still reports.
       - name: Scan for vulnerabilities (grype, cargo-audit)
+        if: ${{ !cancelled() }}
         run: ./scripts/gate.sh grype audit-be
 
       # Runs also after a failed scan. gitleaks scans the tree and each new
