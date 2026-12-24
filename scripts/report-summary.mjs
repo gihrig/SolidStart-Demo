@@ -252,7 +252,7 @@ function saveHistory(rows) {
 	);
 	if (status === 0) return { history: JSON.parse(stdout) };
 	console.error(`report-summary: no history (exit ${status ?? signal}): ${stderr}`);
-	return { historyError: "the database reports/reports.db or its package is missing or damaged." };
+	return { historyError: "this run could not use the database reports/reports.db. The run printed the reason." };
 }
 
 /** The rows of one card: one for each number, or one row without a number. */
@@ -301,11 +301,11 @@ writeWhole(RESULTS, `${JSON.stringify(results, null, "\t")}\n`);
 const reports = REPORTS.map((report) => card(report, results));
 const ofStep = reports.filter((_, index) => REPORTS[index].step === step);
 const { history, historyError } = saveHistory(ofStep.flatMap(historyRows));
-for (const { id, metrics } of reports) {
+for (const { id, metrics, finished } of reports) {
 	for (const number of metrics) {
-		const values = history?.[id]?.[number.name];
-		// If a run could not save its rows, the values do not end with this number.
-		if (values?.at(-1) === number.value) number.history = values;
+		const saved = history?.[id]?.[number.name];
+		// If the run of this number could not save its rows, the history ends earlier.
+		if (saved?.last === finished) number.history = saved.values;
 	}
 }
 const summary = { main: commit, updated: run.finished, historyError, reports };

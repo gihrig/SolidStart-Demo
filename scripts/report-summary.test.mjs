@@ -230,6 +230,18 @@ test("each run adds rows to the database, and the card has the earlier values", 
 	assert.deepEqual(sql("PRAGMA integrity_check"), ["ok"]);
 });
 
+test("a run that could not save its rows shows no change", () => {
+	record("gate", "ok");
+	write("scheduled/gate.txt", gate(36));
+	record("gate", "ok");
+	const modules = join(TMP, "frontend/node_modules");
+	rmSync(modules);
+	// The same number again, but this run has no row.
+	record("gate", "ok");
+	symlinkSync(join(SCRIPTS, "../frontend/node_modules"), modules);
+	assert.equal(record("geiger", "ok").gate.metrics[0].history, undefined);
+});
+
 test("one step adds a row for each number of each of its reports", () => {
 	record("mutation", "ok");
 	assert.deepEqual(sql("SELECT report, metric, value FROM results ORDER BY id"), [
@@ -307,7 +319,7 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await page.reload();
 			await gateCard.getByText("36", { exact: true }).waitFor();
 			await gateCard.getByText("old", { exact: true }).waitFor();
-			await gateCard.getByText("+1 since the last run").waitFor();
+			await gateCard.getByText("+1 since the previous good run").waitFor();
 			await gateCard.getByRole("img", { name: "Trend: 35, 36" }).waitFor();
 			await card("Unsafe code").getByText("26,322").waitFor();
 			await card("Lighthouse").getByText("failed", { exact: true }).waitFor();
@@ -319,7 +331,7 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await page.reload();
 			await page.getByText(/^No history: /).waitFor();
 			await gateCard.getByText("36", { exact: true }).waitFor();
-			assert.equal(await page.getByText("since the last run").count(), 0);
+			assert.equal(await page.getByText("since the previous good run").count(), 0);
 
 			assert.deepEqual(errors, []);
 			assert.deepEqual(requests.filter((request) => !request.startsWith("file:")), []);

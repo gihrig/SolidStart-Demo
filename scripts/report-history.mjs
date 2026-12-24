@@ -3,7 +3,8 @@
 //   bun --no-install scripts/report-history.mjs <database> <rows.json
 //
 // It adds the rows from stdin and keeps the earlier ones. Then it prints the last
-// 30 values of each number, oldest first: {"<report>": {"<metric>": [1, 2]}}.
+// 30 values of each number, oldest first, and the time of the last one:
+// {"<report>": {"<metric>": {"values": [1, 2], "last": "<run_at>"}}}.
 //
 // Only scripts/report-summary.mjs calls it, as its own process: a damaged file can
 // crash the library, or stop it forever. The page does not need this file. This is
@@ -40,11 +41,12 @@ await db.transaction(async () => {
 })();
 
 const history = {};
-const select = await db.prepare("SELECT report, metric, value FROM results WHERE metric IS NOT NULL ORDER BY id");
-for (const { report, metric, value } of await select.all()) {
-	const values = ((history[report] ??= {})[metric] ??= []);
-	values.push(value);
-	if (values.length > LIMIT) values.shift();
+const select = await db.prepare("SELECT run_at, report, metric, value FROM results WHERE metric IS NOT NULL ORDER BY id");
+for (const { run_at, report, metric, value } of await select.all()) {
+	const entry = ((history[report] ??= {})[metric] ??= { values: [] });
+	entry.values.push(value);
+	if (entry.values.length > LIMIT) entry.values.shift();
+	entry.last = run_at;
 }
 await db.close();
 console.log(JSON.stringify(history));

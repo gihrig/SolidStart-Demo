@@ -18,7 +18,7 @@
 #
 # The scripts run in a temporary repo and a temporary home folder with stub
 # tools and stub recipe scripts. Git, cgs, Scripts.toml and the locks are real.
-# Needs macOS, cgs, bun and jq. Local only, like the run itself.
+# Needs macOS, cgs, bun, jq, sqlite3 and `bun install` in frontend/. Local only, like the run itself.
 #   scripts/scheduled-run.test.sh
 set -euo pipefail
 
@@ -95,7 +95,7 @@ mkdir -p "$TMP"/origin/{backend,frontend,scripts}
 cp "$ROOT/Scripts.toml" "$TMP/origin/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
 cp "$ROOT/frontend/Scripts.toml" "$TMP/origin/frontend/"
-cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-summary.{mjs,html} "$TMP/origin/scripts/"
+cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,history.mjs} "$TMP/origin/scripts/"
 for name in mutation geiger-report fallow-report update-pr; do
   cat >"$TMP/origin/scripts/$name.sh" <<'STUB'
 #!/usr/bin/env bash
@@ -129,7 +129,7 @@ echo "gate: e2e                52 s  ok"
 [[ ! -e "$HOME/fail-gate" ]]
 STUB
 chmod +x "$TMP/origin/scripts/gate.sh"
-printf '/reports/\n/.checkout/\n/frontend/reports/\n/backend/target/\n' >"$TMP/origin/.gitignore"
+printf '/reports/\n/.checkout/\n/frontend/reports/\n/frontend/node_modules\n/backend/target/\n' >"$TMP/origin/.gitignore"
 echo "main" | tee "$TMP/origin/marker" >"$TMP/origin/frontend/a.ts"
 git -C "$TMP/origin" add -A
 git -C "$TMP/origin" commit -qm init
@@ -138,6 +138,7 @@ git -C "$TMP/origin" commit -qm init
 git clone -q "$TMP/origin" "$REPO"
 git -C "$REPO" switch -qc feature
 echo "dirty" >"$REPO/marker"
+ln -s "$ROOT/frontend/node_modules" "$REPO/frontend/node_modules"
 echo "untracked" >"$REPO/frontend/new.ts"
 state() { git -C "$REPO" status --porcelain --branch; git -C "$REPO" rev-parse HEAD; git -C "$REPO" diff; cat "$REPO/frontend/new.ts"; cat "$REPO/.git/config"; }
 before="$(state)"
@@ -158,6 +159,8 @@ published() {
   (cd "$REPO/reports" && cat gate/e2e.log playwright-report/index.html playwright-test-results/last-run \
     coverage/index.html coverage-backend/index.html lighthouse/lighthouse-report.html) | tr '\n' ' '
 }
+# Prints the results of a report in the history, oldest first, as one line.
+history() { sqlite3 "$REPO/reports/reports.db" "SELECT result FROM results WHERE report = '$1' ORDER BY id" | tr '\n' ' '; }
 # $1 = card, $2 = field.
 page() { sed 's/^window.reportSummary = //; s/;$//' "$REPO/reports/summary.js" | jq -r ".reports[] | select(.id == \"$1\") | $2"; }
 
@@ -175,6 +178,7 @@ for name in gate cover-be lighthouse; do
   grep -q "^$name .*port=54321" "$RAN" || fail "$name did not get its own Postgres server"
 done
 grep -q "^lighthouse .*headless=1" "$RAN" || fail "Lighthouse opens a browser window"
+[[ "$(history geiger)$(history stryker)" == "passed passed " ]] || fail "not one history row for each step"
 [[ "$(page gate .status) $(page gate .commit)" == "passed $(git -C "$TMP/origin" rev-parse main)" ]] || fail "the page does not show the gate"
 echo "  ok"
 
@@ -214,6 +218,14 @@ run
 [[ "$(published)" == "main3 main3 main3 main3 main3 main3 " ]] || fail "the next run did not publish: $(published)"
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "the start after a failed run ran: $(ran)"
 echo "  ok"
+
+# A damaged history does not fail the run, and the summary has the reason.
+rm "$REPO"/reports/reports.db*
+echo garbage >"$REPO/reports/reports.db"
+run
+[[ "$RC" -eq 0 ]] || fail "a damaged history failed the run"
+grep -q "File is not a database" "$OUT/summary.txt" || fail "the summary does not have the database error"
+rm "$REPO/reports/reports.db"
 
 # `main` moves during the reports. The mutation run then tests the new one.
 echo "main3b" >"$TMP/origin/marker"
@@ -280,6 +292,7 @@ if wait "$PID"; then fail "a stopped run passed"; fi
 PID=""
 grep -q "stopped during geiger" "$OUT/summary.txt" || fail "the summary does not name the stopped step"
 [[ "$(page geiger .status)" == "failed" ]] || fail "the page does not mark the stopped step"
+[[ "$(history geiger)" == *"failed " ]] || fail "the history does not have the stopped step"
 sleep 5
 grep -q finished "$RAN" && fail "the step of the stopped run did not stop"
 [[ "$(ran)" == "geiger-report " ]] || fail "a stopped run started the next step"

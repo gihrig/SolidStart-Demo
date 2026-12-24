@@ -66,7 +66,11 @@ main="$(git ls-remote --exit-code "$origin" refs/heads/main | cut -f1)" ||
 
 remove_postgres() { "$ROOT/scripts/test-postgres.sh" remove "$LABEL"; }
 # Updates the report page. $1 = step name, $2 = ok or failed, $3 = seconds.
-record() { bun "$ROOT/scripts/report-summary.mjs" "$1" "$2" "$main" "$3"; }
+record() { bun "$ROOT/scripts/report-summary.mjs" "$1" "$2" "$main" "$3" 2>>"$OUT/summary.txt"; }
+
+# The mutation recipe gets the newest `main`, which can be newer than the one of the
+# reports. The page must not go back to the older one. $1 = step name.
+follow_main() { [[ "$1" != mutation ]] || main="$(git -C "$checkout" rev-parse origin/main)"; }
 
 # Each step is a process group, so a stopped run also stops the recipe's tools.
 step_pid=""
@@ -76,6 +80,7 @@ cleanup() {
   if [[ -n "$step_pid" ]]; then
     kill -TERM -- "-$step_pid" 2>/dev/null || true
     say "stopped during $step_name."
+    follow_main "$step_name" || true
     record "$step_name" failed "$((SECONDS - step_start))" || true
   fi
   remove_postgres || true
@@ -108,9 +113,7 @@ step() {
   set +m
   wait "$step_pid" || rc=$?
   step_pid=""
-  # The mutation recipe gets the newest `main`, which can be newer than the one of
-  # the reports. The page must not go back to the older one.
-  [[ "$name" != mutation ]] || main="$(git -C "$checkout" rev-parse origin/main)"
+  follow_main "$name"
   if [[ "$rc" -eq 0 ]]; then
     for report in "$@"; do
       publish "$checkout/${report%=*}" "${report#*=}" 2>>"$OUT/$name.log" || rc=1
