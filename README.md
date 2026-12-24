@@ -168,8 +168,10 @@ Six surfaces run the scans. Each surface has a clear job.
 Open `reports/index.html` in a browser. It shows the last good result of each
 report, its commit, its finish time and a link to the full report. It marks a
 failed, missing or old report. "Old" means that the report is not from the newest
-`main` that a run read. The page needs no server and makes no network request.
+`main` that a run read. "No number" means that the page cannot read the main number
+in the report. The page needs no server and makes no network request.
 
 `cgs scheduled` and `cgs mutation` update the page. `cgs gate` by hand does not,
 because it reads the working tree. To see new data, reload the page. To add a
-report, add one entry to `REPORTS` in `scripts/report-summary.mjs`.
+report, add a step to `scripts/scheduled-run.sh` and one entry to `REPORTS` in
+`scripts/report-summary.mjs`.

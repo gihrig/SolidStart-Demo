@@ -102,6 +102,11 @@ for name in mutation geiger-report fallow-report update-pr; do
 name="$(basename "$0" .sh)${1:+-$1}"
 echo "$name $(cat "$(dirname "$0")/../marker")" >>"$HOME/ran"
 echo "report of $name"
+# As the real one, the mutation run gets the newest main.
+[[ "$name" != mutation ]] || "$(dirname "$0")/main-checkout.sh" >/dev/null
+if [[ "$name" == geiger-report && -e "$HOME/move-main" ]]; then
+  git -C "$(git remote get-url origin)" -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved
+fi
 [[ ! -e "$HOME/slow" ]] || { sleep 4; echo "$name finished" >>"$HOME/ran"; }
 [[ ! -e "$HOME/fail-$name" ]]
 STUB
@@ -205,6 +210,17 @@ run
 [[ "$(published)" == "main3 main3 main3 main3 main3 main3 " ]] || fail "the next run did not publish: $(published)"
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "the start after a failed run ran: $(ran)"
 echo "  ok"
+
+# `main` moves during the reports. The mutation run then tests the new one.
+echo "main3b" >"$TMP/origin/marker"
+git -C "$TMP/origin" commit -qam main3b
+touch "$FAKE_HOME/move-main"
+run
+rm "$FAKE_HOME/move-main"
+[[ "$RC" -eq 0 && "$(page gate .status)" == "old" ]] || fail "the page went back to an older main"
+[[ "$(page gate .commit)" == "$(git -C "$TMP/origin" rev-parse main~1)" ]] || fail "the gate has the wrong commit"
+run
+[[ "$RC" -eq 0 && "$(ran)" == "$ALL" && "$(page gate .status)" == "passed" ]] || fail "the reports did not follow the moved main"
 
 echo "4/5 start checks: root, no Docker start or no network exits with a message; no step runs"
 echo "main4" >"$TMP/origin/marker"

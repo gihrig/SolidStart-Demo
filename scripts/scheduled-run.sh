@@ -108,6 +108,9 @@ step() {
   set +m
   wait "$step_pid" || rc=$?
   step_pid=""
+  # The mutation recipe gets the newest `main`, which can be newer than the one of
+  # the reports. The page must not go back to the older one.
+  [[ "$name" != mutation ]] || main="$(git -C "$checkout" rev-parse origin/main)"
   if [[ "$rc" -eq 0 ]]; then
     for report in "$@"; do
       publish "$checkout/${report%=*}" "${report#*=}" 2>>"$OUT/$name.log" || rc=1
@@ -116,8 +119,7 @@ step() {
   local seconds=$((SECONDS - step_start))
   if [[ "$rc" -eq 0 ]]; then
     cp "$OUT/$name.log" "$OUT/$name.txt"
-    # The mutation recipe records its own pass, with the commit that it tested.
-    [[ "$name" == mutation ]] || record "$name" ok "$seconds" || failed+=" $name-summary"
+    record "$name" ok "$seconds" || failed+=" $name-summary"
   else
     result="FAILED (exit $rc)"
     failed+=" $name"
@@ -160,10 +162,11 @@ else
     backend/target/llvm-cov/html=coverage-backend
   db_step lighthouse "$checkout/frontend" "LIGHTHOUSE_HEADLESS=1 cgs lighthouse" frontend/reports/lighthouse=lighthouse
   exec 8>&-
+  reported="$main"
   # From the working tree: it finds the checkout itself.
   step mutation "$ROOT" "cgs mutation"
   # A failed step above does not count: the next start tries again.
-  [[ -n "$failed" ]] || echo "$main" >"$LAST"
+  [[ -n "$failed" ]] || echo "$reported" >"$LAST"
 fi
 
 step update "$ROOT" "cgs update"

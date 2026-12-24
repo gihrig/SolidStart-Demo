@@ -11,7 +11,7 @@
 //   reports/summary.js               the data of the page
 //   reports/index.html               a copy of scripts/report-summary.html
 //
-// To add a report, add one entry to REPORTS. Test: scripts/report-summary.test.mjs
+// To add a report, add one entry to REPORTS, and a step that records it. Test: scripts/report-summary.test.mjs
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -246,8 +246,10 @@ function readResults() {
 
 /** A reader never sees half a file. */
 function writeWhole(path, text) {
-	writeFileSync(`${path}.tmp`, text);
-	renameSync(`${path}.tmp`, path);
+	// Two steps can record a stopped run at the same time.
+	const part = `${path}.${process.pid}.tmp`;
+	writeFileSync(part, text);
+	renameSync(part, path);
 }
 
 const [step, result, commit, seconds] = process.argv.slice(2);

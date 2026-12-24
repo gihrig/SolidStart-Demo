@@ -168,6 +168,7 @@ start_slow
 kill -TERM "$PID"
 if wait "$PID"; then fail "a stopped run passed"; fi
 grep -q 'slow job finished' "$STUB_LOG" && fail "the stopped run waited for its tools"
+check_last_report
 check_unchanged
 run
 [[ "$RC" -eq 0 ]] || fail "the next run cannot start: a tool of the stopped run still holds the lock"
