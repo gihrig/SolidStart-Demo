@@ -1,6 +1,6 @@
 # cargo-audit configuration — back-end RustSec gate (#139, ADR-0022, spec #137).
 #
-# `cgs audit` (backend/Scripts.toml) and the CI `cargo-audit` job both run
+# `cgs audit` (backend/Scripts.toml) and the CI job `Security` both run
 # `cargo audit --deny warnings`, so this file is the single accepted-risk
 # ignore-list. `--deny warnings` fails the build on ANY advisory, including the
 # RustSec-only signals grype does not carry: unmaintained / unsound / yanked.

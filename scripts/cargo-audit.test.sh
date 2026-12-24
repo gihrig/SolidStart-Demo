@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Test for the back-end RustSec gate (cargo-audit, #139, ADR-0022 / spec #137).
-# Proves the four properties the CI `cargo-audit` job depends on:
+# Proves the four properties the `audit-be` check depends on:
 #   1. Advisory    — a known vulnerability makes the scan fail (exit non-zero).
 #   2. Clean       — a lockfile with no advisory makes the scan pass (exit 0).
 #   3. RustSec-only — `--deny warnings` also fails on an "unmaintained" advisory,

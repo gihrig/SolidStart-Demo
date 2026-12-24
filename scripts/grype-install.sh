@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Single grype pin for CI (ADR-0022, #225). ci.yml's grype-scan job calls this,
+# Single grype pin for CI (ADR-0022, #225). ci.yml's Security job calls this,
 # so a grype upgrade changes this file only. It installs the pinned GitHub
 # release to /usr/local/bin and verifies the tarball's sha256 BEFORE running it,
 # rather than piping the mutable get.anchore.io/grype installer straight to `sh`.

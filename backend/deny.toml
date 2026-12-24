@@ -1,6 +1,6 @@
 # cargo-deny dependency policy — back-end (#140, ADR-0022 / spec #137, T4).
 #
-# `cgs deny` (backend/Scripts.toml) and the CI `cargo-deny` job both run
+# `cgs deny` (backend/Scripts.toml) and the CI job `Security` both run
 # `cargo deny check licenses bans sources` from backend/. This file is that
 # policy. Keep the checked list in step with the recipe if either changes.
 #

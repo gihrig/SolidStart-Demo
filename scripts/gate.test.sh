@@ -4,7 +4,8 @@
 #   1. All    — each check runs, also after a failure, and the failure fails the
 #               gate and shows its output.
 #   2. Fast   — `fast` runs only the fast checks.
-#   3. Named  — a named check runs alone; an unknown name fails.
+#   3. Named  — only the named checks run, also after a failure, and the failure
+#               fails the gate; an unknown name fails.
 #   4. Clean  — passing checks pass.
 #   5. CI     — ci.yml runs each check that is not `local`, and no `local` one.
 #
@@ -46,12 +47,14 @@ run_gate "$BAD" fast
 [[ "$RC" -eq 0 && "$RAN" == "one " ]] || fail "'fast' ran the wrong checks"
 echo "  ok — only the fast check runs"
 
-echo "3/5 named: a named check must run alone, and an unknown name must fail"
+echo "3/5 named: only the named checks must run, and an unknown name must fail"
 run_gate "$BAD" three
 [[ "$RC" -eq 0 && "$RAN" == "three " ]] || fail "a named check did not run alone"
+run_gate "$BAD" two one
+[[ "$RC" -ne 0 && "$RAN" == "two one " && "$REPORT" == *"failed: two"* ]] || fail "a failed check hid the next one"
 run_gate "$BAD" one typo
 [[ "$RC" -ne 0 && "$RAN" == "" ]] || fail "an unknown name passed"
-echo "  ok — a named check runs alone, an unknown name fails"
+echo "  ok — only the named checks run, also after a failure; an unknown name fails"
 
 echo "4/5 clean: passing checks must pass"
 run_gate "one fast echo one >>$TMP/ran"
