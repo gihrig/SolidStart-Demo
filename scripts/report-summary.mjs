@@ -9,9 +9,11 @@
 // Output:
 //   reports/scheduled/results.json   the last pass and the last failure of each step
 //   reports/summary.js               the data of the page
+//   reports/reports.db               one row for each number (scripts/report-history.mjs)
 //   reports/index.html               a copy of scripts/report-summary.html
 //
 // To add a report, add one entry to REPORTS, and a step that records it. Test: scripts/report-summary.test.mjs
+import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -236,6 +238,30 @@ function card({ id, title, step, links, read: readReport }, { main, steps }) {
 	return result;
 }
 
+/**
+ * Adds the results of this run to the database. Returns the earlier values of each
+ * number, or the reason why there are none. In its own process with a time limit: a
+ * damaged file can crash the database library, or stop it forever. `--no-install`:
+ * without it, Bun downloads a missing package and ignores the pinned version.
+ */
+function saveHistory(rows) {
+	const { status, signal, stdout, stderr } = spawnSync(
+		process.execPath,
+		["--no-install", join(SCRIPTS, "report-history.mjs"), join(DIR, "reports.db")],
+		{ input: JSON.stringify(rows), encoding: "utf8", timeout: 10_000, killSignal: "SIGKILL" },
+	);
+	if (status === 0) return { history: JSON.parse(stdout) };
+	console.error(`report-summary: no history (exit ${status ?? signal}): ${stderr}`);
+	return { historyError: "the database reports/reports.db or its package is missing or damaged." };
+}
+
+/** The rows of one card: one for each number, or one row without a number. */
+function historyRows({ id, metrics }) {
+	const row = { run_at: run.finished, commit_sha: commit, report: id, result: result === "ok" ? "passed" : "failed" };
+	if (result === "failed" || metrics.length === 0) return [{ ...row, metric: null, value: null }];
+	return metrics.map(({ name, value }) => ({ ...row, metric: name, value }));
+}
+
 function readResults() {
 	try {
 		return JSON.parse(readFileSync(RESULTS, "utf8"));
@@ -272,6 +298,16 @@ results.main = commit;
 results.steps[step] = result === "ok" ? { passed: run } : { ...results.steps[step], failure: run };
 writeWhole(RESULTS, `${JSON.stringify(results, null, "\t")}\n`);
 
-const summary = { main: commit, updated: run.finished, reports: REPORTS.map((report) => card(report, results)) };
+const reports = REPORTS.map((report) => card(report, results));
+const ofStep = reports.filter((_, index) => REPORTS[index].step === step);
+const { history, historyError } = saveHistory(ofStep.flatMap(historyRows));
+for (const { id, metrics } of reports) {
+	for (const number of metrics) {
+		const values = history?.[id]?.[number.name];
+		// If a run could not save its rows, the values do not end with this number.
+		if (values?.at(-1) === number.value) number.history = values;
+	}
+}
+const summary = { main: commit, updated: run.finished, historyError, reports };
 writeWhole(join(DIR, "summary.js"), `window.reportSummary = ${JSON.stringify(summary, null, "\t")};\n`);
 copyFileSync(join(SCRIPTS, "report-summary.html"), join(DIR, "index.html"));

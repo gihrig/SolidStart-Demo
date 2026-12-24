@@ -164,7 +164,7 @@ else
   exec 8>&-
   reported="$main"
   # From the working tree: it finds the checkout itself.
-  step mutation "$ROOT" "cgs mutation"
+  step mutation "$ROOT" "MUTATION_NO_RECORD=1 cgs mutation"
   # A failed step above does not count: the next start tries again.
   [[ -n "$failed" ]] || echo "$reported" >"$LAST"
 fi

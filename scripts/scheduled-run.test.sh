@@ -102,8 +102,12 @@ for name in mutation geiger-report fallow-report update-pr; do
 name="$(basename "$0" .sh)${1:+-$1}"
 echo "$name $(cat "$(dirname "$0")/../marker")" >>"$HOME/ran"
 echo "report of $name"
-# As the real one, the mutation run gets the newest main.
-[[ "$name" != mutation ]] || "$(dirname "$0")/main-checkout.sh" >/dev/null
+# As the real one, the mutation run gets the newest main. It must not record its
+# result, because the scheduled run does: two records give two history rows.
+if [[ "$name" == mutation ]]; then
+  "$(dirname "$0")/main-checkout.sh" >/dev/null
+  [[ -n "${MUTATION_NO_RECORD:-}" ]] || echo "second-record" >>"$HOME/ran"
+fi
 if [[ "$name" == geiger-report && -e "$HOME/move-main" ]]; then
   git -C "$(git remote get-url origin)" -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved
 fi

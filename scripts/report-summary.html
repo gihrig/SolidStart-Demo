@@ -32,6 +32,8 @@
       .metrics dt { color: #94a3b8; font-size: .8125rem; }
       .metrics dd { font-size: 1.25rem; }
       .metrics div:first-child dd { font-size: 2rem; line-height: 1.2; }
+      .metrics .change { color: #94a3b8; font-size: .75rem; line-height: 1.4; }
+      .metrics svg { display: block; width: 6rem; height: 1.5rem; margin-top: .25rem; fill: none; stroke: #a5b4fc; stroke-width: 1.5; }
       .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: auto; }
       .failure { color: #fca5a5; }
     </style>
@@ -61,12 +63,34 @@
         node.href = href;
         return node;
       }
+      // `values` is oldest first and ends with the current value.
+      function trend(values) {
+        const low = Math.min(...values);
+        const range = Math.max(...values) - low || 1;
+        const points = values.map((value, index) => `${(index / (values.length - 1)) * 94 + 1},${22 - ((value - low) / range) * 20}`);
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 96 24");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", `Trend: ${values.join(", ")}`);
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        line.setAttribute("points", points.join(" "));
+        svg.append(line);
+        return svg;
+      }
+      function number({ name, value, unit, history = [] }) {
+        const node = element("dd", "", element("span", "", value.toLocaleString() + unit));
+        if (history.length > 1) {
+          const change = Math.round((value - history.at(-2)) * 10) / 10;
+          const text = change === 0 ? "no change" : `${change > 0 ? "+" : ""}${change.toLocaleString()} since the last run`;
+          node.append(element("div", "change", text), trend(history));
+        }
+        return element("div", "", element("dt", "", name), node);
+      }
       function card(report) {
         const pill = element("span", `pill ${report.status}`, report.status);
         const node = element("article", "", element("div", "head", element("h2", "", report.title), pill));
         if (report.metrics.length > 0) {
-          node.append(element("dl", "metrics", ...report.metrics.map((metric) =>
-            element("div", "", element("dt", "", metric.name), element("dd", "", metric.value.toLocaleString() + metric.unit)))));
+          node.append(element("dl", "metrics", ...report.metrics.map(number)));
         }
         if (report.text) node.append(element("p", "", report.text));
         if (report.commit) {
@@ -86,8 +110,9 @@
       script.src = `summary.js?t=${Date.now()}`;
       script.onerror = () => { intro.textContent = "No summary.js. Run `cgs scheduled` first."; };
       script.onload = () => {
-        const { main, updated, reports } = window.reportSummary;
+        const { main, updated, historyError, reports } = window.reportSummary;
         intro.replaceChildren(`main ${main.slice(0, 7)} · last update `, time(updated));
+        if (historyError) intro.after(element("p", "intro mono", `No history: ${historyError}`));
         document.getElementById("cards").replaceChildren(...reports.map(card));
       };
       document.head.append(script);

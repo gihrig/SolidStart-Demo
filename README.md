@@ -8,6 +8,12 @@ A SolidJS front-end (`frontend/`) and a Rust/Axum back-end
 - Back-end guide: [`backend/README.md`](backend/README.md).
 - Command surface: run `cgs` at the repo root for the cross-cutting recipes.
 
+The page also shows the change of each number since the last run, and its trend. The
+values are in `reports/reports.db`, a local Turso database that `sqlite3` can also
+read. `reports/` is git-ignored, so `git clean -fdx` deletes this history. If the
+database is damaged, the page says so and still shows the current results. To start
+a new history, delete `reports/reports.db` and `reports/reports.db-wal`.
+
 ## The gate
 
 `cgs gate` runs every check that CI requires, plus `audit:fe` and `test:e2e`. It

@@ -3,16 +3,18 @@
 //   1. The summary holds the main numbers, the commit and the time of each report.
 //   2. A failed step keeps the last good numbers. A missing or old report is marked.
 //   3. A damaged report or results file does not hide the other reports.
-//   4. The page opens from file:// in Chromium, Firefox and WebKit. It shows new
+//   4. Each run adds rows to the database, and keeps the earlier ones. Without the
+//      database, or with a damaged one, the page still shows the current results.
+//   5. The page opens from file:// in Chromium, Firefox and WebKit. It shows new
 //      data after a reload, makes no network request, shows HTML in a report as
 //      text, and each link opens.
 //
-// The script runs in a temporary folder. Needs bun, `bun install` in frontend/
+// The script runs in a temporary folder. Needs bun, sqlite3, `bun install` in frontend/
 // and the Playwright browsers. Local only, like the page.
 //   node scripts/report-summary.test.mjs
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -35,13 +37,18 @@ const write = (path, text) => {
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, text);
 };
+let summary;
 /** Records one step, as scheduled-run.sh does, and returns the cards by id. */
 const record = (step, result, commit = A, seconds = 12) => {
 	execFileSync("bun", [join(TMP, "scripts/report-summary.mjs"), step, result, commit, String(seconds)]);
 	const window = {};
 	new Function("window", readFileSync(join(REPORTS, "summary.js"), "utf8"))(window);
+	summary = window.reportSummary;
 	return Object.fromEntries(window.reportSummary.reports.map((card) => [card.id, card]));
 };
+const DB = join(REPORTS, "reports.db");
+/** Reads the database with another tool. */
+const sql = (query) => execFileSync("sqlite3", [DB, query], { encoding: "utf8" }).trim().split("\n");
 const numbers = (card) => Object.fromEntries(card.metrics.map((m) => [m.name, m.value]));
 
 const gate = (ok, failed = 0) =>
@@ -51,8 +58,11 @@ const gate = (ok, failed = 0) =>
 beforeEach(() => {
 	rmSync(TMP, { recursive: true });
 	mkdirSync(TMP);
-	for (const name of ["report-summary.mjs", "report-summary.html"])
+	for (const name of ["report-summary.mjs", "report-summary.html", "report-history.mjs"])
 		cpSync(join(SCRIPTS, name), join(TMP, "scripts", name));
+	mkdirSync(join(TMP, "frontend"));
+	writeFileSync(join(TMP, "frontend/package.json"), "{}");
+	symlinkSync(join(SCRIPTS, "../frontend/node_modules"), join(TMP, "frontend/node_modules"));
 
 	write("scheduled/gate.txt", gate(35));
 	write("playwright-report/index.html", "<h1>e2e</h1>");
@@ -203,6 +213,61 @@ test("a report without its number, or a damaged results file, does not hide the 
 	assert.equal(record("gate", "ok").gate.status, "passed");
 });
 
+test("each run adds rows to the database, and the card has the earlier values", () => {
+	const first = record("gate", "ok", A).gate;
+	assert.deepEqual(first.metrics[0].history, [35]);
+	record("gate", "failed", B);
+	write("scheduled/gate.txt", gate(36));
+	const { gate: card } = record("gate", "ok", B);
+	// A failure has no number, so it is not in the trend.
+	assert.deepEqual(card.metrics[0].history, [35, 36]);
+	assert.equal(summary.historyError, undefined);
+	assert.deepEqual(sql("SELECT commit_sha, report, result, metric, value FROM results ORDER BY id"), [
+		`${A}|gate|passed|checks passed|35.0`,
+		`${B}|gate|failed||`,
+		`${B}|gate|passed|checks passed|36.0`,
+	]);
+	assert.deepEqual(sql("PRAGMA integrity_check"), ["ok"]);
+});
+
+test("one step adds a row for each number of each of its reports", () => {
+	record("mutation", "ok");
+	assert.deepEqual(sql("SELECT report, metric, value FROM results ORDER BY id"), [
+		"stryker|score|83.5",
+		"stryker|survived|391.0",
+		"cargo-mutants|score|72.7",
+		"cargo-mutants|missed|108.0",
+	]);
+	// A report without a number still has a row.
+	record("update", "ok");
+	assert.deepEqual(sql("SELECT result, metric FROM results WHERE report = 'update'"), ["passed|"]);
+});
+
+test("without a usable database, the page still has the current results", () => {
+	const damage = {
+		"not a database": () => writeFileSync(DB, "garbage"),
+		// These two crash or stop the database library.
+		"a damaged page": () => {
+			const bytes = readFileSync(DB);
+			writeFileSync(DB, bytes.fill("X", 4096, 4128));
+		},
+		"half a file": () => truncateSync(DB, 6000),
+		"no package": () => rmSync(join(TMP, "frontend/node_modules")),
+	};
+	for (const [name, apply] of Object.entries(damage)) {
+		rmSync(DB, { force: true });
+		record("mutation", "ok");
+		// sqlite3 moves the rows from the `-wal` file into the database.
+		sql("PRAGMA wal_checkpoint(TRUNCATE)");
+		apply();
+		const { stryker } = record("mutation", "ok");
+		assert.equal(stryker.status, "passed", name);
+		assert.deepEqual(numbers(stryker), { score: 83.5, survived: 391 }, name);
+		assert.equal(stryker.metrics[0].history, undefined, name);
+		assert.ok(summary.historyError, name);
+	}
+});
+
 test("wrong arguments fail", () => {
 	assert.throws(() => execFileSync("bun", [join(TMP, "scripts/report-summary.mjs"), "nope", "ok", A, "1"], { stdio: "pipe" }));
 });
@@ -242,7 +307,19 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await page.reload();
 			await gateCard.getByText("36", { exact: true }).waitFor();
 			await gateCard.getByText("old", { exact: true }).waitFor();
+			await gateCard.getByText("+1 since the last run").waitFor();
+			await gateCard.getByRole("img", { name: "Trend: 35, 36" }).waitFor();
+			await card("Unsafe code").getByText("26,322").waitFor();
 			await card("Lighthouse").getByText("failed", { exact: true }).waitFor();
+
+			// The page names a database fault, and still shows the results.
+			rmSync(DB);
+			writeFileSync(DB, "garbage");
+			record("gate", "ok");
+			await page.reload();
+			await page.getByText(/^No history: /).waitFor();
+			await gateCard.getByText("36", { exact: true }).waitFor();
+			assert.equal(await page.getByText("since the last run").count(), 0);
 
 			assert.deepEqual(errors, []);
 			assert.deepEqual(requests.filter((request) => !request.startsWith("file:")), []);

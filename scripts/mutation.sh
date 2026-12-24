@@ -45,8 +45,9 @@ cargo nextest --version >/dev/null 2>&1 || die "cargo-nextest not found."
   die "needs cargo-mutants $CARGO_MUTANTS_VERSION: cargo install cargo-mutants --version =$CARGO_MUTANTS_VERSION --locked"
 
 remove_containers() { "$ROOT/scripts/test-postgres.sh" remove "$LABEL"; }
-# Updates the report page. $1 = ok or failed.
-record() { bun "$ROOT/scripts/report-summary.mjs" mutation "$1" "$(git -C "$CHECKOUT" rev-parse origin/main)" "$SECONDS"; }
+# Updates the report page. $1 = ok or failed. `cgs scheduled` sets
+# MUTATION_NO_RECORD, because it records each step itself.
+record() { [[ -n "${MUTATION_NO_RECORD:-}" ]] || bun "$ROOT/scripts/report-summary.mjs" mutation "$1" "$(git -C "$CHECKOUT" rev-parse origin/main)" "$SECONDS"; }
 tools_pid=""
 CHECKOUT=""
 passed=""

@@ -16,7 +16,8 @@
 	//   TypeScript (`vp check`) still checks imports through the alias.
 	// - `concurrently`: the root `cgs dev` and `cgs start` recipes run
 	//   `vpx concurrently` from `frontend/`, which uses this pinned copy.
-	"ignoreDependencies": ["~backend-bindings", "concurrently"],
+	// - `@tursodatabase/database`: `scripts/report-history.mjs` at the repo root loads it.
+	"ignoreDependencies": ["~backend-bindings", "concurrently", "@tursodatabase/database"],
 	"rules": {
 		// The repo exports `<Component>Props` types by convention
 		// (frontend/.claude/CLAUDE.md), so unused type exports are expected.
