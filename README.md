@@ -156,8 +156,20 @@ Six surfaces run the scans. Each surface has a clear job.
 5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
    and `grype`. A newly disclosed advisory can trip an unchanged lockfile,
    so these two gates run daily; every other check runs only on a PR or a push.
-6. **Local schedule.** `cgs scheduled` runs `cgs mutation` and the three reports
-   on `main`, only if `main` changed since the last run that passed. It then runs
-   `cgs update` each time. Start it after the backup. It needs no arguments and no
-   environment, but it needs Docker and the network.
+6. **Local schedule.** `cgs scheduled` runs the three reports, the full gate, both
+   coverage reports, Lighthouse and `cgs mutation` on `main`, only if `main`
+   changed since the last run that passed. It then runs `cgs update` each time.
+   Start it after the backup. It needs no arguments and no environment, but it
+   needs Docker, the network, Brave Browser, and free ports 3000, 3443 and 8080.
    `reports/scheduled/summary.txt` names each failed step.
+
+## The report page
+
+Open `reports/index.html` in a browser. It shows the last good result of each
+report, its commit, its finish time and a link to the full report. It marks a
+failed, missing or old report. "Old" means that the report is not from the newest
+`main` that a run read. The page needs no server and makes no network request.
+
+`cgs scheduled` and `cgs mutation` update the page. `cgs gate` by hand does not,
+because it reads the working tree. To see new data, reload the page. To add a
+report, add one entry to `REPORTS` in `scripts/report-summary.mjs`.

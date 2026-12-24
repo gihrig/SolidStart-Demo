@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  The local report page (#475, ADR-0035). scripts/report-summary.mjs copies it to
+  reports/index.html and writes its data to reports/summary.js. Open the copy, not
+  this file. It needs no server and loads nothing from the network.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reports — SolidStart Demo</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; margin: 0; }
+      body { background: #020617; color: #f1f5f9; font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      main { max-width: 64rem; margin: 0 auto; padding: 3rem 1.5rem; }
+      h1, h2 { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-weight: 400; }
+      h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -.025em; }
+      h2 { font-size: 1.5rem; line-height: 1.3; }
+      a { color: #a5b4fc; }
+      a:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+      .mono { font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #94a3b8; overflow-wrap: anywhere; }
+      .intro { color: #94a3b8; margin: 1rem 0 2.5rem; }
+      #cards { display: grid; gap: 1.5rem; }
+      article { min-width: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; background: #0f172a; border: 1px solid #1e293b; border-radius: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 44px -24px rgba(0,0,0,.8); }
+      .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+      .pill { padding: .25rem .625rem; border: 1px solid; border-radius: 999px; font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.3); color: #fcd34d; }
+      .pill.passed { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.3); color: #6ee7b7; }
+      .pill.failed { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.3); color: #fca5a5; }
+      .metrics { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; }
+      .metrics div { display: flex; flex-direction: column-reverse; }
+      .metrics dt { color: #94a3b8; font-size: .8125rem; }
+      .metrics dd { font-size: 1.25rem; }
+      .metrics div:first-child dd { font-size: 2rem; line-height: 1.2; }
+      .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: auto; }
+      .failure { color: #fca5a5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Reports</h1>
+      <p class="intro mono" id="intro">Loading summary.js</p>
+      <section id="cards" aria-label="Reports"></section>
+    </main>
+    <noscript>This page needs JavaScript.</noscript>
+    <script>
+      // Text from a report can contain HTML, so each value goes in as text.
+      function element(tag, className, ...children) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.append(...children);
+        return node;
+      }
+      function time(iso) {
+        const node = element("time", "", new Date(iso).toLocaleString());
+        node.dateTime = iso;
+        return node;
+      }
+      function link({ name, href }) {
+        const node = element("a", "", name);
+        node.href = href;
+        return node;
+      }
+      function card(report) {
+        const pill = element("span", `pill ${report.status}`, report.status);
+        const node = element("article", "", element("div", "head", element("h2", "", report.title), pill));
+        if (report.metrics.length > 0) {
+          node.append(element("dl", "metrics", ...report.metrics.map((metric) =>
+            element("div", "", element("dt", "", metric.name), element("dd", "", metric.value.toLocaleString() + metric.unit)))));
+        }
+        if (report.text) node.append(element("p", "", report.text));
+        if (report.commit) {
+          node.append(element("p", "mono", `${report.commit.slice(0, 7)} · `, time(report.finished), ` · ${report.seconds} s`));
+        }
+        if (report.failure) {
+          node.append(element("p", "mono failure", `Failed on ${report.failure.commit.slice(0, 7)} · `, time(report.failure.finished),
+            report.commit ? ". The numbers above are from the last good run." : "."));
+        }
+        if (report.links.length > 0) node.append(element("p", "links", ...report.links.map(link)));
+        return node;
+      }
+
+      const intro = document.getElementById("intro");
+      const script = document.createElement("script");
+      // WebKit keeps an old copy without a new `?t=`.
+      script.src = `summary.js?t=${Date.now()}`;
+      script.onerror = () => { intro.textContent = "No summary.js. Run `cgs scheduled` first."; };
+      script.onload = () => {
+        const { main, updated, reports } = window.reportSummary;
+        intro.replaceChildren(`main ${main.slice(0, 7)} · last update `, time(updated));
+        document.getElementById("cards").replaceChildren(...reports.map(card));
+      };
+      document.head.append(script);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,261 @@
+// Test for the report summary (#475, ADR-0035). Proves the properties that
+// `reports/index.html` depends on:
+//   1. The summary holds the main numbers, the commit and the time of each report.
+//   2. A failed step keeps the last good numbers. A missing or old report is marked.
+//   3. A damaged report or results file does not hide the other reports.
+//   4. The page opens from file:// in Chromium, Firefox and WebKit. It shows new
+//      data after a reload, makes no network request, shows HTML in a report as
+//      text, and each link opens.
+//
+// The script runs in a temporary folder. Needs bun, `bun install` in frontend/
+// and the Playwright browsers. Local only, like the page.
+//   node scripts/report-summary.test.mjs
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, beforeEach, test } from "node:test";
+import { pathToFileURL } from "node:url";
+
+const SCRIPTS = import.meta.dirname;
+const require = createRequire(join(SCRIPTS, "../frontend/package.json"));
+const playwright = require("@playwright/test");
+
+const TMP = mkdtempSync(join(tmpdir(), "report-summary-"));
+const REPORTS = join(TMP, "reports");
+after(() => rmSync(TMP, { recursive: true }));
+
+const A = "a".repeat(40);
+const B = "b".repeat(40);
+
+const write = (path, text) => {
+	const file = join(REPORTS, path);
+	mkdirSync(dirname(file), { recursive: true });
+	writeFileSync(file, text);
+};
+/** Records one step, as scheduled-run.sh does, and returns the cards by id. */
+const record = (step, result, commit = A) => {
+	execFileSync("bun", [join(TMP, "scripts/report-summary.mjs"), step, result, commit, "12"]);
+	const window = {};
+	new Function("window", readFileSync(join(REPORTS, "summary.js"), "utf8"))(window);
+	return Object.fromEntries(window.reportSummary.reports.map((card) => [card.id, card]));
+};
+const numbers = (card) => Object.fromEntries(card.metrics.map((m) => [m.name, m.value]));
+
+const gate = (ok, failed = 0) =>
+	"gate: some-check          3 s  ok\n".repeat(ok) +
+	"gate: bad-check           3 s  FAILED (exit 1)\n".repeat(failed);
+
+beforeEach(() => {
+	rmSync(TMP, { recursive: true });
+	mkdirSync(TMP);
+	for (const name of ["report-summary.mjs", "report-summary.html"])
+		cpSync(join(SCRIPTS, name), join(TMP, "scripts", name));
+
+	write("scheduled/gate.txt", gate(35));
+	write("playwright-report/index.html", "<h1>e2e</h1>");
+	write("coverage/index.html", "<h1>front-end coverage</h1>");
+	write(
+		"coverage/clover.xml",
+		`<coverage><project><metrics statements="200" coveredstatements="197" conditionals="50" coveredconditionals="40" methods="10" coveredmethods="9"/><metrics statements="1" coveredstatements="0"/></project></coverage>`,
+	);
+	write("coverage-backend/index.html", "<h1>back-end coverage</h1>");
+	write(
+		"coverage-backend/summary.json",
+		`{"data":[{"totals":{"lines":{"percent":81.25},"functions":{"percent":70},"regions":{"percent":66.666}}}]}`,
+	);
+	write(
+		"lighthouse/lighthouse-report.html",
+		`<h1>lighthouse</h1><script>window.__LIGHTHOUSE_JSON__ = {"note":"}; \\u003c/script>","categories":{"performance":{"score":0.98},"accessibility":{"score":1},"best-practices":{"score":0.96},"seo":{"score":0.9}}};</script>`,
+	);
+	write("mutation/stryker/index.html", "<h1>stryker</h1>");
+	write(
+		"mutation/summary.md",
+		"## Stryker mutation score (front-end, `src`)\n\n**Score: 83.5%** — report-only\n\n| Survived | 391 |\n\n" +
+			"## cargo-mutants mutation score (back-end)\n\n**Score: 72.7%** — report-only\n\n| missed | 108 |\n",
+	);
+	write(
+		"scheduled/geiger.txt",
+		"0/0        17/17        1/1    0/0     0/0      !  tracing 0.1.45\n\n331/1278   26322/53950  735/1091 85/92   1039/1822\n",
+	);
+	write(
+		"scheduled/fallow-fe.txt",
+		"## Fallow codebase report\n\n> **4 issues** found\n\n## Fallow health report\n\n> **No functions exceed complexity thresholds**\n\n**9** files\n\n" +
+			"## Fallow duplication report\n\nFound **1 clone groups** (2 instances) in 2 files.\n",
+	);
+	write(
+		"scheduled/fallow-be.txt",
+		"cargo fallow check: 7 members, 8 targets\n1 issue\n\n== deps ==\n\n## cargo-fallow: complexity\n" +
+			"  src/a.rs:99 handle_socket cyclomatic 17 cognitive 29 (high, 100 lines)\n  src/b.rs:9 other cyclomatic 30 cognitive 2 (high, 10 lines)\n",
+	);
+	write("scheduled/update.txt", "update: main is aaaaaaa. Checkout: /x\nupdate: no new versions.\n");
+});
+
+const STEPS = [
+	"gate",
+	"cover-fe",
+	"cover-be",
+	"lighthouse",
+	"mutation",
+	"geiger",
+	"fallow-fe",
+	"fallow-be",
+	"update",
+];
+const recordAll = (commit = A) => STEPS.map((step) => record(step, "ok", commit)).at(-1);
+
+test("each report has its result, numbers, commit, time and link", () => {
+	const cards = recordAll();
+	for (const card of Object.values(cards)) {
+		assert.equal(card.status, "passed", card.id);
+		assert.equal(card.commit, A, card.id);
+		assert.equal(card.seconds, 12, card.id);
+		assert.ok(Math.abs(Date.now() - Date.parse(card.finished)) < 60_000, card.id);
+		assert.ok(card.links.length > 0, card.id);
+	}
+	assert.deepEqual(numbers(cards.gate), { "checks passed": 35 });
+	assert.deepEqual(numbers(cards["cover-fe"]), { statements: 98.5, branches: 80, functions: 90 });
+	assert.deepEqual(numbers(cards["cover-be"]), { lines: 81.3, functions: 70, regions: 66.7 });
+	assert.deepEqual(numbers(cards.lighthouse), {
+		performance: 98,
+		accessibility: 100,
+		"best practices": 96,
+		SEO: 90,
+	});
+	assert.deepEqual(numbers(cards.stryker), { score: 83.5, survived: 391 });
+	assert.deepEqual(numbers(cards["cargo-mutants"]), { score: 72.7, missed: 108 });
+	assert.deepEqual(numbers(cards.geiger), {
+		"unsafe expressions used": 26322,
+		"unsafe functions used": 331,
+	});
+	assert.deepEqual(numbers(cards["fallow-fe"]), {
+		"dead-code issues": 4,
+		"complex functions": 0,
+		"clone groups": 1,
+	});
+	assert.deepEqual(numbers(cards["fallow-be"]), { "dependency issues": 1, "complex functions": 2 });
+	assert.equal(cards.update.text, "no new versions.");
+});
+
+test("a clean back-end fallow report gives zeros", () => {
+	write("scheduled/fallow-be.txt", "cargo fallow check: 1 member\nNo issues found\n\nNo function is over a limit\n");
+	assert.deepEqual(numbers(record("fallow-be", "ok")["fallow-be"]), {
+		"dependency issues": 0,
+		"complex functions": 0,
+	});
+});
+
+test("an opened update PR is the text and a link", () => {
+	const url = "https://github.com/gihrig/SolidStart-Demo/pull/474";
+	write("scheduled/update.txt", `update: main is aaaaaaa. Checkout: /x\ngate: e2e 52 s  ok\n${url}\n`);
+	const { update } = record("update", "ok");
+	assert.match(update.text, /opened a PR/i);
+	assert.ok(update.links.some((link) => link.href === url));
+});
+
+test("a failed step keeps the last good numbers and commit, and links its log", () => {
+	recordAll();
+	write("scheduled/gate.log", gate(34, 1));
+	const { gate: card } = record("gate", "failed", B);
+	assert.equal(card.status, "failed");
+	assert.equal(card.failure.commit, B);
+	assert.equal(card.commit, A);
+	assert.deepEqual(numbers(card), { "checks passed": 35 });
+	assert.ok(card.links.some((link) => link.href === "scheduled/gate.log"));
+	// The log of an earlier run is not the log of this failure.
+	const hourAgo = Date.now() / 1000 - 3600;
+	utimesSync(join(REPORTS, "scheduled/gate.log"), hourAgo, hourAgo);
+	const later = record("gate", "failed", B).gate;
+	assert.ok(!later.links.some((link) => link.href === "scheduled/gate.log"));
+	assert.equal(record("gate", "ok", B).gate.status, "passed");
+});
+
+test("a report that never ran, or whose file is gone, is missing", () => {
+	const cards = record("gate", "ok");
+	assert.equal(cards.lighthouse.status, "missing");
+	assert.deepEqual(cards.lighthouse.links, []);
+	recordAll();
+	rmSync(join(REPORTS, "lighthouse"), { recursive: true });
+	assert.equal(record("gate", "ok").lighthouse.status, "missing");
+});
+
+test("a report of an earlier main is old", () => {
+	recordAll();
+	const cards = record("mutation", "ok", B);
+	assert.equal(cards.stryker.status, "passed");
+	assert.equal(cards.gate.status, "old");
+});
+
+test("a report without its number, or a damaged results file, does not hide the others", () => {
+	recordAll();
+	write("coverage-backend/summary.json", "{");
+	const cards = record("gate", "ok");
+	assert.equal(cards["cover-be"].status, "no number");
+	assert.deepEqual(numbers(cards.stryker), { score: 83.5, survived: 391 });
+	write("scheduled/results.json", "{");
+	assert.equal(record("gate", "ok").gate.status, "passed");
+});
+
+test("wrong arguments fail", () => {
+	assert.throws(() => execFileSync("bun", [join(TMP, "scripts/report-summary.mjs"), "nope", "ok", A, "1"], { stdio: "pipe" }));
+});
+
+for (const name of ["chromium", "firefox", "webkit"]) {
+	test(`the page works from file:// in ${name}`, async () => {
+		const attack = `<img src=x onerror="document.title='attacked'">`;
+		write("scheduled/update.txt", `update: ${attack}\n`);
+		recordAll();
+		const browser = await playwright[name].launch();
+		try {
+			const context = await browser.newContext();
+			const page = await context.newPage();
+			const requests = [];
+			const errors = [];
+			page.on("request", (request) => requests.push(request.url()));
+			page.on("pageerror", (error) => errors.push(error.message));
+			const url = pathToFileURL(join(REPORTS, "index.html")).href;
+			await page.goto(url);
+			const card = (title) =>
+				page.locator("article", { has: page.getByRole("heading", { name: title }) });
+			const gateCard = card("Full gate");
+			await gateCard.getByText("35", { exact: true }).waitFor();
+			await gateCard.getByText("passed", { exact: true }).waitFor();
+			await gateCard.getByText(A.slice(0, 7)).waitFor();
+			assert.equal(await gateCard.locator("time").count(), 1);
+			assert.equal(await page.locator("article").count(), 10);
+
+			// HTML from a report stays text.
+			await card("Dependency update").getByText(attack).waitFor();
+			assert.equal(await page.locator("img").count(), 0);
+
+			// New data, without a new page.
+			write("scheduled/gate.txt", gate(36));
+			record("gate", "ok");
+			record("lighthouse", "failed", B);
+			await page.reload();
+			await gateCard.getByText("36", { exact: true }).waitFor();
+			await gateCard.getByText("old", { exact: true }).waitFor();
+			await card("Lighthouse").getByText("failed", { exact: true }).waitFor();
+
+			assert.deepEqual(errors, []);
+			assert.deepEqual(requests.filter((request) => !request.startsWith("file:")), []);
+
+			// Each link opens as a page, not as a download.
+			write("scheduled/lighthouse.log", "the log");
+			await page.reload();
+			await gateCard.waitFor();
+			const hrefs = await page.locator("article a").evaluateAll((links) => links.map((a) => a.href));
+			assert.ok(hrefs.length >= 10);
+			for (const href of new Set(hrefs)) {
+				const target = await context.newPage();
+				await target.goto(href);
+				assert.notEqual((await target.locator("body").innerText()).trim(), "", href);
+				await target.close();
+			}
+		} finally {
+			await browser.close();
+		}
+	});
+}

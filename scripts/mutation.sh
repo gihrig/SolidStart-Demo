@@ -14,7 +14,9 @@
 #   lock is on an open file, so it ends with the run, also after a crash.
 #
 # Output, in the git-ignored reports/mutation/: summary.md (the scores),
-# run.log, stryker/index.html, cargo-mutants/shard-*/mutants.out/.
+# run.log, stryker/index.html, cargo-mutants/shard-*/mutants.out/. It then updates
+# the page reports/index.html (#475). A failed run does not change
+# reports/mutation/: its output stays in .checkout/mutation/.
 #
 # macOS only (lockf). Needs Docker, bun, jq, cargo-nextest and cargo-mutants.
 set -euo pipefail
@@ -24,7 +26,8 @@ CARGO_MUTANTS_VERSION="27.1.0"
 BACKEND_JOBS=4
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="$ROOT/reports/mutation"
+REPORT="$ROOT/reports/mutation"
+OUT="$ROOT/.checkout/mutation"
 LABEL="mutation-checkout=$ROOT/.checkout/main"
 
 die() { echo "mutation.sh: $1" >&2; exit 1; }
@@ -58,12 +61,14 @@ trap 'exit 143' TERM
 # A run that got SIGKILL leaves its containers. The lock proves they are stale.
 remove_containers
 
+# Updates the report page. $1 = ok or failed.
+record() { bun "$ROOT/scripts/report-summary.mjs" mutation "$1" "$(git -C "$CHECKOUT" rev-parse HEAD)" "$SECONDS"; }
+
 CHECKOUT="$("$ROOT/scripts/main-checkout.sh")"
-echo "Mutation run on main $(git -C "$CHECKOUT" rev-parse --short HEAD); output: $OUT"
+echo "Mutation run on main $(git -C "$CHECKOUT" rev-parse --short HEAD); output: $REPORT"
 cd "$CHECKOUT/frontend"
 bun install --frozen-lockfile
 
-# Only now: a failed checkout or install keeps the last report.
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -84,4 +89,12 @@ wait "$tools_pid" || rc=$?
 tools_pid=""
 
 "$report" total "$OUT" "$BACKEND_JOBS" || rc=1
-[[ "$rc" -eq 0 ]] || die "a tool failed. See $OUT/run.log."
+if [[ "$rc" -ne 0 ]]; then
+  record failed || true
+  die "a tool failed. See $OUT/run.log and $OUT/summary.md."
+fi
+
+mkdir -p "$ROOT/reports"
+rm -rf "$REPORT"
+mv "$OUT" "$REPORT"
+record ok || die "the report is in $REPORT, but the page reports/index.html is not updated."

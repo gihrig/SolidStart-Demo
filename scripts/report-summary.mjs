@@ -1,0 +1,274 @@
+// The report summary (#475, ADR-0035): records the result of one report step,
+// then writes the data of the local page `reports/index.html`.
+//
+//   bun scripts/report-summary.mjs <step> <ok|failed> <commit> <seconds>
+//
+// scripts/scheduled-run.sh and scripts/mutation.sh call it. It runs no tool: it
+// reads the last good reports in the git-ignored `reports/`.
+//
+// Output:
+//   reports/scheduled/results.json   the last pass and the last failure of each step
+//   reports/summary.js               the data of the page
+//   reports/index.html               a copy of scripts/report-summary.html
+//
+// To add a report, add one entry to REPORTS. Test: scripts/report-summary.test.mjs
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const SCRIPTS = import.meta.dirname;
+const DIR = join(SCRIPTS, "../reports");
+const RESULTS = join(DIR, "scheduled/results.json");
+
+const read = (path) => readFileSync(join(DIR, path), "utf8");
+const round = (value) => Math.round(value * 10) / 10;
+/** The first group of `pattern` as a number. No match throws. */
+const find = (text, pattern) => {
+	const match = pattern.exec(text);
+	if (!match) throw new Error(`no match for ${pattern}`);
+	return Number(match[1]);
+};
+/** The part of a Markdown text from the heading `title` to the next `## `. */
+const section = (text, title) => {
+	const part = text.split(/^## /m).find((candidate) => candidate.startsWith(title));
+	if (part === undefined) throw new Error(`no section "${title}"`);
+	return part;
+};
+const metric = (name, value, unit = "") => {
+	if (!Number.isFinite(value)) throw new Error(`"${name}" is not a number`);
+	return { name, value: round(value), unit };
+};
+
+/**
+ * One entry is one card. `step` is the step that makes the report. The first link
+ * is the full report. `read` returns the numbers, main number first, or a text.
+ */
+const REPORTS = [
+	{
+		id: "gate",
+		title: "Full gate",
+		step: "gate",
+		links: { "Gate log": "scheduled/gate.txt", "End-to-end tests": "playwright-report/index.html" },
+		read: () => ({
+			metrics: [metric("checks passed", read("scheduled/gate.txt").match(/^gate: \S+ +\d+ s {2}ok$/gm)?.length)],
+		}),
+	},
+	{
+		id: "cover-fe",
+		title: "Front-end coverage",
+		step: "cover-fe",
+		links: { "Full report": "coverage/index.html" },
+		read: () => {
+			// The first `metrics` element holds the totals of the project.
+			const totals = /<metrics [^>]*>/.exec(read("coverage/clover.xml"))?.[0] ?? "";
+			const percent = (name) =>
+				(100 * find(totals, new RegExp(` covered${name}="(\\d+)"`))) /
+				find(totals, new RegExp(` ${name}="(\\d+)"`));
+			return {
+				metrics: [
+					metric("statements", percent("statements"), "%"),
+					metric("branches", percent("conditionals"), "%"),
+					metric("functions", percent("methods"), "%"),
+				],
+			};
+		},
+	},
+	{
+		id: "cover-be",
+		title: "Back-end coverage",
+		step: "cover-be",
+		links: { "Full report": "coverage-backend/index.html" },
+		read: () => {
+			const { totals } = JSON.parse(read("coverage-backend/summary.json")).data[0];
+			return {
+				metrics: ["lines", "functions", "regions"].map((name) => metric(name, totals[name].percent, "%")),
+			};
+		},
+	},
+	{
+		id: "lighthouse",
+		title: "Lighthouse",
+		step: "lighthouse",
+		links: { "Full report": "lighthouse/lighthouse-report.html" },
+		read: () => {
+			const json = /__LIGHTHOUSE_JSON__ = (\{.*\});<\/script>/s.exec(read("lighthouse/lighthouse-report.html"));
+			const { categories } = JSON.parse(json[1]);
+			// A category that Lighthouse cannot measure has the score null.
+			const score = (name, id) => metric(name, 100 * (categories[id].score ?? NaN));
+			return {
+				metrics: [
+					score("performance", "performance"),
+					score("accessibility", "accessibility"),
+					score("best practices", "best-practices"),
+					score("SEO", "seo"),
+				],
+			};
+		},
+	},
+	{
+		id: "stryker",
+		title: "Front-end mutation tests",
+		step: "mutation",
+		links: { "Full report": "mutation/stryker/index.html", Summary: "mutation/summary.md" },
+		read: () => {
+			const text = section(read("mutation/summary.md"), "Stryker");
+			return {
+				metrics: [
+					metric("score", find(text, /Score: ([\d.]+)%/), "%"),
+					// Stryker lists only the states that occur.
+					metric("survived", Number(/\| Survived \| (\d+)/.exec(text)?.[1] ?? 0)),
+				],
+			};
+		},
+	},
+	{
+		id: "cargo-mutants",
+		title: "Back-end mutation tests",
+		step: "mutation",
+		links: { Summary: "mutation/summary.md" },
+		read: () => {
+			const text = section(read("mutation/summary.md"), "cargo-mutants");
+			return {
+				metrics: [
+					metric("score", find(text, /Score: ([\d.]+)%/), "%"),
+					metric("missed", find(text, /\| missed \| (\d+)/)),
+				],
+			};
+		},
+	},
+	{
+		id: "geiger",
+		title: "Unsafe code",
+		step: "geiger",
+		links: { "Full report": "scheduled/geiger.txt" },
+		read: () => {
+			// The line of totals has five used/found pairs and no crate name.
+			const totals = /^(\d+)\/\d+ +(\d+)\/\d+(?: +\d+\/\d+){3} *$/m.exec(read("scheduled/geiger.txt"));
+			return {
+				metrics: [
+					metric("unsafe expressions used", Number(totals[2])),
+					metric("unsafe functions used", Number(totals[1])),
+				],
+			};
+		},
+	},
+	{
+		id: "fallow-fe",
+		title: "Front-end dead code",
+		step: "fallow-fe",
+		links: { "Full report": "scheduled/fallow-fe.txt" },
+		read: () => {
+			const text = read("scheduled/fallow-fe.txt");
+			const count = (title, none, some) => {
+				const part = section(text, title);
+				return none.test(part) ? 0 : find(part, some);
+			};
+			return {
+				metrics: [
+					metric("dead-code issues", count("Fallow codebase", /No issues found/, /\*\*(\d+) issues?/)),
+					metric("complex functions", count("Fallow health", /No functions exceed/, /\*\*(\d+) functions? exceed/)),
+					metric("clone groups", count("Fallow duplication", /No code duplication/, /\*\*(\d+) clone groups?/)),
+				],
+			};
+		},
+	},
+	{
+		id: "fallow-be",
+		title: "Back-end dead code",
+		step: "fallow-be",
+		links: { "Full report": "scheduled/fallow-be.txt" },
+		read: () => {
+			const text = read("scheduled/fallow-be.txt");
+			const complex = text.match(/ cyclomatic \d+ cognitive \d+ \(/g)?.length;
+			return {
+				metrics: [
+					metric("dependency issues", /^No issues found/m.test(text) ? 0 : find(text, /^(\d+) issues?$/m)),
+					metric("complex functions", complex ?? (/No function is over a limit/.test(text) ? 0 : NaN)),
+				],
+			};
+		},
+	},
+	{
+		id: "update",
+		title: "Dependency update",
+		step: "update",
+		links: { Log: "scheduled/update.txt" },
+		read: () => {
+			const text = read("scheduled/update.txt");
+			const url = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/m.exec(text)?.[0];
+			if (url) return { text: "Opened a PR.", link: { name: "Pull request", href: url } };
+			const said = text.match(/^update: .*$/gm)?.at(-1);
+			if (!said) throw new Error("no message");
+			return { text: said.slice("update: ".length) };
+		},
+	},
+];
+
+/** The data of one card. */
+function card({ id, title, step, links, read: readReport }, { main, steps }) {
+	const { passed, failure } = steps[step] ?? {};
+	const result = { id, title, metrics: [], links: [], ...passed };
+	const files = Object.entries(links).map(([name, href]) => ({ name, href }));
+	const complete = files.every(({ href }) => existsSync(join(DIR, href)));
+	if (!passed || !complete) {
+		result.status = "missing";
+	} else {
+		result.status = passed.commit === main ? "passed" : "old";
+		result.links = files;
+		try {
+			const { link, ...numbers } = readReport();
+			Object.assign(result, numbers);
+			if (link) result.links.push(link);
+		} catch (error) {
+			console.error(`report-summary: ${id}: ${error.message}`);
+			result.status = "no number";
+		}
+	}
+	if (failure) {
+		result.status = "failed";
+		result.failure = failure;
+		const log = `scheduled/${step}.log`;
+		// A `cgs mutation` by hand writes no such log, so an earlier one is not its log.
+		const started = Date.parse(failure.finished) - 1000 * failure.seconds;
+		const written = statSync(join(DIR, log), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+		if (written >= started) result.links.push({ name: "Log of the failed run", href: log });
+	}
+	return result;
+}
+
+function readResults() {
+	try {
+		return JSON.parse(readFileSync(RESULTS, "utf8"));
+	} catch {
+		// Missing or damaged. The next run of each step fills it again.
+		return { steps: {} };
+	}
+}
+
+/** A reader never sees half a file. */
+function writeWhole(path, text) {
+	writeFileSync(`${path}.tmp`, text);
+	renameSync(`${path}.tmp`, path);
+}
+
+const [step, result, commit, seconds] = process.argv.slice(2);
+if (
+	!REPORTS.some((report) => report.step === step) ||
+	!["ok", "failed"].includes(result) ||
+	!/^[0-9a-f]{40}$/.test(commit) ||
+	!/^\d+$/.test(seconds)
+) {
+	console.error("usage: bun scripts/report-summary.mjs <step> <ok|failed> <commit> <seconds>");
+	process.exit(2);
+}
+
+mkdirSync(join(DIR, "scheduled"), { recursive: true });
+const results = readResults();
+const run = { commit, finished: new Date().toISOString(), seconds: Number(seconds) };
+results.main = commit;
+// A pass clears the failure. A failure keeps the last pass.
+results.steps[step] = result === "ok" ? { passed: run } : { ...results.steps[step], failure: run };
+writeWhole(RESULTS, `${JSON.stringify(results, null, "\t")}\n`);
+
+const summary = { main: commit, updated: run.finished, reports: REPORTS.map((report) => card(report, results)) };
+writeWhole(join(DIR, "summary.js"), `window.reportSummary = ${JSON.stringify(summary, null, "\t")};\n`);
+copyFileSync(join(SCRIPTS, "report-summary.html"), join(DIR, "index.html"));
