@@ -7,7 +7,7 @@
 #      component, so both ecosystems are inventoried.
 #   3. Links — sbom-npm-links.jq links each npm parent only to the version that
 #      yarn.lock resolves, and fails on a package that the SBOM does not hold.
-# The CI `sbom-drift` job runs this alongside `scripts/sbom.sh check`.
+# The CI job `Front-end` runs this alongside `scripts/sbom.sh check`.
 #
 #   scripts/sbom.test.sh
 set -euo pipefail

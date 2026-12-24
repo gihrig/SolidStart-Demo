@@ -7,6 +7,10 @@
 # (#292). To add or change a check, edit that list; the gate-test check fails if
 # this file and the list differ.
 #
+# GitHub rounds each job up to a full minute, so the short checks share three jobs
+# (#445). One gate.sh call runs each check that it names, also after a failure.
+# The last line of the call names the failed ones. Each call must stay on one line.
+#
 # DB backend is Postgres only. The {turso, postgres} DB matrix and the SQLite
 # self-booting e2e (ADR-0010/#74 wording) belong to the Turso DB-swap track,
 # split out of #17 into #79 (seam #80, e2e self-boot #81) and land there — this
@@ -18,9 +22,8 @@ on:
   push:
     branches: [main]
   # Daily security re-scan (#139): a freshly disclosed RustSec advisory can trip
-  # an unchanged Cargo.lock, so the cargo-audit job runs on a schedule too. Only
-  # the security jobs run on this trigger; every other job is guarded with
-  # `if: github.event_name != 'schedule'` so the full CI matrix stays PR/push-only.
+  # an unchanged Cargo.lock. Only grype and cargo-audit run on this trigger; every
+  # other job or step is guarded with `github.event_name != 'schedule'`.
   schedule:
     - cron: "17 6 * * *"
 
@@ -37,16 +40,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # -- Front-end: check (no --fix), test, build. Uses `vp` (not `vpr check`,
-  #    which would --fix in CI) per ADR-0010. Bins come from the local
-  #    vite-plus install after `bun install`.
+  # -- Security (ADR-0022, ADR-0035): grype (#142), cargo-audit (#139),
+  #    cargo-deny (#140), gitleaks and zizmor (#438).
+  #    The daily schedule runs only grype and cargo-audit: their advisory
+  #    databases change while the lockfiles do not.
+  #    grype scans the COMMITTED SBOM. The `sbom` check in the Front-end job
+  #    proves that it matches the lockfiles.
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # gitleaks reads each commit of the PR
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      # PINNED: a new version can change the lint output or the defaults.
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: cargo-audit@0.23.0,cargo-deny@0.22.3
+
+      # The pin (version + sha256) and its rationale live in the script. A failed
+      # install of one scanner does not stop the other scanner.
+      - name: Install grype (pinned release, checksum-verified)
+        if: ${{ !cancelled() }}
+        run: ./scripts/grype-install.sh
+
+      - name: Scan for vulnerabilities (grype, cargo-audit)
+        if: ${{ !cancelled() }}
+        run: ./scripts/gate.sh grype audit-be
+
+      # Runs also after a failed scan. gitleaks scans the tree and each new
+      # commit. GITLEAKS_BASE is the base branch on a PR (parent 1 of GitHub's
+      # merge commit) and the previous main on a push. `audit-fe` itself is not
+      # a CI check; grype gates the same dependencies.
+      - name: Check secrets, workflows and dependency policy; prove each gate
+        if: ${{ !cancelled() && github.event_name != 'schedule' }}
+        env:
+          GITLEAKS_BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: GITLEAKS_RANGE="$GITLEAKS_BASE..HEAD" ./scripts/gate.sh gitleaks zizmor deny vex grype-test vex-test pre-push-test audit-fe-test audit-be-test deny-test gitleaks-test zizmor-test
+
+  # -- Front-end: format, lint, types, tests and build (`vp`, not `vpr check`,
+  #    which would --fix in CI; ADR-0010), and the import-cycle guard (#334).
+  #    Also the guards that need no Rust: ADR index, SBOM (ADR-0022, #138) and
+  #    the gate recipe. `depcruise-report` is report-only: a cycle never fails
+  #    it; a tool error does.
   frontend:
-    name: Front-end (vp check / test / build)
+    name: Front-end
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,13 +104,6 @@ jobs:
         with:
           bun-version-file: frontend/package.json
 
-      # If setup-bun cannot read `bun-version-file`, it only warns and then
-      # installs the latest bun. This guard fails the job instead, so the pin
-      # cannot drop without notice. A bad read is the same in every workflow,
-      # so one guard here covers each setup-bun step.
-      - name: Verify bun matches packageManager
-        run: ../scripts/gate.sh bun-version
-
       # Pin Node: the `vp` launcher runs on Node (`#!/usr/bin/env node`), including
       # `prepare: vp config` during `bun install`. vite-plus 1.0 needs
       # ^22.18.0 || ^24.11.0 || >=26.0.0; pin it rather than inherit the runner's.
@@ -73,25 +112,15 @@ jobs:
         with:
           node-version-file: frontend/.node-version
 
-      - name: Install dependencies
+      - name: Install front-end dependencies
+        working-directory: frontend
         run: bun install --frozen-lockfile
 
-      - name: Expose local bins (vp) on PATH
-        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
-
-      - name: Format + lint + type-check (no --fix)
-        run: ../scripts/gate.sh fe-check
-
-      # Proves the test-hygiene lint rules (#335, ADR-0035): each planted banned
-      # pattern fails with its rule id, and the clean tree passes.
-      - name: Prove test-lint gate behavior (planted pattern / clean tree)
-        run: ../scripts/gate.sh fe-lint-test
-
-      - name: Unit + component tests
-        run: ../scripts/gate.sh fe-test
-
-      - name: Production build
-        run: ../scripts/gate.sh fe-build
+      # `bun-version`: if setup-bun cannot read `bun-version-file`, it only warns
+      # and installs the latest bun. The check fails the job instead. It covers
+      # each setup-bun step, because a bad read is the same in every job.
+      - name: Check the front-end, the SBOM and the ADR index; prove each gate
+        run: ./scripts/gate.sh bun-version gate-test adr-index sbom sbom-test depcruise depcruise-report depcruise-test fe-check fe-lint-test fe-test fe-build
 
   # -- Back-end: fmt/clippy/build/nextest against a Postgres 17 service. The
   #    tests seed the DB via _dev_utils::init_dev_db (SERVICE_DB_URL and the
@@ -156,10 +185,11 @@ jobs:
       - name: Tests
         run: ../scripts/gate.sh be-test
 
-  # -- Bindings-drift guard (ADR-0010): regenerate ts-rs bindings, then fail if
-  #    the committed copies lag the Rust types. ts-rs export tests need no DB.
-  bindings-drift:
-    name: Bindings drift guard
+  # -- Back-end artifacts: the committed ts-rs bindings match the Rust types
+  #    (ADR-0010), and the release binary carries its dependency list (#141,
+  #    ADR-0022). An advisory does not fail this job; cargo-audit owns that.
+  backend-artifacts:
+    name: Back-end artifacts
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -175,336 +205,13 @@ jobs:
         with:
           workspaces: backend
 
-      # Writes the bindings to a temporary folder, then compares them with the
-      # committed ones. TS_RS_LARGE_INT is set in backend/.cargo/config.toml.
-      - name: Verify committed bindings are up to date
-        run: ./scripts/gate.sh bindings
-
-      - name: Explain drift
-        if: failure()
-        run: |
-          echo "::error::Committed ts-rs bindings lag the Rust types."
-          echo "Run 'cgs bindings' (in backend/) and commit the changes."
-
-  # -- ADR index guard: docs/adr/README.md is generated from the ADR files, so
-  #    fail if it lags. Mirrors `cgs adr:index:check` (root Scripts.toml) with the
-  #    underlying script, per the CI convention above — no cargo/cgs, no DB.
-  adr-index:
-    name: ADR index guard
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Verify docs/adr/README.md is current
-        run: ./scripts/gate.sh adr-index
-
-      - name: Explain drift
-        if: failure()
-        run: |
-          echo "::error::docs/adr/README.md lags the ADR files."
-          echo "Run 'cgs adr:index' (from the repo root) and commit docs/adr/README.md."
-
-      # After the drift hint, so that a failure here does not print it.
-      - name: Prove gate recipe behavior (all / fast / named / same list as CI)
-        run: ./scripts/gate.sh gate-test
-
-  # -- SBOM drift guard (ADR-0022, #138): regenerate the project-wide CycloneDX
-  #    SBOM and fail if the committed /sbom.cdx.json lags the lockfiles. Mirrors
-  #    the bindings-drift / adr-index guards. syft is PINNED in scripts/sbom.sh
-  #    (the single pin): the script downloads that release, verifies its sha256,
-  #    and runs it, so the runner and a developer machine use the same version.
-  #    The front-end needs bun because sbom.sh derives a yarn.lock from bun.lock
-  #    (syft's bun.lock reader is unreliable).
-  sbom-drift:
-    name: SBOM drift guard
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: frontend/package.json
-
-      # Pin Node: the `vp` launcher runs on Node (`#!/usr/bin/env node`), including
-      # `prepare: vp config` during `bun install`. vite-plus 1.0 needs
-      # ^22.18.0 || ^24.11.0 || >=26.0.0; pin it rather than inherit the runner's.
-      # frontend/.node-version is the single pin (the Vite+ `node` shim reads it locally).
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: frontend/.node-version
-
-      # sbom.sh runs `bun install --frozen-lockfile --yarn`; prime the cache.
-      - name: Install front-end dependencies
-        working-directory: frontend
-        run: bun install --frozen-lockfile
-
-      # Equivalent to `cgs sbom:check`.
-      - name: Verify /sbom.cdx.json is current
-        run: ./scripts/gate.sh sbom
-
-      - name: Prove determinism + ecosystem coverage
-        run: ./scripts/gate.sh sbom-test
-
-      - name: Explain drift
-        if: failure()
-        run: |
-          echo "::error::/sbom.cdx.json lags the dependency lockfiles."
-          echo "Run 'cgs sbom' (from the repo root) and commit /sbom.cdx.json."
-
-  # -- Project-wide vulnerability gate (#142, ADR-0022): grype scans the
-  #    committed /sbom.cdx.json (Rust + TypeScript in one pass) and fails on high
-  #    or critical findings. syft inventories; grype gates. This job scans the
-  #    COMMITTED SBOM, not a freshly generated one — the `sbom-drift` job above
-  #    already proves the committed SBOM matches the lockfiles, so a stale SBOM
-  #    cannot hide a finding here. Runs on every PR, on push to main, AND on the
-  #    daily schedule: grype auto-updates its vulnerability DB each run, so the
-  #    scheduled run surfaces a newly disclosed CVE in an unchanged dependency.
-  #    Mirrors `cgs scan`.
-  #    grype is PINNED so its behaviour is reproducible; the DB it downloads is
-  #    always current regardless of the pinned binary.
-  grype-scan:
-    name: grype (project-wide vulnerability gate)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Installs the pinned, checksum-verified grype release. The pin (version +
-      # sha256) and its rationale live in the script.
-      - name: Install grype (pinned release, checksum-verified)
-        run: ./scripts/grype-install.sh
-
-      # Mirrors `cgs scan`: grype over /sbom.cdx.json with --fail-on high. The
-      # script maps grype's exit codes (2 = findings, 100 = DB upgrade, other =
-      # tool error) so a finding fails the build and a tool error does not pass
-      # silently. It also passes the committed /vex.openvex.json via --vex, so a
-      # finding recorded `not_affected` (e.g. esbuild GHSA-67mh-4wv8-2f99) is
-      # ignored with its justification rather than gating.
-      - name: Scan the committed SBOM (fails on high/critical)
-        run: ./scripts/gate.sh grype
-
-      # Proves the gate: a planted high/critical finding fails, a clean SBOM
-      # passes. Uses fixture SBOMs, not /sbom.cdx.json, so it does not flap as
-      # new CVEs are disclosed.
-      - name: Prove gate behaviour (planted finding / clean SBOM)
-        run: ./scripts/gate.sh grype-test
-
-      # Mirrors `cgs vex:check`: fail if any VEX statement no longer matches a
-      # current finding (a stale/orphaned suppression — the dependency was fixed
-      # or its version moved). Keeps /vex.openvex.json honest as deps change.
-      - name: Verify VEX statements are not stale
-        run: ./scripts/gate.sh vex
-
-      # Proves the guard: a statement matching a live finding passes, an orphan fails.
-      - name: Prove VEX guard behaviour (live / orphan)
-        run: ./scripts/gate.sh vex-test
-
-      # Proves the pre-push hook wrapper (#143): it forces grype offline
-      # (GRYPE_DB_AUTO_UPDATE=false) and a finding blocks the push. The hook is a
-      # local convenience gate; this job is the real enforcement.
-      - name: Prove pre-push gate behaviour (offline / blocks / passes)
-        run: ./scripts/gate.sh pre-push-test
-
-      # The audit itself is not a CI check; grype gates the same dependencies.
-      - name: Prove front-end audit behavior (accepted / other / error)
-        run: ./scripts/gate.sh audit-fe-test
-
-  # -- Secret gate (#438, ADR-0035): gitleaks scans the tree and each new
-  #    commit. BASE is the base branch on a PR (parent 1 of GitHub's merge
-  #    commit) and the previous main on a push. Mirrors `cgs gitleaks`. Pin:
-  #    scripts/gate-tools.sh.
-  gitleaks:
-    name: gitleaks (secrets in the tree and new commits)
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0 # the range needs each commit of the PR
-
-      - name: Scan the tree and the new commits
-        env:
-          GITLEAKS_BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
-        run: GITLEAKS_RANGE="$GITLEAKS_BASE..HEAD" ./scripts/gate.sh gitleaks
-
-      # Proves the gate and the pre-commit hook: a planted secret fails both.
-      - name: Prove gate behavior (hook / history / tree / clean / tool error)
-        run: ./scripts/gate.sh gitleaks-test
-
-  # -- Workflow gate (#438, ADR-0035): zizmor audits the workflows, for example
-  #    for missing `permissions`. Mirrors `cgs zizmor`. Pin:
-  #    scripts/gate-tools.sh.
-  zizmor:
-    name: zizmor (workflow security)
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Audit the workflows (fails on any finding)
-        run: ./scripts/gate.sh zizmor
-
-      - name: Prove gate behavior (missing permissions / clean / broken)
-        run: ./scripts/gate.sh zizmor-test
-
-  # -- Back-end RustSec gate (#139, ADR-0022): cargo-audit scans backend/Cargo.lock
-  #    against the RustSec advisory database. `--deny warnings` fails on ANY
-  #    advisory, including the RustSec-only signals grype does not carry
-  #    (unmaintained / unsound / notice / yanked). Accepted risks live in
-  #    backend/.cargo/audit.toml. Runs on every PR, on push to main, and on the
-  #    daily schedule (a fresh advisory can trip an unchanged Cargo.lock).
-  #    Mirrors `cgs audit`.
-  cargo-audit:
-    name: cargo-audit (back-end RustSec)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: stable
-
-      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
-        with:
-          tool: cargo-audit@0.23.0
-
-      # Mirrors `cgs audit` (backend/Scripts.toml). Fetches the advisory DB, then
-      # fails on any advisory not accepted in backend/.cargo/audit.toml.
-      - name: Audit (fails on any advisory)
-        run: ./scripts/gate.sh audit-be
-
-      # Proves the gate: an advisory trips it, a clean lockfile passes, an
-      # unmaintained advisory is caught, and an accepted advisory is ignored.
-      - name: Prove gate behaviour (advisory / clean / unmaintained / ignore-list)
-        run: ./scripts/gate.sh audit-be-test
-
-  # -- Back-end dependency-policy gate (#140, ADR-0022): cargo-deny enforces the
-  #    license allow-list, crate bans, and source rules in backend/deny.toml.
-  #    Scope is `licenses bans sources` — NOT `advisories`, which is the separate
-  #    cargo-audit gate (#139); running it here would need a second RustSec
-  #    ignore-list. These checks change only when the lockfile changes, so unlike
-  #    cargo-audit this job needs no daily schedule: it is guarded PR/push-only.
-  #    Mirrors `cgs deny`.
-  cargo-deny:
-    name: cargo-deny (back-end dependency policy)
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: stable
-
-      # cargo-deny is PINNED: a new version can change lint output or defaults,
-      # so the runner must match the version the policy was written against.
-      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
-        with:
-          tool: cargo-deny@0.22.3
-
-      # Mirrors `cgs deny` (backend/Scripts.toml). Fails on a disallowed license,
-      # a banned crate, or an untrusted source.
-      - name: Deny (licenses / bans / sources)
-        run: ./scripts/gate.sh deny
-
-      # Proves the gate: a banned crate fails, a disallowed license fails, an
-      # untrusted source fails, and the real policy passes on a clean tree.
-      - name: Prove gate behaviour (banned crate / disallowed license / source / clean)
-        run: ./scripts/gate.sh deny-test
-
-  # -- Front-end import cycles (#334, spec #343, ADR-0035): dependency-cruiser,
-  #    `no-circular` only (frontend/.dependency-cruiser.cjs). The JOB is
-  #    blocking (a required check): its guard fails if @swc/core is missing,
-  #    the loaded config does not use swc, or 0 modules are read. Under
-  #    typescript@7.0.2 each one would pass in silence. The report is
-  #    report-only: a cycle never fails it; a tool error does. Mirrors
-  #    `cgs depcruise`.
-  depcruise:
-    name: dependency-cruiser (front-end import cycles)
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: frontend/package.json
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: frontend/.node-version
-
-      - name: Install front-end dependencies
-        working-directory: frontend
-        run: bun install --frozen-lockfile
-
-      - name: Guard (swc present and in use, modules read)
-        run: ./scripts/gate.sh depcruise
-
-      - name: Report import cycles (report-only)
-        run: ./scripts/gate.sh depcruise-report
-
-      # Proves the job: a planted cycle shows in the report and the guard stays
-      # green; a 0-module run, a missing or unused swc, and a tool error fail
-      # the guard.
-      - name: Prove guard + report behavior (cycle / 0 modules / no swc / swc unused)
-        run: ./scripts/gate.sh depcruise-test
-
-  # -- Back-end release-binary embedding (#141, ADR-0022): cargo-auditable builds
-  #    the release binary with its dependency list embedded, so a shipped binary
-  #    can be audited after the fact (`cargo audit bin`). This is a BUILD
-  #    INTEGRATION, not a gate: the job fails only if the shipped binary lacks
-  #    the embedded data. It never fails on an advisory — cargo-audit (#139) owns
-  #    that. The embedding changes only with the lockfile, so this job is guarded
-  #    PR/push-only. Mirrors `cgs release`, which now wraps `cargo auditable
-  #    build --release`.
-  cargo-auditable:
-    name: cargo-auditable (release binary carries dependency list)
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: backend
-
-      # cargo-auditable writes the embedded section; cargo-audit reads it back.
-      # cargo-auditable is PINNED for reproducibility.
+      # cargo-auditable writes the embedded list; cargo-audit reads it back.
       - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
         with:
           tool: cargo-auditable@0.7.8,cargo-audit@0.23.0
 
-      # Build the shipped web-server binary, then prove that it carries the list.
-      # An advisory does not fail it: that is the cargo-audit job's concern.
-      - name: Build release and verify its embedded dependency list
-        run: ./scripts/gate.sh auditable
-
-      # Proves the tool distinguishes an embedded binary from a plain one.
-      - name: Prove embedding behaviour (auditable vs plain build)
-        run: ./scripts/gate.sh auditable-test
+      - name: Check the bindings and the release binary
+        run: ./scripts/gate.sh bindings auditable auditable-test
 
   # -- End-to-end (Playwright). Non-blocking at first (ADR-0010/#74): the job
   #    boots the Postgres BE itself and runs the FE e2e suite, but

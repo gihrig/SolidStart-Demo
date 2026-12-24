@@ -71,8 +71,16 @@ they run only if the push includes `HEAD`. grype reads the pushed SBOM.
 
 **One list of checks (#292).** `scripts/gate.sh` holds each check once. `cgs gate`
 runs them all, the pre-push hook runs the ones marked `fast`, and each CI check step
-except e2e runs one by name. A test fails if `ci.yml` and the list differ. The full gate also runs
+except e2e runs its checks by name. A test fails if `ci.yml` and the list differ. The full gate also runs
 `audit:fe` and `test:e2e`, and fails if one of them fails; no CI job requires them. No check changes a tracked file.
+
+**The short checks share three CI jobs (#445).** GitHub rounds each job up to a full
+minute, so eleven short jobs cost more minutes than they used. The jobs are `Security`,
+`Front-end` and `Back-end artifacts`. The long back-end job and `e2e` stay separate.
+A failed check does not stop the next one in its job, and the last line of its step
+names each failed check. On the daily schedule, only the `grype` and `cargo-audit`
+scans run. The tests that prove the gates and the stale-VEX check run on each PR and
+each push to `main`.
 
 **No agent-time tier.** A tool that runs only inside an agent session is not a
 gate. Agents run `cgs check` before they finish, so a tool reaches them through
@@ -95,26 +103,29 @@ blocked merge does not help.
 
 ## Existing gates
 
-| Gate                                   | Tier                        | Enforcement |
-| -------------------------------------- | --------------------------- | ----------- |
-| grype                                  | pre-push, PR CI, daily      | blocking    |
-| cargo-audit                            | PR CI, daily                | blocking    |
-| cargo-deny                             | pre-push, PR CI             | blocking    |
-| cargo-auditable                        | PR CI                       | blocking    |
-| gitleaks                               | pre-commit, pre-push, PR CI | blocking    |
-| zizmor                                 | pre-push, PR CI             | blocking    |
-| front-end, back-end checks and lints   | pre-push, PR CI             | blocking    |
-| front-end tests                        | pre-push, PR CI             | blocking    |
-| builds, back-end tests                 | PR CI                       | blocking    |
-| bindings, ADR index, SBOM drift guards | pre-push, PR CI             | blocking    |
-| depcruise guard                        | pre-push, PR CI             | blocking    |
-| audit:fe                               | local run                   | blocking    |
-| e2e                                    | PR CI                       | report-only |
-| depcruise cycle report                 | PR CI                       | report-only |
-| Stryker, cargo-mutants                 | scheduled, local run        | report-only |
-| cargo-geiger, fallow, cargo-fallow     | scheduled, local run        | report-only |
-| CodeQL                                 | vendor (PR + weekly)        | report-only |
-| GitGuardian, Greptile, HeyDeer         | vendor (PR)                 | report-only |
+| Gate                               | CI job             | Tier                        | Enforcement |
+| ---------------------------------- | ------------------ | --------------------------- | ----------- |
+| grype                              | Security           | pre-push, PR CI, daily      | blocking    |
+| cargo-audit                        | Security           | PR CI, daily                | blocking    |
+| cargo-deny                         | Security           | pre-push, PR CI             | blocking    |
+| cargo-auditable                    | Back-end artifacts | PR CI                       | blocking    |
+| gitleaks                           | Security           | pre-commit, pre-push, PR CI | blocking    |
+| zizmor                             | Security           | pre-push, PR CI             | blocking    |
+| front-end checks and lints         | Front-end          | pre-push, PR CI             | blocking    |
+| back-end checks and lints          | Back-end           | pre-push, PR CI             | blocking    |
+| front-end tests                    | Front-end          | pre-push, PR CI             | blocking    |
+| front-end build                    | Front-end          | PR CI                       | blocking    |
+| back-end build and tests           | Back-end           | PR CI                       | blocking    |
+| bindings drift guard               | Back-end artifacts | pre-push, PR CI             | blocking    |
+| ADR index, SBOM drift guards       | Front-end          | pre-push, PR CI             | blocking    |
+| depcruise guard                    | Front-end          | pre-push, PR CI             | blocking    |
+| audit:fe                           | none               | local run                   | blocking    |
+| e2e                                | e2e (non-blocking) | PR CI                       | report-only |
+| depcruise cycle report             | Front-end          | PR CI                       | report-only |
+| Stryker, cargo-mutants             | none               | scheduled, local run        | report-only |
+| cargo-geiger, fallow, cargo-fallow | none               | scheduled, local run        | report-only |
+| CodeQL                             | none               | vendor (PR + weekly)        | report-only |
+| GitGuardian, Greptile, HeyDeer     | none               | vendor (PR)                 | report-only |
 
 ## Considered options
 

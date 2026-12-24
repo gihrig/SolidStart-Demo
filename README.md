@@ -149,13 +149,13 @@ Six surfaces run the scans. Each surface has a clear job.
    They take about 11 s, or about 55 s after a clean of the Rust build. Bypass in an emergency with
    `git push --no-verify`. This is a convenience gate; CI is the real gate.
 4. **PR.** GitHub Actions (`.github/workflows/ci.yml`) runs every gate on each
-   pull request: `gitleaks`, `zizmor`, `sbom-drift`, `grype-scan`,
-   `cargo-audit`, `cargo-deny`, and `cargo-auditable`. `cargo-auditable` blocks
-   the merge if the release binary lacks its embedded dependency list, but never
-   on an advisory.
+   pull request. The job `Security` runs `grype`, `cargo-audit`, `cargo-deny`,
+   `gitleaks` and `zizmor`. The job `Front-end` checks the SBOM. The job
+   `Back-end artifacts` runs `cargo-auditable`, which blocks the merge if the
+   release binary lacks its embedded dependency list, but never on an advisory.
 5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
-   and `grype-scan`. A newly disclosed advisory can trip an unchanged lockfile,
-   so these two gates run daily; every other job is guarded PR/push-only.
+   and `grype`. A newly disclosed advisory can trip an unchanged lockfile,
+   so these two gates run daily; every other check runs only on a PR or a push.
 6. **Local schedule.** `cgs scheduled` runs `cgs mutation` and the three reports
    on `main`, only if `main` changed since the last run that passed. It then runs
    `cgs update` each time. Start it after the backup. It needs no arguments and no

@@ -63,7 +63,7 @@ be-clippy        fast  cd backend && cargo clippy --locked --all-targets -- -D w
 be-clippy-test   ci    ./scripts/clippy-test-lints.test.sh
 be-build         ci    cd backend && cargo build --locked
 be-test          ci    cd backend && RUST_LOG=warn cargo nextest run --locked -j1
-bindings         fast  cd backend && cargo test --locked export_bindings && diff -r crates/services/web-server/bindings "$TS_RS_EXPORT_DIR"
+bindings         fast  cd backend && cargo test --locked export_bindings && { diff -r crates/services/web-server/bindings "$TS_RS_EXPORT_DIR" || { echo "Bindings are stale. Run 'cgs bindings' in backend/ and commit the changes." >&2; exit 1; }; }
 auditable        ci    ./scripts/cargo-auditable-check.sh
 auditable-test   ci    ./scripts/cargo-auditable.test.sh
 e2e              local (cd backend && cargo metadata --locked --format-version 1 >/dev/null) && cd frontend && cgs test:e2e

@@ -2,7 +2,7 @@
 #
 # Pre-push convenience gate (ADR-0022, #143). Runs the project-wide grype gate
 # over the SBOM and blocks a push on a high/critical finding. It is a LOCAL
-# convenience gate: the PR CI job (`grype-scan`) is the real enforcement. Bypass
+# convenience gate: the PR CI job (`Security`) is the real enforcement. Bypass
 # in an emergency with `git push --no-verify`.
 #
 # The pre-push git hook (frontend/.vite-hooks/pre-push) calls this with no

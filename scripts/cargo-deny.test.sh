@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Test for the back-end dependency-policy gate (cargo-deny, #140, ADR-0022 /
-# spec #137, T4). Proves the four properties the CI `cargo-deny` job depends on:
+# spec #137, T4). Proves the four properties the `deny` check depends on:
 #   1. Banned crate      — a banned crate makes the scan fail (error[banned]).
 #   2. Disallowed lic.   — a license outside the allow-list fails (error[rejected]).
 #   3. Untrusted source  — a source outside allow-registry fails

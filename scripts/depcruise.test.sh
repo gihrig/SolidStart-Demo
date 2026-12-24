@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Test for the dependency-cruiser job (#334, spec #343, ADR-0035). Proves:
+# Test for the dependency-cruiser checks (#334, spec #343, ADR-0035). Proves:
 #   1. Clean         — the guard and the report pass on the real tree.
 #   2. Planted cycle — two files that import each other show as `no-circular`
 #                      in the report, which still passes (a cycle is
