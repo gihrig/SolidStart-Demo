@@ -12,12 +12,13 @@
 # - A failed step does not stop the others. The run then exits 1.
 # - It never changes the working tree: the steps use scripts/main-checkout.sh.
 # - It can start with an empty environment (`env -i`).
+# - It starts Docker Desktop if Docker is not running, and leaves it running.
 #
 # Output, in the git-ignored reports/scheduled/: summary.txt and one log for each
 # step. A report is the log of its step. The mutation scores are in
 # reports/mutation/.
 #
-# macOS only (lockf). Needs Docker, the network and the tools of each recipe.
+# macOS only (lockf). Needs Docker Desktop, the network and the tools of each recipe.
 # Test: scripts/scheduled-run.test.sh
 set -euo pipefail
 
@@ -46,7 +47,12 @@ lockf -s -t 0 9 || die "a scheduled run is already in progress. This start did n
 say() { echo "scheduled: $1" | tee -a "$OUT/summary.txt"; }
 stop() { say "$1" >&2; exit 1; }
 
-docker info >/dev/null 2>&1 || stop "Docker is not running."
+if ! docker info >/dev/null 2>&1; then
+  say "Docker is not running. Starting Docker Desktop."
+  # Docker Desktop outlives this run, so it must not inherit the lock (9).
+  docker desktop start --timeout 180 >/dev/null 9>&- || stop "Docker Desktop did not start."
+  docker info >/dev/null 2>&1 || stop "Docker Desktop started, but Docker does not respond."
+fi
 origin="$(git -C "$ROOT" remote get-url origin)"
 main="$(git ls-remote --exit-code "$origin" refs/heads/main | cut -f1)" ||
   stop "cannot read main from $origin. Is the network up?"
