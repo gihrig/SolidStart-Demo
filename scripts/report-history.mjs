@@ -7,7 +7,7 @@
 // {"<report>": {"<metric>": {"values": [1, 2], "last": "<run_at>"}}}.
 //
 // Only scripts/report-summary.mjs calls it, as its own process: a damaged file can
-// crash the library, or stop it forever. The page does not need this file. This is
+// crash the library, or make it hang (the call never returns). The page does not need this file. This is
 // not the application database (ADR-0012).
 // Test: scripts/report-summary.test.mjs
 import { readFileSync } from "node:fs";

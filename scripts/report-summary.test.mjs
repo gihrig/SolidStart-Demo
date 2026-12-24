@@ -258,7 +258,7 @@ test("one step adds a row for each number of each of its reports", () => {
 test("without a usable database, the page still has the current results", () => {
 	const damage = {
 		"not a database": () => writeFileSync(DB, "garbage"),
-		// These two crash or stop the database library.
+		// These two make the database library crash or hang.
 		"a damaged page": () => {
 			const bytes = readFileSync(DB);
 			writeFileSync(DB, bytes.fill("X", 4096, 4128));

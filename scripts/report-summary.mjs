@@ -241,7 +241,7 @@ function card({ id, title, step, links, read: readReport }, { main, steps }) {
 /**
  * Adds the results of this run to the database. Returns the earlier values of each
  * number, or the reason why there are none. In its own process with a time limit: a
- * damaged file can crash the database library, or stop it forever. `--no-install`:
+ * damaged file can crash the database library, or make it hang. `--no-install`:
  * without it, Bun downloads a missing package and ignores the pinned version.
  */
 function saveHistory(rows) {

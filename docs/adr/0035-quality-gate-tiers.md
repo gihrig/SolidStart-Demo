@@ -68,9 +68,11 @@ makes no network request, so no outside script can read the reports.
 each number to `reports/reports.db`; a failed step adds a row without a number. The
 database is not the only source: the page reads the current results from the reports.
 `scripts/report-history.mjs` runs as its own process with a time limit of 10 s, because
-a damaged file can crash the Turso library or stop it forever. The package is a pinned
-front-end dev dependency, so the SBOM and the scans include it. This database is separate
-from the application database (ADR-0012).
+a damaged file can crash the Turso library or make it hang: the call then never returns.
+At the limit, the process ends and the run continues without the history. This occurs
+again in each run until the maintainer deletes the damaged file. The package is a pinned
+front-end dev dependency, so the SBOM and the scans include it. This database is
+separate from the application database (ADR-0012).
 
 **The dependency update is a local run that opens a PR (#444).** The root
 `cgs update` replaced the weekly workflow `deps.yml`. In the checkout of `main`, it
