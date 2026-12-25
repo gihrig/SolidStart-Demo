@@ -175,23 +175,6 @@ const REPORTS = [
 		},
 	},
 	{
-		id: "geiger",
-		title: "Unsafe code",
-		step: "geiger",
-		links: { "Full report": "scheduled/geiger.txt" },
-		summary: () => geigerPage(read("scheduled/geiger.txt")),
-		read: () => {
-			// The line of totals has five used/found pairs and no crate name.
-			const totals = /^(\d+)\/\d+ +(\d+)\/\d+(?: +\d+\/\d+){3} *$/m.exec(read("scheduled/geiger.txt"));
-			return {
-				metrics: [
-					metric("unsafe expressions used", Number(totals[2])),
-					metric("unsafe functions used", Number(totals[1])),
-				],
-			};
-		},
-	},
-	{
 		id: "fallow-fe",
 		title: "Front-end dead code",
 		step: "fallow-fe",
@@ -225,6 +208,23 @@ const REPORTS = [
 				metrics: [
 					metric("dependency issues", /^No issues found/m.test(text) ? 0 : find(text, /^(\d+) issues?$/m)),
 					metric("complex functions", complex ?? (/No function is over a limit/.test(text) ? 0 : NaN)),
+				],
+			};
+		},
+	},
+	{
+		id: "geiger",
+		title: "Unsafe code",
+		step: "geiger",
+		links: { "Full report": "scheduled/geiger.txt" },
+		summary: () => geigerPage(read("scheduled/geiger.txt")),
+		read: () => {
+			// The line of totals has five used/found pairs and no crate name.
+			const totals = /^(\d+)\/\d+ +(\d+)\/\d+(?: +\d+\/\d+){3} *$/m.exec(read("scheduled/geiger.txt"));
+			return {
+				metrics: [
+					metric("unsafe expressions used", Number(totals[2])),
+					metric("unsafe functions used", Number(totals[1])),
 				],
 			};
 		},

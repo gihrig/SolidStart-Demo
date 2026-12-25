@@ -186,6 +186,7 @@ test("each report has its result, numbers, commit, time and link", () => {
 	// Not the lock file, the document or the commit of 20 days ago.
 	assert.deepEqual(numbers(cards.git), { "lines added": 10, "lines deleted": 4, commits: 1, "PRs merged": 1 });
 	assert.deepEqual(Object.keys(cards).slice(0, 3), ["gate", "update", "git"]);
+	assert.equal(Object.keys(cards).at(-1), "geiger");
 	assert.deepEqual(links(cards.gate), ["End-to-end tests: playwright-report/index.html", "Gate log: scheduled/gate.txt"]);
 	assert.deepEqual(links(cards.stryker), ["Summary: mutation/stryker/index.html", "Full report: mutation/summary.md"]);
 	assert.deepEqual(links(cards["cargo-mutants"]), ["Summary: summaries/cargo-mutants.html", "Full report: mutation/summary.md"]);
