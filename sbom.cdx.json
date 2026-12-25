@@ -8113,12 +8113,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/inventory@0.3.27?package-id=aebc0c475d894783",
+      "bom-ref": "pkg:cargo/inventory@0.3.29?package-id=ad962c79f6d4d9fc",
       "type": "library",
       "name": "inventory",
-      "version": "0.3.27",
-      "cpe": "cpe:2.3:a:inventory_project:inventory:0.3.27:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/inventory@0.3.27",
+      "version": "0.3.29",
+      "cpe": "cpe:2.3:a:inventory_project:inventory:0.3.29:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/inventory@0.3.29",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -8144,7 +8144,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:inventory:inventory:0.3.27:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:inventory:inventory:0.3.29:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -8857,12 +8857,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
+      "bom-ref": "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
       "type": "library",
       "name": "js-sys",
-      "version": "0.3.107",
-      "cpe": "cpe:2.3:a:js-sys_project:js-sys:0.3.107:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/js-sys@0.3.107",
+      "version": "0.3.108",
+      "cpe": "cpe:2.3:a:js-sys_project:js-sys:0.3.108:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/js-sys@0.3.108",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -8888,31 +8888,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js-sys_project:js_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js-sys_project:js_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js-sys:js-sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js-sys:js-sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js-sys:js_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js-sys:js_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js_sys:js-sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js_sys:js-sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js_sys:js_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js_sys:js_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js:js-sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js:js-sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:js:js_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:js:js_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -20533,12 +20533,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-futures@0.4.80?package-id=5e3f0a4f3335e1d2",
+      "bom-ref": "pkg:cargo/wasm-bindgen-futures@0.4.81?package-id=9a167dfafb01087a",
       "type": "library",
       "name": "wasm-bindgen-futures",
-      "version": "0.4.80",
-      "cpe": "cpe:2.3:a:wasm-bindgen-futures_project:wasm-bindgen-futures:0.4.80:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/wasm-bindgen-futures@0.4.80",
+      "version": "0.4.81",
+      "cpe": "cpe:2.3:a:wasm-bindgen-futures_project:wasm-bindgen-futures:0.4.81:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/wasm-bindgen-futures@0.4.81",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -20564,47 +20564,47 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-futures_project:wasm_bindgen_futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-futures_project:wasm_bindgen_futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-futures:wasm-bindgen-futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-futures:wasm-bindgen-futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-futures:wasm_bindgen_futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-futures:wasm_bindgen_futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_futures:wasm-bindgen-futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_futures:wasm-bindgen-futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_futures:wasm_bindgen_futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_futures:wasm_bindgen_futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm-bindgen-futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm-bindgen-futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm_bindgen_futures:0.4.80:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm_bindgen_futures:0.4.81:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -20613,12 +20613,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.130?package-id=fe8ab2a989088d0c",
+      "bom-ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.131?package-id=8b7811c93274cbaa",
       "type": "library",
       "name": "wasm-bindgen-macro-support",
-      "version": "0.2.130",
-      "cpe": "cpe:2.3:a:wasm-bindgen-macro-support_project:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
+      "version": "0.2.131",
+      "cpe": "cpe:2.3:a:wasm-bindgen-macro-support_project:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.131",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -20644,63 +20644,63 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro-support_project:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro-support_project:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro-support:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro-support:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro-support:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro-support:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_macro_support:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_macro_support:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_macro_support:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_macro_support:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm-bindgen-macro-support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm-bindgen-macro-support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm_bindgen_macro_support:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm_bindgen_macro_support:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -20709,12 +20709,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-macro@0.2.130?package-id=d13c4604a1280951",
+      "bom-ref": "pkg:cargo/wasm-bindgen-macro@0.2.131?package-id=c47d2df17b50c047",
       "type": "library",
       "name": "wasm-bindgen-macro",
-      "version": "0.2.130",
-      "cpe": "cpe:2.3:a:wasm-bindgen-macro_project:wasm-bindgen-macro:0.2.130:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.130",
+      "version": "0.2.131",
+      "cpe": "cpe:2.3:a:wasm-bindgen-macro_project:wasm-bindgen-macro:0.2.131:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.131",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -20740,47 +20740,47 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro_project:wasm_bindgen_macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro_project:wasm_bindgen_macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm-bindgen-macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm-bindgen-macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm_bindgen_macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-macro:wasm_bindgen_macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm-bindgen-macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm-bindgen-macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm_bindgen_macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_macro:wasm_bindgen_macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm-bindgen-macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm-bindgen-macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm_bindgen_macro:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm_bindgen_macro:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -20789,12 +20789,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-shared@0.2.130?package-id=eeedc92937850ebf",
+      "bom-ref": "pkg:cargo/wasm-bindgen-shared@0.2.131?package-id=b170d08d472af18d",
       "type": "library",
       "name": "wasm-bindgen-shared",
-      "version": "0.2.130",
-      "cpe": "cpe:2.3:a:wasm-bindgen-shared_project:wasm-bindgen-shared:0.2.130:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.130",
+      "version": "0.2.131",
+      "cpe": "cpe:2.3:a:wasm-bindgen-shared_project:wasm-bindgen-shared:0.2.131:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.131",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -20820,47 +20820,47 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-shared_project:wasm_bindgen_shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-shared_project:wasm_bindgen_shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-shared:wasm-bindgen-shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-shared:wasm-bindgen-shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen-shared:wasm_bindgen_shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen-shared:wasm_bindgen_shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_shared:wasm-bindgen-shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_shared:wasm-bindgen-shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen_shared:wasm_bindgen_shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen_shared:wasm_bindgen_shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen-shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen_shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen-shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen_shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm-bindgen-shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm-bindgen-shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm_bindgen_shared:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm_bindgen_shared:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -20869,12 +20869,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0",
+      "bom-ref": "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35",
       "type": "library",
       "name": "wasm-bindgen",
-      "version": "0.2.130",
-      "cpe": "cpe:2.3:a:wasm-bindgen_project:wasm-bindgen:0.2.130:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/wasm-bindgen@0.2.130",
+      "version": "0.2.131",
+      "cpe": "cpe:2.3:a:wasm-bindgen_project:wasm-bindgen:0.2.131:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/wasm-bindgen@0.2.131",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -20900,31 +20900,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen_project:wasm_bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen_project:wasm_bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm-bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm-bindgen:wasm_bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm-bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm_bindgen:wasm_bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm-bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm-bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:wasm:wasm_bindgen:0.2.130:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:wasm:wasm_bindgen:0.2.131:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -20933,12 +20933,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/web-sys@0.3.107?package-id=b6e18b179ce72990",
+      "bom-ref": "pkg:cargo/web-sys@0.3.108?package-id=092ef7163a31675a",
       "type": "library",
       "name": "web-sys",
-      "version": "0.3.107",
-      "cpe": "cpe:2.3:a:web-sys_project:web-sys:0.3.107:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/web-sys@0.3.107",
+      "version": "0.3.108",
+      "cpe": "cpe:2.3:a:web-sys_project:web-sys:0.3.108:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/web-sys@0.3.108",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -20964,31 +20964,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web-sys_project:web_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web-sys_project:web_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web-sys:web-sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web-sys:web-sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web-sys:web_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web-sys:web_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web_sys:web-sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web_sys:web-sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web_sys:web_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web_sys:web_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web:web-sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web:web-sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:web:web_sys:0.3.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:web:web_sys:0.3.108:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -63009,12 +63009,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/update-browserslist-db@1.4.0?package-id=361c16bf2063a299",
+      "bom-ref": "pkg:npm/update-browserslist-db@1.4.1?package-id=5f72773a298c80d9",
       "type": "library",
       "name": "update-browserslist-db",
-      "version": "1.4.0",
-      "cpe": "cpe:2.3:a:update-browserslist-db:update-browserslist-db:1.4.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/update-browserslist-db@1.4.0",
+      "version": "1.4.1",
+      "cpe": "cpe:2.3:a:update-browserslist-db:update-browserslist-db:1.4.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/update-browserslist-db@1.4.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -63034,39 +63034,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update-browserslist-db:update_browserslist_db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update-browserslist-db:update_browserslist_db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update_browserslist_db:update-browserslist-db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update_browserslist_db:update-browserslist-db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update_browserslist_db:update_browserslist_db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update_browserslist_db:update_browserslist_db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update-browserslist:update-browserslist-db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update-browserslist:update-browserslist-db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update-browserslist:update_browserslist_db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update-browserslist:update_browserslist_db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update_browserslist:update-browserslist-db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update_browserslist:update-browserslist-db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update_browserslist:update_browserslist_db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update_browserslist:update_browserslist_db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update:update-browserslist-db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update:update-browserslist-db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:update:update_browserslist_db:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:update:update_browserslist_db:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -64534,10 +64534,10 @@
       "ref": "pkg:cargo/chrono@0.4.46?package-id=e4237998990c834a",
       "dependsOn": [
         "pkg:cargo/iana-time-zone@0.1.65?package-id=33a8bdb12a41ed2d",
-        "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
+        "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
         "pkg:cargo/num-traits@0.2.19?package-id=ea3d2fa650f599f2",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0",
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35",
         "pkg:cargo/windows-link@0.2.1?package-id=4c64750e352341b4"
       ]
     },
@@ -65147,9 +65147,9 @@
         "pkg:cargo/android_system_properties@0.1.7?package-id=31449d7a69484d01",
         "pkg:cargo/core-foundation-sys@0.8.7?package-id=a37a618d0e199d4e",
         "pkg:cargo/iana-time-zone-haiku@0.1.2?package-id=8f5cc3fbed19955f",
-        "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
+        "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0",
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35",
         "pkg:cargo/windows-core@0.62.2?package-id=2af121442c9fb412"
       ]
     },
@@ -65242,7 +65242,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/inventory@0.3.27?package-id=aebc0c475d894783",
+      "ref": "pkg:cargo/inventory@0.3.29?package-id=ad962c79f6d4d9fc",
       "dependsOn": [
         "pkg:cargo/rustversion@1.0.23?package-id=939ec725a1aee33f"
       ]
@@ -65316,11 +65316,12 @@
       ]
     },
     {
-      "ref": "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
+      "ref": "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
       "dependsOn": [
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0"
+        "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35"
       ]
     },
     {
@@ -65715,7 +65716,7 @@
         "pkg:cargo/hyper-tls@0.6.0?package-id=91a098fc612a7f30",
         "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
-        "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
+        "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/native-tls@0.2.18?package-id=9166f655706be478",
@@ -65732,9 +65733,9 @@
         "pkg:cargo/tower-service@0.3.3?package-id=f7b00c4ded946e92",
         "pkg:cargo/tower@0.5.3?package-id=c82d53021d406202",
         "pkg:cargo/url@2.5.9?package-id=43d635ee45a074d6",
-        "pkg:cargo/wasm-bindgen-futures@0.4.80?package-id=5e3f0a4f3335e1d2",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0",
-        "pkg:cargo/web-sys@0.3.107?package-id=b6e18b179ce72990"
+        "pkg:cargo/wasm-bindgen-futures@0.4.81?package-id=9a167dfafb01087a",
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35",
+        "pkg:cargo/web-sys@0.3.108?package-id=092ef7163a31675a"
       ]
     },
     {
@@ -66582,7 +66583,7 @@
       "ref": "pkg:cargo/typetag@0.2.23?package-id=544e93654578ff84",
       "dependsOn": [
         "pkg:cargo/erased-serde@0.4.12?package-id=7b012ca050dea74e",
-        "pkg:cargo/inventory@0.3.27?package-id=aebc0c475d894783",
+        "pkg:cargo/inventory@0.3.29?package-id=ad962c79f6d4d9fc",
         "pkg:cargo/once_cell@1.21.4?package-id=5d5fd6c2834674ba",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/typetag-impl@0.2.23?package-id=0b44445fd20de785"
@@ -66619,10 +66620,10 @@
       "ref": "pkg:cargo/uuid@1.30.0?package-id=8e78043961ece0bf",
       "dependsOn": [
         "pkg:cargo/getrandom@0.4.4?package-id=15c0eebf3aa6c127",
-        "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
+        "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
         "pkg:cargo/rand@0.10.5?package-id=dcf6cbe0509be2b9",
         "pkg:cargo/uuid-rng-internal@1.30.0?package-id=ad948873d8dbafbc",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0"
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35"
       ]
     },
     {
@@ -66638,50 +66639,49 @@
       ]
     },
     {
-      "ref": "pkg:cargo/wasm-bindgen-futures@0.4.80?package-id=5e3f0a4f3335e1d2",
+      "ref": "pkg:cargo/wasm-bindgen-futures@0.4.81?package-id=9a167dfafb01087a",
       "dependsOn": [
-        "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
-        "pkg:cargo/tokio@1.55.0?package-id=14cae51c8ed2be1e",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0"
+        "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35"
       ]
     },
     {
-      "ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.130?package-id=fe8ab2a989088d0c",
+      "ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.131?package-id=8b7811c93274cbaa",
       "dependsOn": [
         "pkg:cargo/bumpalo@3.20.4?package-id=9879a5865d93f424",
         "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4",
-        "pkg:cargo/wasm-bindgen-shared@0.2.130?package-id=eeedc92937850ebf"
+        "pkg:cargo/wasm-bindgen-shared@0.2.131?package-id=b170d08d472af18d"
       ]
     },
     {
-      "ref": "pkg:cargo/wasm-bindgen-macro@0.2.130?package-id=d13c4604a1280951",
+      "ref": "pkg:cargo/wasm-bindgen-macro@0.2.131?package-id=c47d2df17b50c047",
       "dependsOn": [
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
-        "pkg:cargo/wasm-bindgen-macro-support@0.2.130?package-id=fe8ab2a989088d0c"
+        "pkg:cargo/wasm-bindgen-macro-support@0.2.131?package-id=8b7811c93274cbaa"
       ]
     },
     {
-      "ref": "pkg:cargo/wasm-bindgen-shared@0.2.130?package-id=eeedc92937850ebf",
+      "ref": "pkg:cargo/wasm-bindgen-shared@0.2.131?package-id=b170d08d472af18d",
       "dependsOn": [
         "pkg:cargo/unicode-ident@1.0.27?package-id=41f8b11e621676c1"
       ]
     },
     {
-      "ref": "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0",
+      "ref": "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35",
       "dependsOn": [
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/rustversion@1.0.23?package-id=939ec725a1aee33f",
-        "pkg:cargo/wasm-bindgen-macro@0.2.130?package-id=d13c4604a1280951",
-        "pkg:cargo/wasm-bindgen-shared@0.2.130?package-id=eeedc92937850ebf"
+        "pkg:cargo/wasm-bindgen-macro@0.2.131?package-id=c47d2df17b50c047",
+        "pkg:cargo/wasm-bindgen-shared@0.2.131?package-id=b170d08d472af18d"
       ]
     },
     {
-      "ref": "pkg:cargo/web-sys@0.3.107?package-id=b6e18b179ce72990",
+      "ref": "pkg:cargo/web-sys@0.3.108?package-id=092ef7163a31675a",
       "dependsOn": [
-        "pkg:cargo/js-sys@0.3.107?package-id=6cb0453bfb24f63e",
-        "pkg:cargo/wasm-bindgen@0.2.130?package-id=4fd39682639b7af0"
+        "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
+        "pkg:cargo/wasm-bindgen@0.2.131?package-id=a27e3fb9d68eca35"
       ]
     },
     {
@@ -66699,7 +66699,7 @@
         "pkg:cargo/libc@0.2.192?package-id=d9f2dc25fe15da6a",
         "pkg:cargo/libredox@0.1.25?package-id=5fef6b6eb4c37a13",
         "pkg:cargo/objc2-system-configuration@0.3.2?package-id=504137c9a5de459d",
-        "pkg:cargo/web-sys@0.3.107?package-id=b6e18b179ce72990"
+        "pkg:cargo/web-sys@0.3.108?package-id=092ef7163a31675a"
       ]
     },
     {
@@ -67927,7 +67927,7 @@
         "pkg:npm/caniuse-lite@1.0.30001835?package-id=e1e378eec380fbb6",
         "pkg:npm/electron-to-chromium@1.5.514?package-id=46e4d02523236945",
         "pkg:npm/node-releases@2.0.70?package-id=0f6db7120ae4607f",
-        "pkg:npm/update-browserslist-db@1.4.0?package-id=361c16bf2063a299"
+        "pkg:npm/update-browserslist-db@1.4.1?package-id=5f72773a298c80d9"
       ]
     },
     {
@@ -69453,7 +69453,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/update-browserslist-db@1.4.0?package-id=361c16bf2063a299",
+      "ref": "pkg:npm/update-browserslist-db@1.4.1?package-id=5f72773a298c80d9",
       "dependsOn": [
         "pkg:npm/escalade@3.2.0?package-id=ac847b75d35f7a02",
         "pkg:npm/picocolors@1.1.1?package-id=c4e2de535873e51f"
