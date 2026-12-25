@@ -68,9 +68,15 @@ remove_postgres() { "$ROOT/scripts/test-postgres.sh" remove "$LABEL"; }
 # Updates the report page. $1 = step name, $2 = ok or failed, $3 = seconds.
 record() { bun "$ROOT/scripts/report-summary.mjs" "$1" "$2" "$main" "$3" 2>>"$OUT/summary.txt"; }
 
-# The mutation recipe gets the newest `main`, which can be newer than the one of the
-# reports. The page must not go back to the older one. $1 = step name.
-follow_main() { [[ "$1" != mutation ]] || main="$(git -C "$checkout" rev-parse origin/main)"; }
+# The mutation and update recipes get the newest `main`, which can be newer than the
+# one of the reports. The page must not go back to the older one. $1 = step name.
+follow_main() {
+  local newest
+  [[ "$1" == mutation || "$1" == update ]] || return 0
+  # Without a checkout, the recipe stopped before it read `main`.
+  newest="$(git -C "$ROOT/.checkout/main" rev-parse origin/main)" || return 0
+  main="$newest"
+}
 
 # Each step is a process group, so a stopped run also stops the recipe's tools.
 step_pid=""

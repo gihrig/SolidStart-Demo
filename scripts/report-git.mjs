@@ -9,7 +9,7 @@ const WINDOW = 7 * DAY;
 
 // Lock files, the SBOM and documents are not lines of code.
 const NOT_CODE =
-	/(^|\/)(package-lock\.json|bun\.lock|Cargo\.lock|sbom\.cdx\.json)$|\.(md|txt|svg|html)$|(^|\/)(docs|planning)\//;
+	/(^|\/)(package-lock\.json|bun\.lock|yarn\.lock|Cargo\.lock|sbom\.cdx\.json)$|\.(md|txt|svg|html)$|(^|\/)(docs|planning)\//;
 
 /** One entry for each commit, oldest first. A merged PR is its merge commit. */
 function parse(text) {

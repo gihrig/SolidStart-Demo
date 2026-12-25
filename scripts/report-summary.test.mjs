@@ -111,6 +111,7 @@ beforeEach(() => {
 			"",
 			"10\t4\tfrontend/src/a.ts",
 			"900\t800\tfrontend/bun.lock",
+			"33\t0\tscripts/fixtures/sbom/yarn.lock",
 			"70\t60\tREADME.md",
 			"-\t-\tlogo.png",
 			`commit ${"1".repeat(40)} ${daysAgo(20)} [] feat: commit a`,
@@ -161,7 +162,7 @@ test("each report has its result, numbers, commit, time and link", () => {
 		assert.ok(card.links.length > 0, card.id);
 	}
 	assert.deepEqual(numbers(cards.gate), { "checks passed": 35 });
-	assert.deepEqual(numbers(cards["cover-fe"]), { statements: 98.5, branches: 80, functions: 90 });
+	assert.deepEqual(numbers(cards["cover-fe"]), { lines: 98.5, branches: 80, functions: 90 });
 	assert.deepEqual(numbers(cards["cover-be"]), { lines: 81.3, functions: 70, regions: 66.7 });
 	assert.deepEqual(numbers(cards.lighthouse), {
 		performance: 98,
@@ -205,7 +206,7 @@ test("a clean back-end fallow report gives zeros", () => {
 /** The cells of each table row in a summary page, as text. */
 const rowsOf = (id) =>
 	[...readFileSync(join(REPORTS, `summaries/${id}.html`), "utf8").matchAll(/<tr>(<td>.*?)<\/tr>/g)].map(([, row]) =>
-		row.split("</td>").slice(0, -1).map((cell) => cell.replace(/<[^>]*>/g, "").trim()),
+		row.split("</td>").slice(0, -1).map((cell) => [...cell.matchAll(/>([^<]*)/g)].map(([, text]) => text).join("").trim()),
 	);
 
 test("a summary page has the numbers of each file or crate", () => {

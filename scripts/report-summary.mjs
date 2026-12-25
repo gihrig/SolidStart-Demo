@@ -100,7 +100,8 @@ const REPORTS = [
 				find(totals, new RegExp(` ${name}="(\\d+)"`));
 			return {
 				metrics: [
-					metric("statements", percent("statements"), "%"),
+					// The Clover file has the line counts in its `statements` attributes.
+					metric("lines", percent("statements"), "%"),
 					metric("branches", percent("conditionals"), "%"),
 					metric("functions", percent("methods"), "%"),
 				],

@@ -108,6 +108,10 @@ if [[ "$name" == mutation ]]; then
   "$(dirname "$0")/main-checkout.sh" >/dev/null
   [[ -n "${MUTATION_NO_RECORD:-}" ]] || echo "second-record" >>"$HOME/ran"
 fi
+if [[ "$name" == update-pr ]]; then
+  [[ ! -e "$HOME/move-main-late" ]] || git -C "$(git remote get-url origin)" -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved-late
+  "$(dirname "$0")/main-checkout.sh" >/dev/null
+fi
 if [[ "$name" == geiger-report && -e "$HOME/move-main" ]]; then
   git -C "$(git remote get-url origin)" -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved
 fi
@@ -238,6 +242,13 @@ rm "$FAKE_HOME/move-main"
 [[ "$(page gate .commit)" == "$(git -C "$TMP/origin" rev-parse main~1)" ]] || fail "the gate has the wrong commit"
 run
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" && "$(page gate .status)" == "passed" ]] || fail "the reports did not follow the moved main"
+
+# `main` moves after the mutation run. The update then reads the new one.
+touch "$FAKE_HOME/move-main-late"
+run
+rm "$FAKE_HOME/move-main-late"
+[[ "$RC" -eq 0 && "$(page update .commit)" == "$(git -C "$TMP/origin" rev-parse main)" ]] || fail "the update has the wrong commit"
+[[ "$(page gate .status)" == "old" ]] || fail "the reports of the older main are not old"
 
 echo "4/5 start checks: root, no Docker start or no network exits with a message; no step runs"
 echo "main4" >"$TMP/origin/marker"
