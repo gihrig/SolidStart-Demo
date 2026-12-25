@@ -10,12 +10,15 @@
 //   reports/scheduled/results.json   the last pass and the last failure of each step
 //   reports/summary.js               the data of the page
 //   reports/reports.db               one row for each number (scripts/report-history.mjs)
+//   reports/summaries/<report>.html  the summary of a report without its own HTML page
 //   reports/index.html               a copy of scripts/report-summary.html
 //
 // To add a report, add one entry to REPORTS, and a step that records it. Test: scripts/report-summary.test.mjs
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { gitActivity } from "./report-git.mjs";
+import { fallowPage, geigerPage, mutantsPage, page } from "./report-pages.mjs";
 
 const SCRIPTS = import.meta.dirname;
 const DIR = join(SCRIPTS, "../reports");
@@ -41,18 +44,48 @@ const metric = (name, value, unit = "") => {
 };
 
 /**
- * One entry is one card. `step` is the step that makes the report. The first link
- * is the full report. `read` returns the numbers, main number first, or a text.
+ * One entry is one card. `step` is the step that makes the report. `links` are
+ * its files, in the order of the page. `summary` returns the body of the page that
+ * scripts/report-pages.mjs makes for a report without one; its link is the first.
+ * `read` returns the numbers, main number first, and possibly a text, a link that
+ * goes first, and `days`: the numbers of earlier days, for the history.
  */
 const REPORTS = [
 	{
 		id: "gate",
 		title: "Full gate",
 		step: "gate",
-		links: { "Gate log": "scheduled/gate.txt", "End-to-end tests": "playwright-report/index.html" },
+		links: { "End-to-end tests": "playwright-report/index.html", "Gate log": "scheduled/gate.txt" },
 		read: () => ({
 			metrics: [metric("checks passed", read("scheduled/gate.txt").match(/^gate: \S+ +\d+ s {2}ok$/gm)?.length)],
 		}),
+	},
+	{
+		id: "update",
+		title: "Dependency update",
+		step: "update",
+		links: { "Full report": "scheduled/update.txt" },
+		read: () => {
+			const text = read("scheduled/update.txt");
+			const url = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/m.exec(text)?.[0];
+			// The first form is from cargo, the second one from bun.
+			const updated = text.match(/^ +Updating \S+ v\S+ -> v\S+$|^\^ \S+ \S+ -> \S+$/gm) ?? [];
+			const metrics = [metric("packages updated", updated.length)];
+			if (url) return { metrics, text: "Opened a PR.", link: { name: "Pull request", href: url } };
+			const said = text.match(/^update: .*$/gm)?.at(-1);
+			if (!said) throw new Error("no message");
+			return { metrics, text: said.slice("update: ".length) };
+		},
+	},
+	{
+		id: "git",
+		title: "Git activity, 7 days",
+		step: "git",
+		links: { "Full report": "scheduled/git.txt" },
+		read: ({ finished }) => {
+			const { values, days } = gitActivity(read("scheduled/git.txt"), Date.parse(finished));
+			return { metrics: Object.entries(values).map(([name, value]) => metric(name, value)), days };
+		},
 	},
 	{
 		id: "cover-fe",
@@ -110,7 +143,7 @@ const REPORTS = [
 		id: "stryker",
 		title: "Front-end mutation tests",
 		step: "mutation",
-		links: { "Full report": "mutation/stryker/index.html", Summary: "mutation/summary.md" },
+		links: { Summary: "mutation/stryker/index.html", "Full report": "mutation/summary.md" },
 		read: () => {
 			const text = section(read("mutation/summary.md"), "Stryker");
 			return {
@@ -126,7 +159,11 @@ const REPORTS = [
 		id: "cargo-mutants",
 		title: "Back-end mutation tests",
 		step: "mutation",
-		links: { Summary: "mutation/summary.md" },
+		links: { "Full report": "mutation/summary.md" },
+		summary: () => {
+			const shards = readdirSync(join(DIR, "mutation/cargo-mutants")).filter((name) => name.startsWith("shard-"));
+			return mutantsPage(shards.map((name) => JSON.parse(read(`mutation/cargo-mutants/${name}/mutants.out/outcomes.json`))));
+		},
 		read: () => {
 			const text = section(read("mutation/summary.md"), "cargo-mutants");
 			return {
@@ -142,6 +179,7 @@ const REPORTS = [
 		title: "Unsafe code",
 		step: "geiger",
 		links: { "Full report": "scheduled/geiger.txt" },
+		summary: () => geigerPage(read("scheduled/geiger.txt")),
 		read: () => {
 			// The line of totals has five used/found pairs and no crate name.
 			const totals = /^(\d+)\/\d+ +(\d+)\/\d+(?: +\d+\/\d+){3} *$/m.exec(read("scheduled/geiger.txt"));
@@ -158,6 +196,7 @@ const REPORTS = [
 		title: "Front-end dead code",
 		step: "fallow-fe",
 		links: { "Full report": "scheduled/fallow-fe.txt" },
+		summary: () => fallowPage(read("scheduled/fallow-fe.txt")),
 		read: () => {
 			const text = read("scheduled/fallow-fe.txt");
 			const count = (title, none, some) => {
@@ -178,6 +217,7 @@ const REPORTS = [
 		title: "Back-end dead code",
 		step: "fallow-be",
 		links: { "Full report": "scheduled/fallow-be.txt" },
+		summary: () => fallowPage(read("scheduled/fallow-be.txt")),
 		read: () => {
 			const text = read("scheduled/fallow-be.txt");
 			const complex = text.match(/ cyclomatic \d+ cognitive \d+ \(/g)?.length;
@@ -189,24 +229,10 @@ const REPORTS = [
 			};
 		},
 	},
-	{
-		id: "update",
-		title: "Dependency update",
-		step: "update",
-		links: { Log: "scheduled/update.txt" },
-		read: () => {
-			const text = read("scheduled/update.txt");
-			const url = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/m.exec(text)?.[0];
-			if (url) return { text: "Opened a PR.", link: { name: "Pull request", href: url } };
-			const said = text.match(/^update: .*$/gm)?.at(-1);
-			if (!said) throw new Error("no message");
-			return { text: said.slice("update: ".length) };
-		},
-	},
 ];
 
 /** The data of one card. */
-function card({ id, title, step, links, read: readReport }, { main, steps }) {
+function card({ id, title, step, links, summary, read: readReport }, { main, steps }) {
 	const { passed, failure } = steps[step] ?? {};
 	const result = { id, title, metrics: [], links: [], ...passed };
 	const files = Object.entries(links).map(([name, href]) => ({ name, href }));
@@ -217,12 +243,23 @@ function card({ id, title, step, links, read: readReport }, { main, steps }) {
 		result.status = passed.commit === main ? "passed" : "old";
 		result.links = files;
 		try {
-			const { link, ...numbers } = readReport();
+			const { link, ...numbers } = readReport(passed);
 			Object.assign(result, numbers);
-			if (link) result.links.push(link);
+			if (link) result.links.unshift(link);
 		} catch (error) {
 			console.error(`report-summary: ${id}: ${error.message}`);
 			result.status = "no number";
+		}
+		if (summary) {
+			const href = `summaries/${id}.html`;
+			try {
+				const about = `Commit ${passed.commit.slice(0, 7)}, ${new Date(passed.finished).toLocaleString("en-US")}`;
+				writeWhole(join(DIR, href), page(title, about, summary()));
+				result.links.unshift({ name: "Summary", href });
+			} catch (error) {
+				// The card and its full report stay.
+				console.error(`report-summary: no summary of ${id}: ${error.message}`);
+			}
 		}
 	}
 	if (failure) {
@@ -244,11 +281,11 @@ function card({ id, title, step, links, read: readReport }, { main, steps }) {
  * damaged file can crash the database library, or make it hang. `--no-install`:
  * without it, Bun downloads a missing package and ignores the pinned version.
  */
-function saveHistory(rows) {
+function saveHistory(input) {
 	const { status, signal, stdout, stderr } = spawnSync(
 		process.execPath,
 		["--no-install", join(SCRIPTS, "report-history.mjs"), join(DIR, "reports.db")],
-		{ input: JSON.stringify(rows), encoding: "utf8", timeout: 10_000, killSignal: "SIGKILL" },
+		{ input: JSON.stringify(input), encoding: "utf8", maxBuffer: Infinity, timeout: 10_000, killSignal: "SIGKILL" },
 	);
 	if (status === 0) return { history: JSON.parse(stdout) };
 	console.error(`report-summary: no history (exit ${status ?? signal}): ${stderr}`);
@@ -261,6 +298,12 @@ function historyRows({ id, metrics }) {
 	if (result === "failed" || metrics.length === 0) return [{ ...row, metric: null, value: null }];
 	return metrics.map(({ name, value }) => ({ ...row, metric: name, value }));
 }
+
+/** The rows of the earlier days. The database adds only the days that it does not have. */
+const dayRows = ({ id, days = [] }) =>
+	days.flatMap(({ run_at, commit_sha, values }) =>
+		Object.entries(values).map(([name, value]) => ({ run_at, commit_sha, report: id, result: "passed", metric: name, value })),
+	);
 
 function readResults() {
 	try {
@@ -290,7 +333,7 @@ if (
 	process.exit(2);
 }
 
-mkdirSync(join(DIR, "scheduled"), { recursive: true });
+for (const name of ["scheduled", "summaries"]) mkdirSync(join(DIR, name), { recursive: true });
 const results = readResults();
 const run = { commit, finished: new Date().toISOString(), seconds: Number(seconds) };
 results.main = commit;
@@ -300,12 +343,17 @@ writeWhole(RESULTS, `${JSON.stringify(results, null, "\t")}\n`);
 
 const reports = REPORTS.map((report) => card(report, results));
 const ofStep = reports.filter((_, index) => REPORTS[index].step === step);
-const { history, historyError } = saveHistory(ofStep.flatMap(historyRows));
-for (const { id, metrics, finished } of reports) {
+const { history, historyError } = saveHistory({
+	rows: ofStep.flatMap(historyRows),
+	earlier: result === "ok" ? ofStep.flatMap(dayRows) : [],
+});
+for (const card of reports) {
+	const { id, metrics, finished } = card;
+	delete card.days;
 	for (const number of metrics) {
 		const saved = history?.[id]?.[number.name];
 		// If the run of this number could not save its rows, the history ends earlier.
-		if (saved?.last === finished) number.history = saved.values;
+		if (saved?.at(-1)[0] === finished) number.history = saved;
 	}
 }
 const summary = { main: commit, updated: run.finished, historyError, reports };

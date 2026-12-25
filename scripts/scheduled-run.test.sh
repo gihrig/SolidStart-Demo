@@ -95,7 +95,7 @@ mkdir -p "$TMP"/origin/{backend,frontend,scripts}
 cp "$ROOT/Scripts.toml" "$TMP/origin/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
 cp "$ROOT/frontend/Scripts.toml" "$TMP/origin/frontend/"
-cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,history.mjs} "$TMP/origin/scripts/"
+cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,history.mjs,git.mjs,pages.mjs} "$TMP/origin/scripts/"
 for name in mutation geiger-report fallow-report update-pr; do
   cat >"$TMP/origin/scripts/$name.sh" <<'STUB'
 #!/usr/bin/env bash
@@ -178,6 +178,7 @@ for name in gate cover-be lighthouse; do
   grep -q "^$name .*port=54321" "$RAN" || fail "$name did not get its own Postgres server"
 done
 grep -q "^lighthouse .*headless=1" "$RAN" || fail "Lighthouse opens a browser window"
+[[ "$(page git '.metrics[] | select(.name == "commits") | .value')" == 1 ]] || fail "the page does not show the commit of main"
 [[ "$(history geiger)$(history stryker)" == "passed passed " ]] || fail "not one history row for each step"
 [[ "$(page gate .status) $(page gate .commit)" == "passed $(git -C "$TMP/origin" rev-parse main)" ]] || fail "the page does not show the gate"
 echo "  ok"

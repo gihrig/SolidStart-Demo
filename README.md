@@ -176,8 +176,19 @@ because it reads the working tree. To see new data, reload the page. To add a
 report, add a step to `scripts/scheduled-run.sh` and one entry to `REPORTS` in
 `scripts/report-summary.mjs`.
 
-The page also shows the change of each number since the previous good run, and its
-trend. The values are in `reports/reports.db`, a local Turso database that `sqlite3`
+`scripts/report-summary.html` is the source of the page and has no data. The summary
+script copies it to `reports/index.html`. A report without an HTML page of its own gets
+a "Summary" page in `reports/summaries/`.
+
+The page also shows the change of each number since its previous value. The line at the
+right of a card shows the main number in the last 90 days. Click it to see a larger
+graph of each number of that card, for a week, a month, the year to date or all time.
+
+"Git activity" counts the 7 days before the run, on `main`: lines of code, commits
+without merges, and merged PRs. Lock files, the SBOM and documents do not count as code.
+Its history has one value for each day (UTC), from the first commit.
+
+The values are in `reports/reports.db`, a local Turso database that `sqlite3`
 can also read. `reports/` is git-ignored, so `git clean -fdx` deletes this history. If
 a run cannot use the database, the page says so and still shows the current results.
 `reports/scheduled/summary.txt` has the reason. If the file is damaged, delete

@@ -5,9 +5,11 @@
 //   3. A damaged report or results file does not hide the other reports.
 //   4. Each run adds rows to the database, and keeps the earlier ones. Without the
 //      database, or with a damaged one, the page still shows the current results.
-//   5. The page opens from file:// in Chromium, Firefox and WebKit. It shows new
+//   5. The Git activity has a value for each day since the first commit.
+//   6. A report without an HTML page has a summary page.
+//   7. The page opens from file:// in Chromium, Firefox and WebKit. It shows new
 //      data after a reload, makes no network request, shows HTML in a report as
-//      text, and each link opens.
+//      text, each link opens, and the trend opens a graph with four periods.
 //
 // The script runs in a temporary folder. Needs bun, sqlite3, `bun install` in frontend/
 // and the Playwright browsers. Local only, like the page.
@@ -51,6 +53,11 @@ const DB = join(REPORTS, "reports.db");
 const sql = (query) => execFileSync("sqlite3", [DB, query], { encoding: "utf8" }).trim().split("\n");
 const numbers = (card) => Object.fromEntries(card.metrics.map((m) => [m.name, m.value]));
 
+const values = (metric) => metric.history?.map(([, value]) => value);
+const links = (card) => card.links.map(({ name, href }) => `${name}: ${href}`);
+const DAY = 86_400_000;
+const daysAgo = (days) => new Date(Date.now() - days * DAY).toISOString();
+
 const gate = (ok, failed = 0) =>
 	"gate: some-check          3 s  ok\n".repeat(ok) +
 	"gate: bad-check           3 s  FAILED (exit 1)\n".repeat(failed);
@@ -58,7 +65,7 @@ const gate = (ok, failed = 0) =>
 beforeEach(() => {
 	rmSync(TMP, { recursive: true });
 	mkdirSync(TMP);
-	for (const name of ["report-summary.mjs", "report-summary.html", "report-history.mjs"])
+	for (const name of ["report-summary.mjs", "report-summary.html", "report-history.mjs", "report-git.mjs", "report-pages.mjs"])
 		cpSync(join(SCRIPTS, name), join(TMP, "scripts", name));
 	mkdirSync(join(TMP, "frontend"));
 	writeFileSync(join(TMP, "frontend/package.json"), "{}");
@@ -86,24 +93,52 @@ beforeEach(() => {
 		"## Stryker mutation score (front-end, `src`)\n\n**Score: 83.5%** — report-only\n\n| Survived | 391 |\n\n" +
 			"## cargo-mutants mutation score (back-end)\n\n**Score: 72.7%** — report-only\n\n| missed | 108 |\n",
 	);
+	// `caught` and `missed` are in two shards.
+	const mutant = (summary, file, change) => ({ summary, scenario: { Mutant: { file, name: `${file}:${change}` } } });
+	const shards = [
+		[{ summary: "Success", scenario: "Baseline" }, mutant("CaughtMutant", "src/a.rs", "1:1: replace x"), mutant("Unviable", "src/a.rs", "2:1: replace y")],
+		[mutant("MissedMutant", "src/a.rs", "3:1: replace Vec<i64> with vec![]"), mutant("Timeout", "src/b.rs", "4:1: replace z"), mutant("CaughtMutant", "src/a.rs", "5:1: delete !")],
+	];
+	shards.forEach((outcomes, index) =>
+		write(`mutation/cargo-mutants/shard-${index}/mutants.out/outcomes.json`, JSON.stringify({ outcomes })),
+	);
+	write(
+		"scheduled/git.txt",
+		[
+			`commit ${"3".repeat(40)} ${daysAgo(1)} [${A} ${B}] Merge pull request #7 from x/y`,
+			"",
+			`commit ${"2".repeat(40)} ${daysAgo(2)} [${A}] feat: b`,
+			"",
+			"10\t4\tfrontend/src/a.ts",
+			"900\t800\tfrontend/bun.lock",
+			"70\t60\tREADME.md",
+			"-\t-\tlogo.png",
+			`commit ${"1".repeat(40)} ${daysAgo(20)} [] feat: commit a`,
+			"",
+			"100\t0\tbackend/src/main.rs",
+			"",
+		].join("\n"),
+	);
 	write(
 		"scheduled/geiger.txt",
-		"0/0        17/17        1/1    0/0     0/0      !  tracing 0.1.45\n\n331/1278   26322/53950  735/1091 85/92   1039/1822\n",
+		"0/0        17/17        1/1    0/0     0/0      !  tracing 0.1.45\n331/1278 26305/53933 734/1090 85/92 1039/1822 !  │   ├── libc 0.2.1\n" +
+			"0/0        17/17        1/1    0/0     0/0      !  │   └── tracing 0.1.45\n0/0 0/0 0/0 0/0 0/0 ?  └── clean 1.0.0\n\n331/1278   26322/53950  735/1091 85/92   1039/1822\n",
 	);
 	write(
 		"scheduled/fallow-fe.txt",
-		"## Fallow codebase report\n\n> **4 issues** found\n\n## Fallow health report\n\n> **No functions exceed complexity thresholds**\n\n**9** files\n\n" +
+		"noise of bun install\n## Fallow codebase report\n\n> [!WARNING]\n> **4 issues** found\n\n| File | Export |\n|---|---|\n| `src/<b>.ts` | `unused` |\n\n## Fallow health report\n\n> **No functions exceed complexity thresholds**\n\n**9** files\n\n" +
 			"## Fallow duplication report\n\nFound **1 clone groups** (2 instances) in 2 files.\n",
 	);
 	write(
 		"scheduled/fallow-be.txt",
-		"cargo fallow check: 7 members, 8 targets\n1 issue\n\n== deps ==\n\n## cargo-fallow: complexity\n" +
+		"## cargo-fallow: unused dependencies\n\ncargo fallow check: 7 members, 8 targets\n1 issue\n\n== deps ==\n  web/Cargo.toml\n    :20 serde_json [dependencies], used only by unit-test\n\n## cargo-fallow: complexity\n" +
 			"  src/a.rs:99 handle_socket cyclomatic 17 cognitive 29 (high, 100 lines)\n  src/b.rs:9 other cyclomatic 30 cognitive 2 (high, 10 lines)\n",
 	);
 	write("scheduled/update.txt", "update: main is aaaaaaa. Checkout: /x\nupdate: no new versions.\n");
 });
 
 const STEPS = [
+	"git",
 	"gate",
 	"cover-fe",
 	"cover-be",
@@ -147,6 +182,15 @@ test("each report has its result, numbers, commit, time and link", () => {
 	});
 	assert.deepEqual(numbers(cards["fallow-be"]), { "dependency issues": 1, "complex functions": 2 });
 	assert.equal(cards.update.text, "no new versions.");
+	assert.deepEqual(numbers(cards.update), { "packages updated": 0 });
+	// Not the lock file, the document or the commit of 20 days ago.
+	assert.deepEqual(numbers(cards.git), { "lines added": 10, "lines deleted": 4, commits: 1, "PRs merged": 1 });
+	assert.deepEqual(Object.keys(cards).slice(0, 3), ["gate", "update", "git"]);
+	assert.deepEqual(links(cards.gate), ["End-to-end tests: playwright-report/index.html", "Gate log: scheduled/gate.txt"]);
+	assert.deepEqual(links(cards.stryker), ["Summary: mutation/stryker/index.html", "Full report: mutation/summary.md"]);
+	assert.deepEqual(links(cards["cargo-mutants"]), ["Summary: summaries/cargo-mutants.html", "Full report: mutation/summary.md"]);
+	for (const id of ["geiger", "fallow-fe", "fallow-be"])
+		assert.deepEqual(links(cards[id]), [`Summary: summaries/${id}.html`, `Full report: scheduled/${id}.txt`]);
 });
 
 test("a clean back-end fallow report gives zeros", () => {
@@ -157,12 +201,71 @@ test("a clean back-end fallow report gives zeros", () => {
 	});
 });
 
+/** The cells of each table row in a summary page, as text. */
+const rowsOf = (id) =>
+	[...readFileSync(join(REPORTS, `summaries/${id}.html`), "utf8").matchAll(/<tr>(<td>.*?)<\/tr>/g)].map(([, row]) =>
+		row.split("</td>").slice(0, -1).map((cell) => cell.replace(/<[^>]*>/g, "").trim()),
+	);
+
+test("a summary page has the numbers of each file or crate", () => {
+	recordAll();
+	assert.deepEqual(rowsOf("cargo-mutants"), [
+		["All files", "75.0%", "2", "1", "1", "1", "5"],
+		["src/a.rs", "66.7%", "2", "1", "0", "1", "4"],
+		["src/b.rs", "100.0%", "0", "0", "1", "0", "1"],
+	]);
+	assert.match(readFileSync(join(REPORTS, "summaries/cargo-mutants.html"), "utf8"), /3:1: replace Vec&lt;i64&gt; with/);
+	// A crate that is two times in the tree has one row. The clean crate has none.
+	assert.deepEqual(rowsOf("geiger"), [
+		["All crates", "331", "26,322", "735", "85", "1,039"],
+		["libc 0.2.1", "331", "26,305", "734", "85", "1,039"],
+		["tracing 0.1.45", "0", "17", "1", "0", "0"],
+	]);
+	assert.deepEqual(rowsOf("fallow-fe"), [["src/&lt;b&gt;.ts", "unused"]]);
+	assert.doesNotMatch(readFileSync(join(REPORTS, "summaries/fallow-fe.html"), "utf8"), /noise|WARNING/);
+	assert.deepEqual(rowsOf("fallow-be"), [
+		["web/Cargo.toml:20", "serde_json", "[dependencies], used only by unit-test"],
+		["src/a.rs:99", "handle_socket", "17", "29", "high", "100"],
+		["src/b.rs:9", "other", "30", "2", "high", "10"],
+	]);
+});
+
+test("a summary page that cannot be made does not hide the numbers", () => {
+	write("mutation/cargo-mutants/shard-0/mutants.out/outcomes.json", "{");
+	const card = record("mutation", "ok")["cargo-mutants"];
+	assert.equal(card.status, "passed");
+	assert.deepEqual(links(card), ["Full report: mutation/summary.md"]);
+});
+
+test("the Git activity has one value for each day, also for days without a run", () => {
+	const added = () => sql("SELECT run_at, value FROM results WHERE report = 'git' AND metric = 'lines added' ORDER BY id").map((row) => row.split("|"));
+	const { git } = record("git", "ok");
+	const first = added();
+	// 20 midnights since the first commit, and this run.
+	assert.equal(first.length, 21);
+	assert.deepEqual(first.slice(0, 8).map(([, value]) => value), [...Array(7).fill("100.0"), "0.0"]);
+	assert.equal(git.metrics[0].history.length, 21);
+	assert.equal(git.days, undefined);
+	// A second run adds only itself.
+	record("git", "ok");
+	assert.equal(added().length, 22);
+	// After three days without a run, the next one adds their values.
+	sql(`DELETE FROM results WHERE report = 'git' AND run_at > '${daysAgo(3)}'`);
+	record("git", "ok");
+	assert.deepEqual(added().map(([at]) => at.slice(0, 10)).slice(0, 20), first.map(([at]) => at.slice(0, 10)).slice(0, 20));
+});
+
+test("the update card counts the new versions", () => {
+	write("scheduled/update.txt", "^ browserslist 1.4.0 -> 1.4.1\n    Updating crates.io index\n    Updating js-sys v0.3.107 -> v0.3.108\nupdate: main is a\n");
+	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 2 });
+});
+
 test("an opened update PR is the text and a link", () => {
 	const url = "https://github.com/gihrig/SolidStart-Demo/pull/474";
 	write("scheduled/update.txt", `update: main is aaaaaaa. Checkout: /x\ngate: e2e 52 s  ok\n${url}\n`);
 	const { update } = record("update", "ok");
 	assert.match(update.text, /opened a PR/i);
-	assert.ok(update.links.some((link) => link.href === url));
+	assert.deepEqual(links(update), [`Pull request: ${url}`, "Full report: scheduled/update.txt"]);
 });
 
 test("a failed step keeps the last good numbers and commit, and links its log", () => {
@@ -215,12 +318,12 @@ test("a report without its number, or a damaged results file, does not hide the 
 
 test("each run adds rows to the database, and the card has the earlier values", () => {
 	const first = record("gate", "ok", A).gate;
-	assert.deepEqual(first.metrics[0].history, [35]);
+	assert.deepEqual(values(first.metrics[0]), [35]);
 	record("gate", "failed", B);
 	write("scheduled/gate.txt", gate(36));
 	const { gate: card } = record("gate", "ok", B);
 	// A failure has no number, so it is not in the trend.
-	assert.deepEqual(card.metrics[0].history, [35, 36]);
+	assert.deepEqual(values(card.metrics[0]), [35, 36]);
 	assert.equal(summary.historyError, undefined);
 	assert.deepEqual(sql("SELECT commit_sha, report, result, metric, value FROM results ORDER BY id"), [
 		`${A}|gate|passed|checks passed|35.0`,
@@ -250,9 +353,6 @@ test("one step adds a row for each number of each of its reports", () => {
 		"cargo-mutants|score|72.7",
 		"cargo-mutants|missed|108.0",
 	]);
-	// A report without a number still has a row.
-	record("update", "ok");
-	assert.deepEqual(sql("SELECT result, metric FROM results WHERE report = 'update'"), ["passed|"]);
 });
 
 test("without a usable database, the page still has the current results", () => {
@@ -308,12 +408,13 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await gateCard.getByText("passed", { exact: true }).waitFor();
 			await gateCard.getByText(A.slice(0, 7)).waitFor();
 			assert.equal(await gateCard.locator("time").count(), 1);
-			assert.equal(await page.locator("article").count(), 10);
+			assert.equal(await page.locator("article").count(), 11);
 
 			// Two lines for each card: all the facts and the pill, then the links.
 			for (const article of await page.locator("article").all()) {
 				const box = (selector) => article.locator(selector).first().boundingBox();
-				const [outer, title, time, pill, links] = await Promise.all(["css=:scope", "h2", "time", ".pill", ".links"].map(box));
+				const [title, time, pill, links, trend] = await Promise.all(["h2", "time", ".pill", ".links", ".trend"].map(box));
+				const outer = await article.boundingBox();
 				const middle = ({ y, height }) => y + height / 2;
 				const name = await article.locator("h2").innerText();
 				assert.ok(Math.abs(middle(title) - middle(time)) < 6, `${name}: time`);
@@ -321,6 +422,8 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 				assert.ok(time.x + time.width < pill.x, `${name}: pill is last`);
 				assert.ok(outer.x + outer.width - pill.x - pill.width < 32, `${name}: pill is at the right`);
 				assert.ok(links.y >= title.y + title.height, `${name}: links`);
+				assert.ok(Math.abs(middle(links) - middle(trend)) < 6, `${name}: trend`);
+				assert.ok(outer.x + outer.width - trend.x - trend.width < 32, `${name}: trend is at the right`);
 				assert.ok(outer.height < 100, `${name}: ${outer.height} px high`);
 			}
 
@@ -336,7 +439,29 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await gateCard.getByText("36", { exact: true }).waitFor();
 			await gateCard.getByText("old", { exact: true }).waitFor();
 			await gateCard.getByText("+1", { exact: true }).waitFor();
-			await gateCard.getByRole("img", { name: "Trend: 35, 35, 36" }).waitFor();
+			// The trend opens a larger graph. One value is from 20 days ago, one from another year.
+			const dialog = page.getByRole("dialog");
+			sql(`UPDATE results SET run_at = '${daysAgo(20)}' WHERE id = (SELECT min(id) FROM results WHERE report = 'gate')`);
+			sql("INSERT INTO results (run_at, commit_sha, report, result, metric, value) SELECT '2020-01-01T00:00:00.000Z', commit_sha, report, result, metric, 30 FROM results WHERE report = 'gate' LIMIT 1");
+			record("gate", "ok");
+			await page.reload();
+			await gateCard.getByRole("button", { name: "trend of checks passed" }).click();
+			await dialog.getByRole("heading", { name: "Full gate: checks passed" }).waitFor();
+			await dialog.getByRole("img", { name: "All time: 5 values, lowest 30, highest 36, latest 36" }).waitFor();
+			await dialog.getByRole("button", { name: "Month" }).click();
+			await dialog.getByRole("img", { name: "Month: 4 values, lowest 35" }).waitFor();
+			await dialog.getByRole("button", { name: "Week" }).click();
+			await dialog.getByRole("img", { name: "Week: 3 values" }).waitFor();
+			await dialog.getByRole("button", { name: "Year to date" }).click();
+			await dialog.getByRole("img", { name: "Year to date: " }).waitFor();
+			await page.keyboard.press("Escape");
+			await dialog.waitFor({ state: "hidden" });
+			// Each number of the card has a graph.
+			await card("Git activity").getByRole("button", { name: "trend" }).click();
+			await dialog.getByRole("button", { name: "PRs merged" }).click();
+			await dialog.getByRole("heading", { name: "PRs merged" }).waitFor();
+			await dialog.getByRole("button", { name: "Close" }).click();
+			await dialog.waitFor({ state: "hidden" });
 			await card("Unsafe code").getByText("26,322").waitFor();
 			await card("Lighthouse").getByText("failed", { exact: true }).waitFor();
 
@@ -347,7 +472,7 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await page.reload();
 			await page.getByText(/^No history: /).waitFor();
 			await gateCard.getByText("36", { exact: true }).waitFor();
-			assert.equal(await page.locator(".change, article svg").count(), 0);
+			assert.equal(await page.locator("article:first-child .change, article:first-child .trend").count(), 0);
 
 			assert.deepEqual(errors, []);
 			assert.deepEqual(requests.filter((request) => !request.startsWith("file:")), []);

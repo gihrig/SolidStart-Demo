@@ -74,6 +74,10 @@ again in each run until the maintainer deletes the damaged file. The package is 
 front-end dev dependency, so the SBOM and the scans include it. This database is
 separate from the application database (ADR-0012).
 
+The page data holds the full history, because the page cannot read the database. The
+"Git activity" card is different from the others: `git log` has the dates, so a run also
+adds each day that has no value. A deleted database gets that part of the history back.
+
 **The dependency update is a local run that opens a PR (#444).** The root
 `cgs update` replaced the weekly workflow `deps.yml`. In the checkout of `main`, it
 updates both subtrees, regenerates the SBOM, commits, and runs the full gate with

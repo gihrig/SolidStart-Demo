@@ -76,7 +76,7 @@ export PATH="$TMP/bin:$PATH"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 git init -q -b main "$TMP/origin"
 mkdir -p "$TMP"/origin/{backend,frontend/src,scripts}
-cp "$ROOT"/scripts/{mutation,mutation-report,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-summary.{mjs,html} "$TMP/origin/scripts/"
+cp "$ROOT"/scripts/{mutation,mutation-report,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,git.mjs,pages.mjs} "$TMP/origin/scripts/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
 printf '/reports/\n/.checkout/\n' >"$TMP/origin/.gitignore"
 printf 'node_modules/\n/reports/\n' >"$TMP/origin/frontend/.gitignore"

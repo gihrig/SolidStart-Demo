@@ -151,6 +151,8 @@ else
   # `main` can move after `ls-remote`: use the commit that the reports read.
   main="$(git -C "$checkout" rev-parse HEAD)"
   say "main is ${main:0:7}."
+  # Each commit has one line, then one line for each file (scripts/report-git.mjs).
+  step git "$checkout" "git log -M --numstat --format='commit %H %cI [%P] %s'"
   step geiger "$checkout/backend" "cgs geiger"
   step fallow-be "$checkout" "cgs fallow:be"
   step fallow-fe "$checkout" "(cd frontend && bun install --frozen-lockfile) && cgs fallow:fe"
