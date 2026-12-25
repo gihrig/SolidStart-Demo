@@ -1717,12 +1717,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/cc@1.15.0?package-id=b1c32d9ba1b6e94e",
+      "bom-ref": "pkg:cargo/cc@1.16.0?package-id=40fe973e89e1d62d",
       "type": "library",
       "name": "cc",
-      "version": "1.15.0",
-      "cpe": "cpe:2.3:a:cc_project:cc:1.15.0:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/cc@1.15.0",
+      "version": "1.16.0",
+      "cpe": "cpe:2.3:a:cc_project:cc:1.16.0:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/cc@1.16.0",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1748,7 +1748,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:cc:cc:1.15.0:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:cc:cc:1.16.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -11613,12 +11613,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/pastey@0.2.3?package-id=e6c8097070000bce",
+      "bom-ref": "pkg:cargo/pastey@0.2.4?package-id=122f1465a9205245",
       "type": "library",
       "name": "pastey",
-      "version": "0.2.3",
-      "cpe": "cpe:2.3:a:pastey_project:pastey:0.2.3:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/pastey@0.2.3",
+      "version": "0.2.4",
+      "cpe": "cpe:2.3:a:pastey_project:pastey:0.2.4:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/pastey@0.2.4",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11644,7 +11644,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:pastey:pastey:0.2.3:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:pastey:pastey:0.2.4:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -41347,12 +41347,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/%40ungap/structured-clone@1.4.0?package-id=5c490e6162abd5f3",
+      "bom-ref": "pkg:npm/%40ungap/structured-clone@1.4.1?package-id=0767868b8763e570",
       "type": "library",
       "name": "@ungap/structured-clone",
-      "version": "1.4.0",
-      "cpe": "cpe:2.3:a:\\@ungap\\/structured-clone:\\@ungap\\/structured-clone:1.4.0:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/%40ungap/structured-clone@1.4.0",
+      "version": "1.4.1",
+      "cpe": "cpe:2.3:a:\\@ungap\\/structured-clone:\\@ungap\\/structured-clone:1.4.1:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40ungap/structured-clone@1.4.1",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -41372,23 +41372,23 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@ungap\\/structured-clone:\\@ungap\\/structured_clone:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@ungap\\/structured-clone:\\@ungap\\/structured_clone:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@ungap\\/structured_clone:\\@ungap\\/structured-clone:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@ungap\\/structured_clone:\\@ungap\\/structured-clone:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@ungap\\/structured_clone:\\@ungap\\/structured_clone:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@ungap\\/structured_clone:\\@ungap\\/structured_clone:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@ungap\\/structured:\\@ungap\\/structured-clone:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@ungap\\/structured:\\@ungap\\/structured-clone:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:\\@ungap\\/structured:\\@ungap\\/structured_clone:1.4.0:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:\\@ungap\\/structured:\\@ungap\\/structured_clone:1.4.1:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -57165,12 +57165,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/node-releases@2.0.70?package-id=0f6db7120ae4607f",
+      "bom-ref": "pkg:npm/node-releases@2.0.71?package-id=8363077ec3157e35",
       "type": "library",
       "name": "node-releases",
-      "version": "2.0.70",
-      "cpe": "cpe:2.3:a:node-releases:node-releases:2.0.70:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/node-releases@2.0.70",
+      "version": "2.0.71",
+      "cpe": "cpe:2.3:a:node-releases:node-releases:2.0.71:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/node-releases@2.0.71",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -57190,23 +57190,23 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:node-releases:node_releases:2.0.70:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:node-releases:node_releases:2.0.71:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:node_releases:node-releases:2.0.70:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:node_releases:node-releases:2.0.71:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:node_releases:node_releases:2.0.70:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:node_releases:node_releases:2.0.71:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:node:node-releases:2.0.70:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:node:node-releases:2.0.71:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:node:node_releases:2.0.70:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:node:node_releases:2.0.71:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -64340,7 +64340,7 @@
         "11ee3794adaa343f",
         "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
         "pkg:cargo/modql@0.9.0?package-id=861099eac17750fc",
-        "pkg:cargo/pastey@0.2.3?package-id=e6c8097070000bce",
+        "pkg:cargo/pastey@0.2.4?package-id=122f1465a9205245",
         "pkg:cargo/rpc-router@0.2.0?package-id=c91e0adf4b72e12d",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
@@ -64491,7 +64491,7 @@
       "ref": "pkg:cargo/blake3@1.8.9?package-id=bba656e488625e4c",
       "dependsOn": [
         "pkg:cargo/arrayvec@0.7.9?package-id=7ed9f2f9caeb3e64",
-        "pkg:cargo/cc@1.15.0?package-id=b1c32d9ba1b6e94e",
+        "pkg:cargo/cc@1.16.0?package-id=40fe973e89e1d62d",
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/constant_time_eq@0.6.2?package-id=61b0e0c85ff76c6e",
         "pkg:cargo/cpufeatures@0.3.2?package-id=ff7e7a196eb40d74"
@@ -64516,7 +64516,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/cc@1.15.0?package-id=b1c32d9ba1b6e94e",
+      "ref": "pkg:cargo/cc@1.16.0?package-id=40fe973e89e1d62d",
       "dependsOn": [
         "pkg:cargo/find-msvc-tools@0.1.18?package-id=10e4607ef38dc2e6",
         "pkg:cargo/shlex@2.0.1?package-id=b54a21b61f2f9f64"
@@ -65138,7 +65138,7 @@
     {
       "ref": "pkg:cargo/iana-time-zone-haiku@0.1.2?package-id=8f5cc3fbed19955f",
       "dependsOn": [
-        "pkg:cargo/cc@1.15.0?package-id=b1c32d9ba1b6e94e"
+        "pkg:cargo/cc@1.16.0?package-id=40fe973e89e1d62d"
       ]
     },
     {
@@ -65514,7 +65514,7 @@
     {
       "ref": "pkg:cargo/openssl-sys@0.9.119?package-id=55d1c836c99d38e5",
       "dependsOn": [
-        "pkg:cargo/cc@1.15.0?package-id=b1c32d9ba1b6e94e",
+        "pkg:cargo/cc@1.16.0?package-id=40fe973e89e1d62d",
         "pkg:cargo/libc@0.2.192?package-id=d9f2dc25fe15da6a",
         "pkg:cargo/pkg-config@0.3.34?package-id=82533f2407e836e8",
         "pkg:cargo/vcpkg@0.2.15?package-id=5ed64dc8bbf36612"
@@ -65756,7 +65756,7 @@
     {
       "ref": "pkg:cargo/ring@0.17.14?package-id=0131244e8867681b",
       "dependsOn": [
-        "pkg:cargo/cc@1.15.0?package-id=b1c32d9ba1b6e94e",
+        "pkg:cargo/cc@1.16.0?package-id=40fe973e89e1d62d",
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/getrandom@0.2.17?package-id=d86b6e6feb5a54ae",
         "pkg:cargo/libc@0.2.192?package-id=d9f2dc25fe15da6a",
@@ -67926,7 +67926,7 @@
         "pkg:npm/baseline-browser-mapping@2.11.46?package-id=e32b362f0803cac2",
         "pkg:npm/caniuse-lite@1.0.30001835?package-id=e1e378eec380fbb6",
         "pkg:npm/electron-to-chromium@1.5.514?package-id=46e4d02523236945",
-        "pkg:npm/node-releases@2.0.70?package-id=0f6db7120ae4607f",
+        "pkg:npm/node-releases@2.0.71?package-id=8363077ec3157e35",
         "pkg:npm/update-browserslist-db@1.4.1?package-id=5f72773a298c80d9"
       ]
     },
@@ -68549,7 +68549,7 @@
       "dependsOn": [
         "pkg:npm/%40types/hast@3.0.5?package-id=e5ba6fadc4ec284f",
         "pkg:npm/%40types/mdast@4.0.4?package-id=6e07381087d7899a",
-        "pkg:npm/%40ungap/structured-clone@1.4.0?package-id=5c490e6162abd5f3",
+        "pkg:npm/%40ungap/structured-clone@1.4.1?package-id=0767868b8763e570",
         "pkg:npm/devlop@1.1.0?package-id=9f9d89c4a000827f",
         "pkg:npm/micromark-util-sanitize-uri@2.0.1?package-id=f72ff6d74bdb7469",
         "pkg:npm/trim-lines@3.0.1?package-id=626ed86cc657dc74",
