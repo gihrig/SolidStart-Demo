@@ -288,6 +288,8 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 	test(`the page works from file:// in ${name}`, async () => {
 		const attack = `<img src=x onerror="document.title='attacked'">`;
 		write("scheduled/update.txt", `update: ${attack}\n`);
+		// Two runs, so that each number has a trend.
+		recordAll();
 		recordAll();
 		const browser = await playwright[name].launch();
 		try {
@@ -308,6 +310,20 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			assert.equal(await gateCard.locator("time").count(), 1);
 			assert.equal(await page.locator("article").count(), 10);
 
+			// Two lines for each card: all the facts and the pill, then the links.
+			for (const article of await page.locator("article").all()) {
+				const box = (selector) => article.locator(selector).first().boundingBox();
+				const [outer, title, time, pill, links] = await Promise.all(["css=:scope", "h2", "time", ".pill", ".links"].map(box));
+				const middle = ({ y, height }) => y + height / 2;
+				const name = await article.locator("h2").innerText();
+				assert.ok(Math.abs(middle(title) - middle(time)) < 6, `${name}: time`);
+				assert.ok(Math.abs(middle(title) - middle(pill)) < 6, `${name}: pill`);
+				assert.ok(time.x + time.width < pill.x, `${name}: pill is last`);
+				assert.ok(outer.x + outer.width - pill.x - pill.width < 32, `${name}: pill is at the right`);
+				assert.ok(links.y >= title.y + title.height, `${name}: links`);
+				assert.ok(outer.height < 100, `${name}: ${outer.height} px high`);
+			}
+
 			// HTML from a report stays text.
 			await card("Dependency update").getByText(attack).waitFor();
 			assert.equal(await page.locator("img").count(), 0);
@@ -319,8 +335,8 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await page.reload();
 			await gateCard.getByText("36", { exact: true }).waitFor();
 			await gateCard.getByText("old", { exact: true }).waitFor();
-			await gateCard.getByText("+1 since the previous good run").waitFor();
-			await gateCard.getByRole("img", { name: "Trend: 35, 36" }).waitFor();
+			await gateCard.getByText("+1", { exact: true }).waitFor();
+			await gateCard.getByRole("img", { name: "Trend: 35, 35, 36" }).waitFor();
 			await card("Unsafe code").getByText("26,322").waitFor();
 			await card("Lighthouse").getByText("failed", { exact: true }).waitFor();
 
@@ -331,7 +347,7 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await page.reload();
 			await page.getByText(/^No history: /).waitFor();
 			await gateCard.getByText("36", { exact: true }).waitFor();
-			assert.equal(await page.getByText("since the previous good run").count(), 0);
+			assert.equal(await page.locator(".change, article svg").count(), 0);
 
 			assert.deepEqual(errors, []);
 			assert.deepEqual(requests.filter((request) => !request.startsWith("file:")), []);
