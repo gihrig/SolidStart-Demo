@@ -38905,6 +38905,398 @@
       ]
     },
     {
+      "bom-ref": "pkg:npm/%40tursodatabase/database-common@0.8.4?package-id=a446ca80270f197d",
+      "type": "library",
+      "name": "@tursodatabase/database-common",
+      "version": "0.8.4",
+      "cpe": "cpe:2.3:a:\\@tursodatabase\\/database-common:\\@tursodatabase\\/database-common:0.8.4:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tursodatabase/database-common@0.8.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-common:\\@tursodatabase\\/database_common:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_common:\\@tursodatabase\\/database-common:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_common:\\@tursodatabase\\/database_common:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database-common:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database_common:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40tursodatabase/database-darwin-arm64@0.8.4?package-id=0344e0ba62f8ff01",
+      "type": "library",
+      "name": "@tursodatabase/database-darwin-arm64",
+      "version": "0.8.4",
+      "cpe": "cpe:2.3:a:\\@tursodatabase\\/database-darwin-arm64:\\@tursodatabase\\/database-darwin-arm64:0.8.4:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tursodatabase/database-darwin-arm64@0.8.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-darwin-arm64:\\@tursodatabase\\/database_darwin_arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_darwin_arm64:\\@tursodatabase\\/database-darwin-arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_darwin_arm64:\\@tursodatabase\\/database_darwin_arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-darwin:\\@tursodatabase\\/database-darwin-arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-darwin:\\@tursodatabase\\/database_darwin_arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_darwin:\\@tursodatabase\\/database-darwin-arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_darwin:\\@tursodatabase\\/database_darwin_arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database-darwin-arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database_darwin_arm64:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40tursodatabase/database-linux-arm64-gnu@0.8.4?package-id=1906260169442f91",
+      "type": "library",
+      "name": "@tursodatabase/database-linux-arm64-gnu",
+      "version": "0.8.4",
+      "cpe": "cpe:2.3:a:\\@tursodatabase\\/database-linux-arm64-gnu:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tursodatabase/database-linux-arm64-gnu@0.8.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux-arm64-gnu:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_arm64_gnu:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_arm64_gnu:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux-arm64:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux-arm64:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_arm64:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_arm64:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database-linux-arm64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database_linux_arm64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40tursodatabase/database-linux-x64-gnu@0.8.4?package-id=4d921655105c85bf",
+      "type": "library",
+      "name": "@tursodatabase/database-linux-x64-gnu",
+      "version": "0.8.4",
+      "cpe": "cpe:2.3:a:\\@tursodatabase\\/database-linux-x64-gnu:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tursodatabase/database-linux-x64-gnu@0.8.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux-x64-gnu:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_x64_gnu:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_x64_gnu:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux-x64:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux-x64:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_x64:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux_x64:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-linux:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_linux:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database-linux-x64-gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database_linux_x64_gnu:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40tursodatabase/database-win32-x64-msvc@0.8.4?package-id=f7a7a2cc2f8904c3",
+      "type": "library",
+      "name": "@tursodatabase/database-win32-x64-msvc",
+      "version": "0.8.4",
+      "cpe": "cpe:2.3:a:\\@tursodatabase\\/database-win32-x64-msvc:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tursodatabase/database-win32-x64-msvc@0.8.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-win32-x64-msvc:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_win32_x64_msvc:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_win32_x64_msvc:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-win32-x64:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-win32-x64:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_win32_x64:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_win32_x64:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-win32:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database-win32:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_win32:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database_win32:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database-win32-x64-msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database_win32_x64_msvc:0.8.4:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/%40tursodatabase/database@0.8.4?package-id=edc90485dec55136",
+      "type": "library",
+      "name": "@tursodatabase/database",
+      "version": "0.8.4",
+      "cpe": "cpe:2.3:a:\\@tursodatabase\\/database:\\@tursodatabase\\/database:0.8.4:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/%40tursodatabase/database@0.8.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "javascript-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "javascript"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "npm"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "javascript-yarn-lock-entry"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/frontend/yarn.lock"
+        }
+      ]
+    },
+    {
       "bom-ref": "pkg:npm/%40tybys/wasm-util@0.10.5?package-id=786127f4f7f38381",
       "type": "library",
       "name": "@tybys/wasm-util",
@@ -67289,6 +67681,16 @@
         "pkg:npm/dom-accessibility-api@0.6.3?package-id=ade5a43e8fb4178f",
         "pkg:npm/picocolors@1.1.1?package-id=c4e2de535873e51f",
         "pkg:npm/redent@3.0.0?package-id=964095d624c3a690"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40tursodatabase/database@0.8.4?package-id=edc90485dec55136",
+      "dependsOn": [
+        "pkg:npm/%40tursodatabase/database-common@0.8.4?package-id=a446ca80270f197d",
+        "pkg:npm/%40tursodatabase/database-darwin-arm64@0.8.4?package-id=0344e0ba62f8ff01",
+        "pkg:npm/%40tursodatabase/database-linux-arm64-gnu@0.8.4?package-id=1906260169442f91",
+        "pkg:npm/%40tursodatabase/database-linux-x64-gnu@0.8.4?package-id=4d921655105c85bf",
+        "pkg:npm/%40tursodatabase/database-win32-x64-msvc@0.8.4?package-id=f7a7a2cc2f8904c3"
       ]
     },
     {

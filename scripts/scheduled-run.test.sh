@@ -7,16 +7,18 @@
 #   2. Unchanged main — a second start runs only the update. A new commit runs
 #      each step.
 #   3. Failed step — the other steps run, the run fails, and the summary names
-#      the step. The next start tries again.
+#      the step. The last good report stays. The next start tries again.
 #   4. Start checks — as root, if Docker does not start or without the network,
 #      it exits with a clear message and runs no step.
 #   5. One at a time — a second start exits, also during a `cgs mutation` by
 #      hand. SIGTERM stops the running step.
-# After each run, the working tree is unchanged.
+# After each run, the working tree is unchanged and no Postgres server stays. Each
+# step that rebuilds the database has its own server. The report page shows each
+# result (#475; scripts/report-summary.test.mjs tests the page itself).
 #
 # The scripts run in a temporary repo and a temporary home folder with stub
 # tools and stub recipe scripts. Git, cgs, Scripts.toml and the locks are real.
-# Needs macOS and cgs. Local only, like the run itself.
+# Needs macOS, cgs, bun, jq, sqlite3 and `bun install` in frontend/. Local only, like the run itself.
 #   scripts/scheduled-run.test.sh
 set -euo pipefail
 
@@ -46,11 +48,44 @@ cat >"$BIN/docker" <<'STUB'
 #!/bin/sh
 case "$1" in
 info) [ -e "$HOME/docker-up" ] ;;
+run) [ ! -e "$HOME/fail-postgres" ] && touch "$HOME/postgres" && echo container ;;
+port) echo "127.0.0.1:54321" ;;
+ps) [ ! -e "$HOME/postgres" ] || echo container ;;
+rm) rm "$HOME/postgres" ;;
 desktop) [ ! -e "$HOME/fail-docker" ] && touch "$HOME/docker-up" && { sleep 60 & } ;;
 esac
 STUB
-printf '#!/bin/sh\nexit 0\n' >"$BIN/bun"
-chmod +x "$BIN"/{docker,bun}
+# Bun installs nothing, but it runs the summary script.
+# shellcheck disable=SC2016 # the stub expands them
+printf '#!/bin/sh\n[ "$1" = install ] || exec "%s" "$@"\n' "$(command -v bun)" >"$BIN/bun"
+# The coverage tools and the front-end recipes write their reports, as the real
+# ones do. Each logs the version that it reads and its Postgres port.
+cat >"$BIN/cargo" <<'STUB'
+#!/bin/sh
+case "$*" in
+"llvm-cov --html")
+  echo "cover-be $(cat ../marker) port=${PGPORT:-none}" >>"$HOME/ran"
+  mkdir -p target/llvm-cov/html
+  cp ../marker target/llvm-cov/html/index.html
+  ;;
+"llvm-cov report "*) echo '{}' >target/llvm-cov/html/summary.json ;;
+*) exit 9 ;;
+esac
+STUB
+cat >"$BIN/vpr" <<'STUB'
+#!/bin/sh
+case "$1" in
+test:cover) name=cover-fe; out=reports/coverage; file=index.html ;;
+lighthouse) name=lighthouse; out=reports/lighthouse; file=lighthouse-report.html ;;
+*) exit 9 ;;
+esac
+echo "$name $(cat ../marker) port=${PGPORT:-none} headless=${LIGHTHOUSE_HEADLESS:-0}" >>"$HOME/ran"
+[ ! -e "$HOME/no-report-$name" ] || exit 0
+mkdir -p "$out"
+cp ../marker "$out/$file"
+[ ! -e "$HOME/fail-$name" ]
+STUB
+chmod +x "$BIN"/{docker,bun,cargo,vpr}
 
 # A stub recipe script logs its name, its argument and the version it tests.
 # If $HOME/fail-<name> exists, it fails. If $HOME/slow exists, it takes 4 s.
@@ -59,19 +94,46 @@ git init -q -b main "$TMP/origin"
 mkdir -p "$TMP"/origin/{backend,frontend,scripts}
 cp "$ROOT/Scripts.toml" "$TMP/origin/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
-cp "$ROOT"/scripts/{scheduled-run,main-checkout}.sh "$TMP/origin/scripts/"
+cp "$ROOT/frontend/Scripts.toml" "$TMP/origin/frontend/"
+cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,history.mjs,git.mjs,pages.mjs} "$TMP/origin/scripts/"
 for name in mutation geiger-report fallow-report update-pr; do
   cat >"$TMP/origin/scripts/$name.sh" <<'STUB'
 #!/usr/bin/env bash
 name="$(basename "$0" .sh)${1:+-$1}"
 echo "$name $(cat "$(dirname "$0")/../marker")" >>"$HOME/ran"
 echo "report of $name"
+# As the real one, the mutation run gets the newest main. It must not record its
+# result, because the scheduled run does: two records give two history rows.
+if [[ "$name" == mutation ]]; then
+  "$(dirname "$0")/main-checkout.sh" >/dev/null
+  [[ -n "${MUTATION_NO_RECORD:-}" ]] || echo "second-record" >>"$HOME/ran"
+fi
+if [[ "$name" == update-pr ]]; then
+  [[ ! -e "$HOME/move-main-late" ]] || git -C "$(git remote get-url origin)" -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved-late
+  "$(dirname "$0")/main-checkout.sh" >/dev/null
+fi
+if [[ "$name" == geiger-report && -e "$HOME/move-main" ]]; then
+  git -C "$(git remote get-url origin)" -c user.name=t -c user.email=t@t commit -q --allow-empty -m moved
+fi
 [[ ! -e "$HOME/slow" ]] || { sleep 4; echo "$name finished" >>"$HOME/ran"; }
 [[ ! -e "$HOME/fail-$name" ]]
 STUB
   chmod +x "$TMP/origin/scripts/$name.sh"
 done
-printf '/reports/\n/.checkout/\n' >"$TMP/origin/.gitignore"
+# The gate also writes the Playwright report, before it fails.
+cat >"$TMP/origin/scripts/gate.sh" <<'STUB'
+#!/usr/bin/env bash
+cd "$(dirname "$0")/.."
+echo "gate $(cat marker) port=${PGPORT:-none}" >>"$HOME/ran"
+mkdir -p reports/gate frontend/reports/playwright-{report,test-results}
+cp marker reports/gate/e2e.log
+cp marker frontend/reports/playwright-report/index.html
+cp marker frontend/reports/playwright-test-results/last-run
+echo "gate: e2e                52 s  ok"
+[[ ! -e "$HOME/fail-gate" ]]
+STUB
+chmod +x "$TMP/origin/scripts/gate.sh"
+printf '/reports/\n/.checkout/\n/frontend/reports/\n/frontend/node_modules\n/backend/target/\n' >"$TMP/origin/.gitignore"
 echo "main" | tee "$TMP/origin/marker" >"$TMP/origin/frontend/a.ts"
 git -C "$TMP/origin" add -A
 git -C "$TMP/origin" commit -qm init
@@ -80,6 +142,7 @@ git -C "$TMP/origin" commit -qm init
 git clone -q "$TMP/origin" "$REPO"
 git -C "$REPO" switch -qc feature
 echo "dirty" >"$REPO/marker"
+ln -s "$ROOT/frontend/node_modules" "$REPO/frontend/node_modules"
 echo "untracked" >"$REPO/frontend/new.ts"
 state() { git -C "$REPO" status --porcelain --branch; git -C "$REPO" rev-parse HEAD; git -C "$REPO" diff; cat "$REPO/frontend/new.ts"; cat "$REPO/.git/config"; }
 before="$(state)"
@@ -89,11 +152,21 @@ run() {
   : >"$RAN"
   if env -i HOME="$FAKE_HOME" "$REPO/scripts/scheduled-run.sh" >"$TMP/run.out" 2>&1; then RC=0; else RC=$?; fi
   [[ "$(state)" == "$before" ]] || fail "the working tree changed"
+  [[ ! -e "$FAKE_HOME/postgres" ]] || fail "a Postgres server stayed"
 }
 # The stub scripts that ran, as one line. The mutation and update stubs run from
 # the working tree: the real ones make their own checkout.
 ran() { sed '/ finished$/d; s/ .*//' "$RAN" | sort | tr '\n' ' '; }
-ALL="fallow-report-backend fallow-report-frontend geiger-report mutation update-pr "
+ALL="cover-be cover-fe fallow-report-backend fallow-report-frontend gate geiger-report lighthouse mutation update-pr "
+# Prints the version of `main` in each published report, as one line.
+published() {
+  (cd "$REPO/reports" && cat gate/e2e.log playwright-report/index.html playwright-test-results/last-run \
+    coverage/index.html coverage-backend/index.html lighthouse/lighthouse-report.html) | tr '\n' ' '
+}
+# Prints the results of a report in the history, oldest first, as one line.
+history() { sqlite3 "$REPO/reports/reports.db" "SELECT result FROM results WHERE report = '$1' ORDER BY id" | tr '\n' ' '; }
+# $1 = card, $2 = field.
+page() { sed 's/^window.reportSummary = //; s/;$//' "$REPO/reports/summary.js" | jq -r ".reports[] | select(.id == \"$1\") | $2"; }
 
 echo "1/5 bare start: Docker starts; each step runs with env -i, on main, and has a log"
 run
@@ -104,6 +177,14 @@ grep -vE '^(mutation|update-pr) ' "$RAN" | grep -q dirty && fail "a report read 
 for name in mutation geiger-report fallow-report-frontend fallow-report-backend update-pr; do
   grep -qrx "report of $name" "$OUT" || fail "no log of $name"
 done
+[[ "$(published)" == "main main main main main main " ]] || fail "wrong reports: $(published)"
+for name in gate cover-be lighthouse; do
+  grep -q "^$name .*port=54321" "$RAN" || fail "$name did not get its own Postgres server"
+done
+grep -q "^lighthouse .*headless=1" "$RAN" || fail "Lighthouse opens a browser window"
+[[ "$(page git '.metrics[] | select(.name == "commits") | .value')" == 1 ]] || fail "the page does not show the commit of main"
+[[ "$(history geiger)$(history stryker)" == "passed passed " ]] || fail "not one history row for each step"
+[[ "$(page gate .status) $(page gate .commit)" == "passed $(git -C "$TMP/origin" rev-parse main)" ]] || fail "the page does not show the gate"
 echo "  ok"
 
 echo "2/5 unchanged main: the second start runs only the update; a new commit runs each step"
@@ -115,20 +196,59 @@ git -C "$TMP/origin" commit -qam main2
 run
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "a changed main ran: $(ran)"
 grep -qx 'geiger-report main2' "$RAN" || fail "a report did not read the new main"
+[[ "$(published)" == "main2 main2 main2 main2 main2 main2 " ]] || fail "an old report stayed: $(published)"
 echo "  ok"
 
 echo "3/5 failed step: the others run, the run fails and names it, and is not the last run"
 echo "main3" >"$TMP/origin/marker"
 git -C "$TMP/origin" commit -qam main3
-touch "$FAKE_HOME/fail-geiger-report" "$FAKE_HOME/fail-mutation"
+touch "$FAKE_HOME"/fail-{geiger-report,mutation,gate,lighthouse} "$FAKE_HOME/no-report-cover-fe"
 run
 [[ "$RC" -ne 0 ]] || fail "a failed step did not fail the run"
 [[ "$(ran)" == "$ALL" ]] || fail "a failed step stopped the others: $(ran)"
-grep -q 'failed: geiger mutation\.' "$OUT/summary.txt" || fail "the summary does not name each failed step"
-rm "$FAKE_HOME"/fail-*
+grep -q 'failed: geiger gate cover-fe lighthouse mutation\.' "$OUT/summary.txt" || fail "the summary does not name each failed step"
+[[ "$(published)" == "main2 main2 main2 main2 main3 main2 " ]] || fail "a failed step changed the last good report: $(published)"
+for name in gate lighthouse geiger stryker; do
+  [[ "$(page "$name" .status)" == "failed" ]] || fail "the page does not mark the failed $name"
+done
+grep -qx "report of geiger-report" "$OUT/geiger.txt" || fail "the last good geiger report is missing"
+rm "$FAKE_HOME"/{fail,no-report}-*
+# Without a Postgres server, no step can use the development database.
+touch "$FAKE_HOME/fail-postgres"
 run
+grep -q 'failed: gate cover-be lighthouse\.' "$OUT/summary.txt" || fail "a step passed without its Postgres server"
+grep -qE '^(gate|cover-be|lighthouse) ' "$RAN" && fail "a step ran without its Postgres server"
+rm "$FAKE_HOME/fail-postgres"
+run
+[[ "$(published)" == "main3 main3 main3 main3 main3 main3 " ]] || fail "the next run did not publish: $(published)"
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "the start after a failed run ran: $(ran)"
 echo "  ok"
+
+# A damaged history does not fail the run, and the summary has the reason.
+rm "$REPO"/reports/reports.db*
+echo garbage >"$REPO/reports/reports.db"
+run
+[[ "$RC" -eq 0 ]] || fail "a damaged history failed the run"
+grep -q "File is not a database" "$OUT/summary.txt" || fail "the summary does not have the database error"
+rm "$REPO/reports/reports.db"
+
+# `main` moves during the reports. The mutation run then tests the new one.
+echo "main3b" >"$TMP/origin/marker"
+git -C "$TMP/origin" commit -qam main3b
+touch "$FAKE_HOME/move-main"
+run
+rm "$FAKE_HOME/move-main"
+[[ "$RC" -eq 0 && "$(page gate .status)" == "old" ]] || fail "the page went back to an older main"
+[[ "$(page gate .commit)" == "$(git -C "$TMP/origin" rev-parse main~1)" ]] || fail "the gate has the wrong commit"
+run
+[[ "$RC" -eq 0 && "$(ran)" == "$ALL" && "$(page gate .status)" == "passed" ]] || fail "the reports did not follow the moved main"
+
+# `main` moves after the mutation run. The update then reads the new one.
+touch "$FAKE_HOME/move-main-late"
+run
+rm "$FAKE_HOME/move-main-late"
+[[ "$RC" -eq 0 && "$(page update .commit)" == "$(git -C "$TMP/origin" rev-parse main)" ]] || fail "the update has the wrong commit"
+[[ "$(page gate .status)" == "old" ]] || fail "the reports of the older main are not old"
 
 echo "4/5 start checks: root, no Docker start or no network exits with a message; no step runs"
 echo "main4" >"$TMP/origin/marker"
@@ -183,6 +303,8 @@ kill -TERM "$PID"
 if wait "$PID"; then fail "a stopped run passed"; fi
 PID=""
 grep -q "stopped during geiger" "$OUT/summary.txt" || fail "the summary does not name the stopped step"
+[[ "$(page geiger .status)" == "failed" ]] || fail "the page does not mark the stopped step"
+[[ "$(history geiger)" == *"failed " ]] || fail "the history does not have the stopped step"
 sleep 5
 grep -q finished "$RAN" && fail "the step of the stopped run did not stop"
 [[ "$(ran)" == "geiger-report " ]] || fail "a stopped run started the next step"

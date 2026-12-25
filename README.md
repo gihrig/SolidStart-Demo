@@ -156,8 +156,40 @@ Six surfaces run the scans. Each surface has a clear job.
 5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
    and `grype`. A newly disclosed advisory can trip an unchanged lockfile,
    so these two gates run daily; every other check runs only on a PR or a push.
-6. **Local schedule.** `cgs scheduled` runs `cgs mutation` and the three reports
-   on `main`, only if `main` changed since the last run that passed. It then runs
-   `cgs update` each time. Start it after the backup. It needs no arguments and no
-   environment, but it needs Docker and the network.
+6. **Local schedule.** `cgs scheduled` runs the three reports, the full gate, both
+   coverage reports, Lighthouse and `cgs mutation` on `main`, only if `main`
+   changed since the last run that passed. It then runs `cgs update` each time.
+   Start it after the backup. It needs no arguments and no environment, but it
+   needs Docker, the network, Brave Browser, and free ports 3000, 3443 and 8080.
    `reports/scheduled/summary.txt` names each failed step.
+
+## The report page
+
+Open `reports/index.html` in a browser. It shows the last good result of each
+report, its commit, its finish time and a link to the full report. It marks a
+failed, missing or old report. "Old" means that the report is not from the newest
+`main` that a run read. "No number" means that the page cannot read the main number
+in the report. The page needs no server and makes no network request.
+
+`cgs scheduled` and `cgs mutation` update the page. `cgs gate` by hand does not,
+because it reads the working tree. To see new data, reload the page. To add a
+report, add a step to `scripts/scheduled-run.sh` and one entry to `REPORTS` in
+`scripts/report-summary.mjs`.
+
+`scripts/report-summary.html` is the source of the page and has no data. The summary
+script copies it to `reports/index.html`. A report without an HTML page of its own gets
+a "Summary" page in `reports/summaries/`.
+
+The page also shows the change of each number since its previous value. The line at the
+right of a card shows the main number in the last 90 days. Click it to see a larger
+graph of each number of that card, for a week, a month, the year to date or all time.
+
+"Git activity" counts the 7 days before the run, on `main`: lines of code, commits
+without merges, and merged PRs. Lock files, the SBOM and documents do not count as code.
+Its history has one value for each day (UTC), from the first commit.
+
+The values are in `reports/reports.db`, a local Turso database that `sqlite3`
+can also read. `reports/` is git-ignored, so `git clean -fdx` deletes this history. If
+a run cannot use the database, the page says so and still shows the current results.
+`reports/scheduled/summary.txt` has the reason. If the file is damaged, delete
+`reports/reports.db` and `reports/reports.db-wal`. The next run starts a new history.

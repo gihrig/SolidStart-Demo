@@ -6,6 +6,8 @@
 # Lighthouse against https://localhost:3443, then stops all three. Assumes
 # Postgres is running (see `cgs db`). The back-end start rebuilds the DB from
 # the seed, so the report shows the seeded Jedi page.
+# It opens the report in a browser. LIGHTHOUSE_HEADLESS=1 opens no window at all
+# (`cgs scheduled`, #475).
 
 # Exit on error
 set -e
@@ -136,11 +138,18 @@ until edge_ready; do
 done
 echo "HTTPS edge OK: https://localhost:3443 serves the page and routes /api to the back-end"
 
+CHROME_FLAGS="--ignore-certificate-errors"
+VIEW="--view"
+if [ "$LIGHTHOUSE_HEADLESS" = "1" ]; then
+  CHROME_FLAGS="$CHROME_FLAGS --headless=new"
+  VIEW=""
+fi
+
 echo "Running Lighthouse (report -> $REPORT)..."
 set +e
 CHROME_PATH="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
-  lighthouse https://localhost:3443 --chrome-flags=--ignore-certificate-errors \
-  --output html --output-path "./$REPORT" --view
+  lighthouse https://localhost:3443 --chrome-flags="$CHROME_FLAGS" \
+  --output html --output-path "./$REPORT" $VIEW
 LH_EXIT=$?
 
 # Cleanup happens automatically via trap

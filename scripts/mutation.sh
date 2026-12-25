@@ -14,7 +14,9 @@
 #   lock is on an open file, so it ends with the run, also after a crash.
 #
 # Output, in the git-ignored reports/mutation/: summary.md (the scores),
-# run.log, stryker/index.html, cargo-mutants/shard-*/mutants.out/.
+# run.log, stryker/index.html, cargo-mutants/shard-*/mutants.out/. It then updates
+# the page reports/index.html (#475). A failed run does not change
+# reports/mutation/: its output stays in .checkout/mutation/.
 #
 # macOS only (lockf). Needs Docker, bun, jq, cargo-nextest and cargo-mutants.
 set -euo pipefail
@@ -24,7 +26,8 @@ CARGO_MUTANTS_VERSION="27.1.0"
 BACKEND_JOBS=4
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="$ROOT/reports/mutation"
+REPORT="$ROOT/reports/mutation"
+OUT="$ROOT/.checkout/mutation"
 LABEL="mutation-checkout=$ROOT/.checkout/main"
 
 die() { echo "mutation.sh: $1" >&2; exit 1; }
@@ -42,13 +45,20 @@ cargo nextest --version >/dev/null 2>&1 || die "cargo-nextest not found."
   die "needs cargo-mutants $CARGO_MUTANTS_VERSION: cargo install cargo-mutants --version =$CARGO_MUTANTS_VERSION --locked"
 
 remove_containers() { "$ROOT/scripts/test-postgres.sh" remove "$LABEL"; }
+# Updates the report page. $1 = ok or failed. `cgs scheduled` sets
+# MUTATION_NO_RECORD, because it records each step itself.
+record() { [[ -n "${MUTATION_NO_RECORD:-}" ]] || bun "$ROOT/scripts/report-summary.mjs" mutation "$1" "$(git -C "$CHECKOUT" rev-parse origin/main)" "$SECONDS"; }
 tools_pid=""
+CHECKOUT=""
+passed=""
 cleanup() {
   if [[ -n "$tools_pid" ]]; then
     kill -TERM "$tools_pid" 2>/dev/null || true
     wait "$tools_pid" 2>/dev/null || true
   fi
   remove_containers
+  # Also a stopped run. Without a checkout, the run tested no commit.
+  [[ -n "$passed" || -z "$CHECKOUT" ]] || record failed || true
 }
 trap cleanup EXIT
 trap 'exit 129' HUP
@@ -59,11 +69,10 @@ trap 'exit 143' TERM
 remove_containers
 
 CHECKOUT="$("$ROOT/scripts/main-checkout.sh")"
-echo "Mutation run on main $(git -C "$CHECKOUT" rev-parse --short HEAD); output: $OUT"
+echo "Mutation run on main $(git -C "$CHECKOUT" rev-parse --short HEAD); output: $REPORT"
 cd "$CHECKOUT/frontend"
 bun install --frozen-lockfile
 
-# Only now: a failed checkout or install keeps the last report.
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -84,4 +93,10 @@ wait "$tools_pid" || rc=$?
 tools_pid=""
 
 "$report" total "$OUT" "$BACKEND_JOBS" || rc=1
-[[ "$rc" -eq 0 ]] || die "a tool failed. See $OUT/run.log."
+[[ "$rc" -eq 0 ]] || die "a tool failed. See $OUT/run.log and $OUT/summary.md."
+
+mkdir -p "$ROOT/reports"
+rm -rf "$REPORT"
+mv "$OUT" "$REPORT"
+passed=1
+record ok || die "the report is in $REPORT, but the page reports/index.html is not updated."

@@ -36,8 +36,8 @@ update = { command = "./scripts/update-pr.sh", info = "         Update both subt
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "          [Rep] Run both test suites with coverage" }
 "fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "      [Rep] Front-end dead code + complexity + duplication (report-only; needs fallow:install, bun i)" }
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "      [Rep] Back-end unused deps + complexity report (cargo-fallow; report-only; needs fallow:install)" }
-mutation = { command = "./scripts/mutation.sh", info = "       [Rep] Mutation tests of main: Stryker + cargo-mutants (report-only; needs Docker; reports/mutation/)" }
-scheduled = { command = "./scripts/scheduled-run.sh", info = "      [Rep] Reports + mutation if main changed; then cgs update (start after backup; reports/scheduled/)" }
+mutation = { command = "./scripts/mutation.sh", info = "       [Rep] Mutation tests of main: Stryker + cargo-mutants (needs Docker); updates reports/index.html" }
+scheduled = { command = "./scripts/scheduled-run.sh", info = "      [Rep] All reports if main changed; then cgs update (start after backup); see reports/index.html" }
 
 # --- Correctness ---
 "adr:index:check" = { command = "./scripts/adr-index.sh check", info = "[Cor] Verify docs/adr/README.md is current (CI guard)" }

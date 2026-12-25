@@ -6,11 +6,12 @@
 #      for each tool. Each back-end job gets its own Postgres port, never 5432.
 #      The run tests `main` and leaves the working tree unchanged.
 #   2. Tool error — a crash of one tool fails the run; the other tool still
-#      gets its score.
+#      gets its score, in .checkout/mutation/. The last good report stays.
 #   3. Second start — it exits with a message, and the first run finishes.
 #   4. Stopped run — SIGTERM stops the tools and removes the containers.
 #   5. Changed remote — a run follows a new `origin` of the working repo.
-# After each run, no container of the run stays.
+# After each run, no container of the run stays. The report page shows the result
+# of the run (#475).
 #
 # The scripts run in a temporary repo with stub mutation tools. Git, Docker,
 # concurrently and the lock are real. Needs macOS, Docker and `bun install` in
@@ -22,8 +23,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 REPO="$TMP/repo"
 OUT="$REPO/reports/mutation"
+FAILED_OUT="$REPO/.checkout/mutation"
 LABEL="mutation-checkout=$REPO/.checkout/main"
 export STUB_LOG="$TMP/stub.log" STUB_CONCURRENTLY="$ROOT/frontend/node_modules/.bin/concurrently"
+REAL_BUN="$(command -v bun)"
+export REAL_BUN
 
 cleanup() {
   docker ps -aq --filter "label=$LABEL" | xargs -r docker rm -f >/dev/null
@@ -52,6 +56,7 @@ exit 2
 STUB
 cat >"$TMP/bin/bun" <<'STUB'
 #!/usr/bin/env bash
+[[ "$1" == "install" ]] || exec "$REAL_BUN" "$@"
 mkdir -p node_modules/.bin
 ln -sf "$STUB_CONCURRENTLY" node_modules/.bin/concurrently
 cp "$(dirname "$0")/stryker-stub" node_modules/.bin/stryker
@@ -62,6 +67,7 @@ echo "stryker in=$(cat ../marker)" >>"$STUB_LOG"
 [[ "${STUB_STRYKER:-}" == "crash" ]] && exit 1
 mkdir -p reports/mutation
 echo '{"files":{"a.ts":{"mutants":[{"status":"Killed"},{"status":"Survived"}]}}}' >reports/mutation/mutation.json
+echo '<h1>stryker</h1>' >reports/mutation/index.html
 STUB
 chmod +x "$TMP"/bin/*
 export PATH="$TMP/bin:$PATH"
@@ -70,7 +76,7 @@ export PATH="$TMP/bin:$PATH"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 git init -q -b main "$TMP/origin"
 mkdir -p "$TMP"/origin/{backend,frontend/src,scripts}
-cp "$ROOT"/scripts/{mutation,mutation-report,main-checkout,test-postgres}.sh "$TMP/origin/scripts/"
+cp "$ROOT"/scripts/{mutation,mutation-report,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,git.mjs,pages.mjs} "$TMP/origin/scripts/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
 printf '/reports/\n/.checkout/\n' >"$TMP/origin/.gitignore"
 printf 'node_modules/\n/reports/\n' >"$TMP/origin/frontend/.gitignore"
@@ -90,6 +96,12 @@ run() {
   : >"$STUB_LOG"
   if env "$@" "$REPO/scripts/mutation.sh" >"$TMP/run.out" 2>&1; then RC=0; else RC=$?; fi
 }
+# $1 = the status of the mutation cards on the report page.
+check_page() {
+  sed 's/^window.reportSummary = //; s/;$//' "$REPO/reports/summary.js" |
+    jq -e --arg status "$1" '[.reports[] | select(.id == "stryker" or .id == "cargo-mutants") | .status] == [$status, $status]' >/dev/null ||
+    fail "the report page does not show: $1"
+}
 containers() { docker ps -aq --filter "label=$LABEL"; }
 check_unchanged() {
   [[ -z "$(containers)" ]] || fail "a container of the run stayed"
@@ -103,6 +115,7 @@ run
 [[ "$(grep -c 'Score:' "$OUT/summary.md")" -eq 2 ]] || fail "not one score for each tool"
 grep -q 'Score: 50.0%' "$OUT/summary.md" || fail "no Stryker score"
 grep -q 'Score: 75.0%' "$OUT/summary.md" || fail "no cargo-mutants score"
+check_page passed
 grep -q 'in=dirty' "$STUB_LOG" && fail "a tool ran in the working tree"
 ports="$(sed -n 's/^cargo port=\([^ ]*\) .*/\1/p' "$STUB_LOG")"
 [[ "$(wc -l <<<"$ports")" -gt 1 ]] || fail "no parallel back-end jobs"
@@ -112,15 +125,21 @@ check_unchanged
 echo "  ok"
 
 echo "2/5 tool error: the run fails; the other tool keeps its score"
+check_last_report() {
+  [[ "$(grep -c 'Score:' "$OUT/summary.md")" -eq 2 ]] || fail "a failed run changed the last good report"
+  check_page failed
+}
 run STUB_STRYKER=crash
 [[ "$RC" -ne 0 ]] || fail "a Stryker crash did not fail the run"
-grep -q 'Score: 75.0%' "$OUT/summary.md" || fail "the cargo-mutants score is missing"
-grep -q 'Score: 50.0%' "$OUT/summary.md" && fail "a Stryker score from the last run stayed"
+grep -q 'Score: 75.0%' "$FAILED_OUT/summary.md" || fail "the cargo-mutants score is missing"
+grep -q 'Score: 50.0%' "$FAILED_OUT/summary.md" && fail "a Stryker score from the last run stayed"
+check_last_report
 check_unchanged
 run STUB_CARGO=crash
 [[ "$RC" -ne 0 ]] || fail "a cargo-mutants crash did not fail the run"
-grep -q 'Score: 50.0%' "$OUT/summary.md" || fail "the Stryker score is missing"
-grep -q 'Score: 75.0%' "$OUT/summary.md" && fail "a crashed shard gave a cargo-mutants score"
+grep -q 'Score: 50.0%' "$FAILED_OUT/summary.md" || fail "the Stryker score is missing"
+grep -q 'Score: 75.0%' "$FAILED_OUT/summary.md" && fail "a crashed shard gave a cargo-mutants score"
+check_last_report
 check_unchanged
 echo "  ok"
 
@@ -149,6 +168,7 @@ start_slow
 kill -TERM "$PID"
 if wait "$PID"; then fail "a stopped run passed"; fi
 grep -q 'slow job finished' "$STUB_LOG" && fail "the stopped run waited for its tools"
+check_last_report
 check_unchanged
 run
 [[ "$RC" -eq 0 ]] || fail "the next run cannot start: a tool of the stopped run still holds the lock"

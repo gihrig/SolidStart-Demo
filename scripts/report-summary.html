@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+  The local report page (#475, ADR-0035). scripts/report-summary.mjs copies it to
+  reports/index.html and writes its data to reports/summary.js. Open the copy, not
+  this file. It needs no server and loads nothing from the network.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reports — SolidStart Demo</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; margin: 0; }
+      body { background: #020617; color: #f1f5f9; font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      main { max-width: 80rem; margin: 0 auto; padding: 2rem 1.5rem; }
+      h1, h2 { font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif; font-weight: 400; }
+      h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -.025em; }
+      h2 { font-size: 1.25rem; line-height: 1.3; }
+      a { color: #a5b4fc; }
+      a:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+      .mono { font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #94a3b8; overflow-wrap: anywhere; }
+      .intro { color: #94a3b8; margin: .5rem 0 1.25rem; }
+      #cards { display: grid; gap: .75rem; }
+      article { min-width: 0; display: flex; flex-direction: column; gap: .25rem; padding: .625rem 1rem; background: #0f172a; border: 1px solid #1e293b; border-radius: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 44px -24px rgba(0,0,0,.8); }
+      .head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+      .facts { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+      .pill { flex: none; padding: .125rem .625rem; border: 1px solid; border-radius: 999px; font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.3); color: #fcd34d; }
+      .pill.passed { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.3); color: #6ee7b7; }
+      .pill.failed { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.3); color: #fca5a5; }
+      .metrics { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+      .metrics div { display: flex; align-items: baseline; gap: .375rem; }
+      .metrics dt, .metrics .change { color: #94a3b8; font-size: .8125rem; }
+      .metrics dd { display: flex; align-items: baseline; gap: .375rem; }
+      .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; }
+      .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.25rem; }
+      button { font: inherit; font-size: .8125rem; color: #cbd5e1; background: #1e293b; border: 1px solid #334155; border-radius: .5rem; padding: .25rem .75rem; cursor: pointer; }
+      button:hover { border-color: #a5b4fc; }
+      button:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+      button[aria-pressed="true"] { background: #3730a3; border-color: #a5b4fc; color: #f1f5f9; }
+      .trend { display: flex; align-items: center; gap: .625rem; margin-left: auto; padding: 0 .25rem; color: #94a3b8; background: none; border-color: transparent; }
+      .trend svg { width: 12rem; height: 1.5rem; }
+      svg { display: block; fill: none; stroke: #a5b4fc; stroke-width: 1.5; stroke-linejoin: round; }
+      svg .dot { fill: #a5b4fc; stroke: none; }
+      svg text { fill: #94a3b8; stroke: none; font-size: 12px; }
+      svg line { stroke: #1e293b; stroke-width: 1; }
+      dialog { width: min(64rem, 94vw); margin: auto; padding: 1.25rem; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; }
+      dialog::backdrop { background: rgba(2,6,23,.8); }
+      dialog > svg { width: 100%; margin-top: 1rem; }
+      .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+      .empty { padding: 4rem 0; text-align: center; color: #94a3b8; }
+      .failure { color: #fca5a5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Reports</h1>
+      <p class="intro mono" id="intro">Loading summary.js</p>
+      <section id="cards" aria-label="Reports"></section>
+    </main>
+    <dialog id="graph" aria-label="Trend"></dialog>
+    <noscript>This page needs JavaScript.</noscript>
+    <script>
+      // Text from a report can contain HTML, so each value goes in as text.
+      function element(tag, className, ...children) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.append(...children);
+        return node;
+      }
+      function time(iso) {
+        const node = element("time", "", new Date(iso).toLocaleString());
+        node.dateTime = iso;
+        return node;
+      }
+      function link({ name, href }) {
+        const node = element("a", "", name);
+        node.href = href;
+        return node;
+      }
+      const SVG = "http://www.w3.org/2000/svg";
+      function shape(tag, attributes, ...children) {
+        const node = document.createElementNS(SVG, tag);
+        for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+        node.append(...children);
+        return node;
+      }
+      const DAY = 86_400_000;
+      const date = (milliseconds) => new Date(milliseconds).toLocaleDateString();
+      /** The points of `history` since the time `from`, scaled into a box. */
+      function scale(history, from, { left, top, width, height }) {
+        const points = history.map(([at, value]) => ({ at: Date.parse(at), value })).filter(({ at }) => at >= from);
+        const values = points.map(({ value }) => value);
+        const low = Math.min(...values);
+        const high = Math.max(...values);
+        const start = points[0]?.at;
+        const end = points.at(-1)?.at;
+        for (const point of points) {
+          // One point, or equal values, go in the middle.
+          point.x = left + (end > start ? (point.at - start) / (end - start) : 0.5) * width;
+          point.y = top + (high > low ? (high - point.value) / (high - low) : 0.5) * height;
+        }
+        return { points, low, high, start, end };
+      }
+      function line(points) {
+        if (points.length === 1) return shape("circle", { cx: points[0].x, cy: points[0].y, r: 3, class: "dot" });
+        return shape("polyline", { points: points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ") });
+      }
+
+      // The small line shows the main number of the card.
+      function trend(report) {
+        const [{ name, history }] = report.metrics;
+        const { points } = scale(history, Date.now() - 90 * DAY, { left: 3, top: 3, width: 186, height: 18 });
+        const svg = shape("svg", { viewBox: "0 0 192 24", "aria-hidden": "true" });
+        if (points.length > 0) svg.append(line(points));
+        const node = element("button", "trend", element("span", "", name), svg);
+        node.type = "button";
+        node.setAttribute("aria-label", `${report.title}: trend of ${name}, last 90 days. Show a larger graph.`);
+        node.addEventListener("click", () => openGraph(report));
+        return node;
+      }
+
+      const RANGES = {
+        Week: () => Date.now() - 7 * DAY,
+        Month: () => Date.now() - 30 * DAY,
+        "Year to date": () => new Date(new Date().getFullYear(), 0, 1).getTime(),
+        "All time": () => 0,
+      };
+      function graph({ name, unit, history }, range) {
+        const box = { left: 70, top: 15, width: 710, height: 250 };
+        const { points, low, high, start, end } = scale(history, RANGES[range](), box);
+        if (points.length === 0) return element("p", "empty", "No data in this period.");
+        const show = (value) => value.toLocaleString() + unit;
+        const svg = shape("svg", { viewBox: "0 0 800 300", role: "img" });
+        svg.setAttribute("aria-label", `${name}, ${range}: ${points.length} values, lowest ${show(low)}, highest ${show(high)}, latest ${show(points.at(-1).value)}`);
+        const levels = high > low ? [[high, 0], [(high + low) / 2, 0.5], [low, 1]] : [[low, 0.5]];
+        for (const [value, part] of levels) {
+          const y = box.top + part * box.height;
+          svg.append(shape("line", { x1: box.left, x2: box.left + box.width, y1: y, y2: y }));
+          svg.append(shape("text", { x: box.left - 8, y: y + 4, "text-anchor": "end" }, show(Math.round(value * 10) / 10)));
+        }
+        if (date(start) === date(end)) {
+          svg.append(shape("text", { x: box.left + box.width / 2, y: 290, "text-anchor": "middle" }, date(start)));
+        } else {
+          svg.append(shape("text", { x: box.left, y: 290 }, date(start)));
+          svg.append(shape("text", { x: box.left + box.width, y: 290, "text-anchor": "end" }, date(end)));
+        }
+        svg.append(line(points));
+        for (const { x, y, at, value } of points) {
+          const tip = shape("title", {}, `${new Date(at).toLocaleString()}: ${show(value)}`);
+          svg.append(shape("circle", { cx: x, cy: y, r: points.length > 60 ? 1.5 : 3, class: "dot" }, tip));
+        }
+        return svg;
+      }
+
+      const dialog = document.getElementById("graph");
+      function openGraph(report) {
+        let number = report.metrics[0];
+        let range = "All time";
+        const choice = (name, selected, choose) => {
+          const node = element("button", "", name);
+          node.type = "button";
+          node.setAttribute("aria-pressed", String(selected));
+          node.addEventListener("click", () => {
+            choose();
+            draw();
+            [...dialog.querySelectorAll("button")].find((button) => button.textContent === name).focus();
+          });
+          return node;
+        };
+        const draw = () => {
+          const close = element("button", "", "Close");
+          close.type = "button";
+          close.addEventListener("click", () => dialog.close());
+          dialog.replaceChildren(
+            element("div", "head", element("h2", "", `${report.title}: ${number.name}`), close),
+            element("div", "choices", ...report.metrics.map((other) => choice(other.name, other === number, () => { number = other; }))),
+            element("div", "choices", ...Object.keys(RANGES).map((name) => choice(name, name === range, () => { range = name; }))),
+            graph(number, range),
+          );
+        };
+        draw();
+        dialog.showModal();
+      }
+
+      function number({ name, value, unit, history = [] }) {
+        const node = element("dd", "", element("span", "", value.toLocaleString() + unit));
+        if (history.length > 1) {
+          const change = Math.round((value - history.at(-2)[1]) * 10) / 10;
+          if (change !== 0) node.append(element("span", "change", `${change > 0 ? "+" : ""}${change.toLocaleString()}`));
+        }
+        return element("div", "", element("dt", "", name), node);
+      }
+      function card(report) {
+        const pill = element("span", `pill ${report.status}`, report.status);
+        const facts = element("div", "facts", element("h2", "", report.title));
+        if (report.metrics.length > 0) {
+          facts.append(element("dl", "metrics", ...report.metrics.map(number)));
+        }
+        if (report.text) facts.append(element("p", "", report.text));
+        if (report.commit) {
+          facts.append(element("p", "mono", `${report.commit.slice(0, 7)} · `, time(report.finished), ` · ${report.seconds} s`));
+        }
+        const node = element("article", "", element("div", "head", facts, pill));
+        if (report.failure) {
+          node.append(element("p", "mono failure", `Failed on ${report.failure.commit.slice(0, 7)} · `, time(report.failure.finished),
+            report.commit ? ". The numbers above are from the last good run." : "."));
+        }
+        const foot = element("div", "foot");
+        if (report.links.length > 0) foot.append(element("p", "links", ...report.links.map(link)));
+        if (report.metrics[0]?.history) foot.append(trend(report));
+        node.append(foot);
+        return node;
+      }
+
+      const intro = document.getElementById("intro");
+      const script = document.createElement("script");
+      // WebKit keeps an old copy without a new `?t=`.
+      script.src = `summary.js?t=${Date.now()}`;
+      script.onerror = () => { intro.textContent = "No data in this folder. Open reports/index.html. If it does not exist, run `cgs scheduled` first."; };
+      script.onload = () => {
+        const { main, updated, historyError, reports } = window.reportSummary;
+        intro.replaceChildren(`main ${main.slice(0, 7)} · last update `, time(updated));
+        if (historyError) intro.after(element("p", "intro mono", `No history: ${historyError}`));
+        document.getElementById("cards").replaceChildren(...reports.map(card));
+      };
+      document.head.append(script);
+    </script>
+  </body>
+</html>

@@ -36,22 +36,47 @@ scheduled CI job stays green and writes a job summary. No issue opens automatica
 minutes (#437), so they run on the maintainer's Mac, not in CI. They use their
 own checkout of `main` and temporary Postgres containers. They never change the
 working tree or the development database. The report goes to the git-ignored
-`reports/mutation/`. A surviving mutant does not fail the run; a tool error does.
+`reports/mutation/`. A surviving mutant does not fail the run; a tool error does,
+and the last good report then stays.
 
 **cargo-geiger, fallow and cargo-fallow are also local runs (#442).** They only
 report, so they block nothing, and cargo-geiger alone took about 6 minutes for
 each PR. By hand, they read the working tree. A finding does not fail the recipe.
 A tool that fails, writes no report or is not installed does.
 
-**The scheduled tier has a CI part and a local part (#443).** `cgs scheduled`
-runs the mutation tests and the three reports above on the maintainer's Mac. The
-maintainer starts it after the backup; the repo installs no schedule. These steps
-run only if `main` changed since the last run that passed, and the reports read
-the checkout of `main`. `cgs update` then runs each time, because new versions do
-not depend on `main`. A failed step does not stop the others, but the run then
-fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype` and
-`cargo-audit` scan stays in CI, because without a backup the local run does not
-start.
+**The scheduled tier has a CI part and a local part (#443).** `cgs scheduled` runs the
+mutation tests, the three reports above, the full gate, both coverage reports and
+Lighthouse (#475) on the maintainer's Mac. The maintainer starts it after the backup;
+the repo installs no schedule. These steps run only if `main` changed since the last run
+that passed, and the reports read the checkout of `main`. `cgs update` then runs each
+time, because new versions do not depend on `main`. A failed step does not stop the
+others, but the run then fails. The logs go to the git-ignored `reports/scheduled/`. The
+daily `grype` and `cargo-audit` scan stays in CI, because without a backup the local run
+does not start.
+
+**One local page shows each report (#475).** `reports/index.html` shows the last good
+result of each report, with its commit and its finish time. It marks a failed,
+missing or old report. A step copies its report to the root `reports/` only if it
+passes, so a failed step keeps the last good one. The gate, the back-end coverage and
+Lighthouse rebuild the database from the seed, so each one gets a temporary Postgres
+container. `cgs mutation` by hand also updates the page. `cgs gate` by hand does not,
+because it reads the working tree. The page loads its data from a script file with a new
+query on each load: browsers block `fetch` on `file://`, and WebKit keeps an old copy. It
+makes no network request, so no outside script can read the reports.
+
+**The page keeps a history in a local Turso database (#475).** Each run adds one row for
+each number to `reports/reports.db`; a failed step adds a row without a number. The
+database is not the only source: the page reads the current results from the reports.
+`scripts/report-history.mjs` runs as its own process with a time limit of 10 s, because
+a damaged file can crash the Turso library or make it hang: the call then never returns.
+At the limit, the process ends and the run continues without the history. This occurs
+again in each run until the maintainer deletes the damaged file. The package is a pinned
+front-end dev dependency, so the SBOM and the scans include it. This database is
+separate from the application database (ADR-0012).
+
+The page data holds the full history, because the page cannot read the database. The
+"Git activity" card is different from the others: `git log` has the dates, so a run also
+adds each day that has no value. A deleted database gets that part of the history back.
 
 **The dependency update is a local run that opens a PR (#444).** The root
 `cgs update` replaced the weekly workflow `deps.yml`. In the checkout of `main`, it
@@ -124,6 +149,7 @@ blocked merge does not help.
 | depcruise cycle report             | Front-end          | PR CI                       | report-only |
 | Stryker, cargo-mutants             | none               | scheduled, local run        | report-only |
 | cargo-geiger, fallow, cargo-fallow | none               | scheduled, local run        | report-only |
+| coverage, Lighthouse               | none               | scheduled, local run        | report-only |
 | CodeQL                             | none               | vendor (PR + weekly)        | report-only |
 | GitGuardian, Greptile, HeyDeer     | none               | vendor (PR)                 | report-only |
 
