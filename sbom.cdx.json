@@ -12569,12 +12569,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+      "bom-ref": "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
       "type": "library",
       "name": "proc-macro2",
-      "version": "1.0.107",
-      "cpe": "cpe:2.3:a:proc-macro2_project:proc-macro2:1.0.107:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/proc-macro2@1.0.107",
+      "version": "1.0.109",
+      "cpe": "cpe:2.3:a:proc-macro2_project:proc-macro2:1.0.109:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/proc-macro2@1.0.109",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -12600,31 +12600,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc-macro2_project:proc_macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc-macro2_project:proc_macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc-macro2:proc-macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc-macro2:proc-macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc-macro2:proc_macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc-macro2:proc_macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc_macro2:proc-macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc_macro2:proc-macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc_macro2:proc_macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc_macro2:proc_macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc:proc-macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc:proc-macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:proc:proc_macro2:1.0.107:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:proc:proc_macro2:1.0.109:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -45147,12 +45147,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/chardet@2.2.1?package-id=bc1abb3383c6bda8",
+      "bom-ref": "pkg:npm/chardet@2.2.2?package-id=a02a24b06c18adbc",
       "type": "library",
       "name": "chardet",
-      "version": "2.2.1",
-      "cpe": "cpe:2.3:a:chardet:chardet:2.2.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/chardet@2.2.1",
+      "version": "2.2.2",
+      "cpe": "cpe:2.3:a:chardet:chardet:2.2.2:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/chardet@2.2.2",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -46675,12 +46675,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/electron-to-chromium@1.5.514?package-id=46e4d02523236945",
+      "bom-ref": "pkg:npm/electron-to-chromium@1.5.515?package-id=85d009c2b526cc26",
       "type": "library",
       "name": "electron-to-chromium",
-      "version": "1.5.514",
-      "cpe": "cpe:2.3:a:electron-to-chromium:electron-to-chromium:1.5.514:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/electron-to-chromium@1.5.514",
+      "version": "1.5.515",
+      "cpe": "cpe:2.3:a:electron-to-chromium:electron-to-chromium:1.5.515:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/electron-to-chromium@1.5.515",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -46700,39 +46700,39 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron-to-chromium:electron_to_chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron-to-chromium:electron_to_chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron_to_chromium:electron-to-chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron_to_chromium:electron-to-chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron_to_chromium:electron_to_chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron_to_chromium:electron_to_chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron-to:electron-to-chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron-to:electron-to-chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron-to:electron_to_chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron-to:electron_to_chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron_to:electron-to-chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron_to:electron-to-chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron_to:electron_to_chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron_to:electron_to_chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron:electron-to-chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron:electron-to-chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:electron:electron_to_chromium:1.5.514:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:electron:electron_to_chromium:1.5.515:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -59479,12 +59479,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/seroval-plugins@1.9.1?package-id=ad90af9722f7b433",
+      "bom-ref": "pkg:npm/seroval-plugins@1.9.2?package-id=fd8ce536c3058482",
       "type": "library",
       "name": "seroval-plugins",
-      "version": "1.9.1",
-      "cpe": "cpe:2.3:a:seroval-plugins:seroval-plugins:1.9.1:*:*:*:*:*:*:*",
-      "purl": "pkg:npm/seroval-plugins@1.9.1",
+      "version": "1.9.2",
+      "cpe": "cpe:2.3:a:seroval-plugins:seroval-plugins:1.9.2:*:*:*:*:*:*:*",
+      "purl": "pkg:npm/seroval-plugins@1.9.2",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -59504,23 +59504,23 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:seroval-plugins:seroval_plugins:1.9.1:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:seroval-plugins:seroval_plugins:1.9.2:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:seroval_plugins:seroval-plugins:1.9.1:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:seroval_plugins:seroval-plugins:1.9.2:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:seroval_plugins:seroval_plugins:1.9.1:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:seroval_plugins:seroval_plugins:1.9.2:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:seroval:seroval-plugins:1.9.1:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:seroval:seroval-plugins:1.9.2:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:seroval:seroval_plugins:1.9.1:*:*:*:*:*:*:*"
+          "value": "cpe:2.3:a:seroval:seroval_plugins:1.9.2:*:*:*:*:*:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -64410,7 +64410,7 @@
     {
       "ref": "pkg:cargo/axum-macros@0.5.1?package-id=9315b59e9222ade8",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -64668,7 +64668,7 @@
       "dependsOn": [
         "pkg:cargo/fnv@1.0.7?package-id=25c64f4a53a75d8c",
         "pkg:cargo/ident_case@1.0.1?package-id=f5c9dd7c4dd50622",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -64677,7 +64677,7 @@
       "ref": "pkg:cargo/darling_core@0.24.1?package-id=97836ebcb5e0aa89",
       "dependsOn": [
         "pkg:cargo/ident_case@1.0.1?package-id=f5c9dd7c4dd50622",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/strsim@0.11.1?package-id=0fa3a1fd83b767af",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
@@ -64709,7 +64709,7 @@
       "ref": "pkg:cargo/derive_more-impl@2.1.1?package-id=b96f15ad93844668",
       "dependsOn": [
         "pkg:cargo/convert_case@0.10.0?package-id=07187e47250c70b0",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/rustc_version@0.4.1?package-id=c3a392defbdf4024",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
@@ -64741,7 +64741,7 @@
     {
       "ref": "pkg:cargo/displaydoc@0.2.7?package-id=1e35d37d9bba94fc",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -64762,7 +64762,7 @@
       "ref": "pkg:cargo/educe@0.7.6?package-id=c487c948f4a2dddc",
       "dependsOn": [
         "pkg:cargo/enum-ordinalize@4.4.2?package-id=5f952fd54b9f4a3f",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -64793,7 +64793,7 @@
     {
       "ref": "pkg:cargo/enum-ordinalize-derive@4.4.2?package-id=c0c30db8d921f9a0",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -64808,7 +64808,7 @@
       "ref": "pkg:cargo/enum_dispatch@0.3.13?package-id=bcbdd5a7ca3aa901",
       "dependsOn": [
         "pkg:cargo/once_cell@1.21.4?package-id=5d5fd6c2834674ba",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -64845,7 +64845,7 @@
     {
       "ref": "pkg:cargo/expect-json-macros@1.11.0?package-id=81b4c684891bb664",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -64911,7 +64911,7 @@
     {
       "ref": "pkg:cargo/futures-macro@0.3.34?package-id=642c72ce3761a801",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -65263,7 +65263,7 @@
       "ref": "pkg:cargo/jiff-static@0.2.46?package-id=2ffd1d50b5b7fcef",
       "dependsOn": [
         "pkg:cargo/jiff-core@0.1.8?package-id=42e6e943592f6c03",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -65272,7 +65272,7 @@
       "ref": "pkg:cargo/jiff-static@1.1.1?package-id=7b4e102598e28856",
       "dependsOn": [
         "pkg:cargo/jiff-core@1.1.1?package-id=f0c150eb4ef20eb4",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -65327,7 +65327,7 @@
     {
       "ref": "pkg:cargo/lazy-regex-proc_macros@3.6.2?package-id=e3d9f8a32ad01715",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/regex@1.13.2?package-id=bb7dbfdff556f4dd",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
@@ -65405,7 +65405,7 @@
     {
       "ref": "pkg:cargo/modql-macros@0.9.0?package-id=852e4dad1d3f6e98",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/sea-query@1.0.2?package-id=431c5b120b3fae91",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
@@ -65506,7 +65506,7 @@
     {
       "ref": "pkg:cargo/openssl-macros@0.1.2?package-id=32cd8b8d89c27730",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -65616,7 +65616,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+      "ref": "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
       "dependsOn": [
         "pkg:cargo/unicode-ident@1.0.27?package-id=41f8b11e621676c1"
       ]
@@ -65631,7 +65631,7 @@
     {
       "ref": "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1"
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362"
       ]
     },
     {
@@ -65671,7 +65671,7 @@
     {
       "ref": "pkg:cargo/ref-cast-impl@1.0.27?package-id=ddccbb43d93ae8ca",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -65861,7 +65861,7 @@
       "dependsOn": [
         "pkg:cargo/darling@0.20.11?package-id=3c8725b85ddf9048",
         "pkg:cargo/heck@0.4.1?package-id=881ac06fb5e5aead",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
         "pkg:cargo/thiserror@2.0.24?package-id=d607b901a4850f82"
@@ -65916,7 +65916,7 @@
     {
       "ref": "pkg:cargo/serde_derive@1.0.230?package-id=3fd1351730293bf1",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -65971,7 +65971,7 @@
       "ref": "pkg:cargo/serde_with_macros@3.25.0?package-id=e33439af2ecb3416",
       "dependsOn": [
         "pkg:cargo/darling@0.24.1?package-id=06c102fc40d1b936",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -65990,7 +65990,7 @@
     {
       "ref": "pkg:cargo/serial_test_derive@4.0.1?package-id=1c2e892491408571",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -66092,7 +66092,7 @@
         "pkg:cargo/either@1.19.0?package-id=14833fdb0398a735",
         "pkg:cargo/heck@0.5.0?package-id=1bab225a93f814a8",
         "pkg:cargo/hex@0.4.3?package-id=770a3d2932e67887",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.157?package-id=3aebfc791ed88880",
@@ -66110,7 +66110,7 @@
     {
       "ref": "pkg:cargo/sqlx-macros@0.9.1?package-id=9ea171271ed35c8b",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/sqlx-core@0.9.1?package-id=59feb7522c7bedb4",
         "pkg:cargo/sqlx-macros-core@0.9.1?package-id=322dabeefbc85616",
@@ -66223,7 +66223,7 @@
       "dependsOn": [
         "pkg:cargo/phf_generator@0.14.0?package-id=af015a3bbd92346b",
         "pkg:cargo/phf_shared@0.14.0?package-id=a22466156b779673",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0"
       ]
     },
@@ -66239,7 +66239,7 @@
       "ref": "pkg:cargo/strum_macros@0.28.0?package-id=5188411daba7485a",
       "dependsOn": [
         "pkg:cargo/heck@0.5.0?package-id=1bab225a93f814a8",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -66247,7 +66247,7 @@
     {
       "ref": "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/unicode-ident@1.0.27?package-id=41f8b11e621676c1"
       ]
@@ -66255,7 +66255,7 @@
     {
       "ref": "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/unicode-ident@1.0.27?package-id=41f8b11e621676c1"
       ]
@@ -66269,7 +66269,7 @@
     {
       "ref": "pkg:cargo/synstructure@0.14.0?package-id=30c055ad4b762641",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -66314,7 +66314,7 @@
     {
       "ref": "pkg:cargo/thiserror-impl@1.0.69?package-id=81cba4a19ba7c706",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -66322,7 +66322,7 @@
     {
       "ref": "pkg:cargo/thiserror-impl@2.0.24?package-id=03b46fc578d1344e",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -66373,7 +66373,7 @@
     {
       "ref": "pkg:cargo/tokio-macros@2.7.2?package-id=d00d2789e1ded1d8",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -66499,7 +66499,7 @@
     {
       "ref": "pkg:cargo/tracing-attributes@0.1.32?package-id=f303a350a3eb8f2a",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -66545,7 +66545,7 @@
     {
       "ref": "pkg:cargo/ts-rs-macros@12.0.1?package-id=a22dec8eebe248dd",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
         "pkg:cargo/termcolor@1.4.1?package-id=64ba2e0c71ffef3f"
@@ -66574,7 +66574,7 @@
     {
       "ref": "pkg:cargo/typetag-impl@0.2.23?package-id=0b44445fd20de785",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -66649,7 +66649,7 @@
       "ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.131?package-id=8b7811c93274cbaa",
       "dependsOn": [
         "pkg:cargo/bumpalo@3.20.4?package-id=9879a5865d93f424",
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4",
         "pkg:cargo/wasm-bindgen-shared@0.2.131?package-id=b170d08d472af18d"
@@ -66721,7 +66721,7 @@
     {
       "ref": "pkg:cargo/windows-implement@0.60.2?package-id=66bf7bb493748ce2",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -66729,7 +66729,7 @@
     {
       "ref": "pkg:cargo/windows-interface@0.59.3?package-id=638d5426d76255ad",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -66800,7 +66800,7 @@
     {
       "ref": "pkg:cargo/yoke-derive@0.8.4?package-id=2c664b9a5a5e8c8f",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4",
         "pkg:cargo/synstructure@0.14.0?package-id=30c055ad4b762641"
@@ -66817,7 +66817,7 @@
     {
       "ref": "pkg:cargo/zerocopy-derive@0.8.66?package-id=16aabb6b240896f5",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
@@ -66831,7 +66831,7 @@
     {
       "ref": "pkg:cargo/zerofrom-derive@0.1.8?package-id=cb80b7eccfeec319",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4",
         "pkg:cargo/synstructure@0.14.0?package-id=30c055ad4b762641"
@@ -66854,7 +66854,7 @@
     {
       "ref": "pkg:cargo/zerovec-derive@0.11.7?package-id=a5db99091ed87b38",
       "dependsOn": [
-        "pkg:cargo/proc-macro2@1.0.107?package-id=10c22a747845d1a1",
+        "pkg:cargo/proc-macro2@1.0.109?package-id=0255efbd04b06362",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@3.0.10?package-id=9339246992e762f4"
       ]
@@ -67272,7 +67272,7 @@
     {
       "ref": "pkg:npm/%40inquirer/external-editor@3.1.2?package-id=724d39a70c8ff941",
       "dependsOn": [
-        "pkg:npm/chardet@2.2.1?package-id=bc1abb3383c6bda8",
+        "pkg:npm/chardet@2.2.2?package-id=a02a24b06c18adbc",
         "pkg:npm/iconv-lite@0.7.3?package-id=df366d98967e4ddb"
       ]
     },
@@ -67504,7 +67504,7 @@
       "ref": "pkg:npm/%40solidjs/web@2.0.5?package-id=4680972b431781ab",
       "dependsOn": [
         "pkg:npm/csstype@3.2.4?package-id=1f75f379fc153a2a",
-        "pkg:npm/seroval-plugins@1.9.1?package-id=ad90af9722f7b433",
+        "pkg:npm/seroval-plugins@1.9.2?package-id=fd8ce536c3058482",
         "pkg:npm/seroval@1.9.5?package-id=f53bc4e91d2ed5e0"
       ]
     },
@@ -67925,7 +67925,7 @@
       "dependsOn": [
         "pkg:npm/baseline-browser-mapping@2.11.46?package-id=e32b362f0803cac2",
         "pkg:npm/caniuse-lite@1.0.30001835?package-id=e1e378eec380fbb6",
-        "pkg:npm/electron-to-chromium@1.5.514?package-id=46e4d02523236945",
+        "pkg:npm/electron-to-chromium@1.5.515?package-id=85d009c2b526cc26",
         "pkg:npm/node-releases@2.0.71?package-id=8363077ec3157e35",
         "pkg:npm/update-browserslist-db@1.4.1?package-id=5f72773a298c80d9"
       ]
@@ -69223,7 +69223,7 @@
       "ref": "pkg:npm/solid-js@2.0.5?package-id=a769a5b7c293d756",
       "dependsOn": [
         "pkg:npm/%40solidjs/signals@2.0.6?package-id=124adc4c9f78f200",
-        "pkg:npm/seroval-plugins@1.9.1?package-id=ad90af9722f7b433",
+        "pkg:npm/seroval-plugins@1.9.2?package-id=fd8ce536c3058482",
         "pkg:npm/seroval@1.9.5?package-id=f53bc4e91d2ed5e0"
       ]
     },
