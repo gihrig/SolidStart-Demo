@@ -29,7 +29,7 @@ need_pin() {
   local pin
   pin="$(sed -n "s/^${var}=\"v\(.*\)\"\$/\1/p" "$ROOT/scripts/fallow-install.sh")"
   [[ "$("$@" 2>/dev/null)" == "$tool $pin" ]] && return
-  echo "fallow-report.sh: needs $tool $pin on PATH: run \`cgs fallow:install\` from the repo root." >&2
+  echo "fallow-report.sh: needs $tool $pin on PATH: run \`cgs fallow:ins\` from the repo root." >&2
   exit 1
 }
 

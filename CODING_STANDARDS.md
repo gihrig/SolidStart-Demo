@@ -84,4 +84,4 @@ whether it blocks.
 | No insecure GitHub workflow           | `cgs zizmor`          | `scripts/zizmor.sh`     |
 | The SBOM matches the lockfiles        | `cgs sbom:check`      | `scripts/sbom.sh`       |
 | Each VEX statement matches a finding  | `cgs vex:check`       | `scripts/vex-check.sh`  |
-| The ADR index matches the ADR files   | `cgs adr:index:check` | `scripts/adr-index.sh`  |
+| The ADR index matches the ADR files   | `cgs adr:check`       | `scripts/adr-index.sh`  |

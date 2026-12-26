@@ -39,7 +39,7 @@ package.json scripts (ADR-0010). Each recipe there has an `info`
 string that says what it does and which `-e` fields it takes.
 
 `cgs caddy` serves nothing by itself; `cgs dev` and `cgs start` run it with both
-servers. Run it by hand for `cgs caddy:trust`, or beside each server in its own
+servers. Run it by hand for `cgs caddy:ca`, or beside each server in its own
 terminal (`cd backend && cgs dev`, `cd frontend && cgs dev`).
 
 Single-side work: `cd frontend` or `cd backend` and use `cgs …`; in `frontend/`,

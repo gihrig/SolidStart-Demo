@@ -113,15 +113,15 @@ By default, `vpr build` will generate an app that you can run with `vpr start`. 
 Unit tests for /lib/\*\* are run using vp test.
 
 ```sh
-vpr test:unit
+vpr test src/lib
 or
-vpr test:unit:watch
+vpr test:watch src/lib
 ```
 
 Run a single unit test with:
 
 ```
-vpr test:unit -t "rpc" // Run backend-rpc.unit.test.ts
+vpr test src/lib -t "rpc" // Run backend-rpc.unit.test.ts
 ```
 
 ## Component tests
@@ -131,15 +131,15 @@ Tests for src/components/\*\* are written with `vitest`, `@solidjs/testing-libra
 Run component tests with:
 
 ```sh
-vpr test:comp
+vpr test src/components
 or
-vpr test:comp:watch
+vpr test:watch src/components
 ```
 
 Run a single component test with:
 
 ```sh
-vpr test:comp -t "Nav" // Run Nav.test.tsx
+vpr test src/components -t "Nav" // Run Nav.test.tsx
 ```
 
 ## End to End tests

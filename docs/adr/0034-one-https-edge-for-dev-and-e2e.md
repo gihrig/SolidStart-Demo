@@ -28,7 +28,7 @@ comes with #19.
 
 **Caddy's local CA stays in the repo folder.** The CA lives in the git-ignored
 `/.caddy/` folder. Caddy changes the system trust store only when you run
-`cgs caddy:trust`. Playwright uses `ignoreHTTPSErrors: true`.
+`cgs caddy:ca`. Playwright uses `ignoreHTTPSErrors: true`.
 
 **The back-end has no CORS layer.** No caller from another origin remains.
 

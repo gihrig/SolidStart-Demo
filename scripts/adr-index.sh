@@ -5,7 +5,7 @@
 # either the committed Markdown index or a console table. No hand-maintained list.
 #
 #   scripts/adr-index.sh write   # regenerate docs/adr/README.md         (cgs adr:index)
-#   scripts/adr-index.sh check   # fail if README.md is stale (CI guard) (cgs adr:index:check)
+#   scripts/adr-index.sh check   # fail if README.md is stale (CI guard) (cgs adr:check)
 #   scripts/adr-index.sh list    # print an aligned table to stdout      (cgs adr:list)
 #
 # Status comes from an optional "_Status: Proposed_" line in the ADR;
@@ -54,7 +54,7 @@ decided" view.
 An ADR without a `_Status: Proposed_` line is Accepted.
 
 > **Generated file — do not edit by hand.** Regenerate with `cgs adr:index`
-> (from the repo root); CI verifies it is current via `cgs adr:index:check`.
+> (from the repo root); CI verifies it is current via `cgs adr:check`.
 
 | #   | Decision | Status |
 | --- | -------- | ------ |

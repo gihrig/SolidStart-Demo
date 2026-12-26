@@ -14,7 +14,7 @@ decided" view.
 An ADR without a `_Status: Proposed_` line is Accepted.
 
 > **Generated file — do not edit by hand.** Regenerate with `cgs adr:index`
-> (from the repo root); CI verifies it is current via `cgs adr:index:check`.
+> (from the repo root); CI verifies it is current via `cgs adr:check`.
 
 | #   | Decision | Status |
 | --- | -------- | ------ |
