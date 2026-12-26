@@ -33,10 +33,10 @@ update = { command = "./scripts/update-pr.sh", info = "    [Dev] Update Fe/Be in
 # --- Reports ---
 "adr:list" = { command = "./scripts/adr-index.sh list", info = "  [Rep] Print the ADR index as a console table" }
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "     [Rep] Run both test suites with coverage" }
-"fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = " [Rep] Fe dead code + complexity + duplication (report-only; fallow:ins, bun i for CI)" }
-"fallow:be" = { command = "./scripts/fallow-report.sh backend", info = " [Rep] Be unused deps + complexity (report-only; fallow:ins for CI)" }
-mutation = { command = "./scripts/mutation.sh", info = "  [Rep] Fe/Be mutation tests (needs Docker); updates reports/index.html" }
-scheduled = { command = "./scripts/scheduled-run.sh", info = " [Rep] All reports + cgs update (start after backup); > reports/index.html" }
+"fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = " [Rep] Fe dead code + complexity + duplication (report-only; needs fallow:ins, bun i)" }
+"fallow:be" = { command = "./scripts/fallow-report.sh backend", info = " [Rep] Be unused deps + complexity (report-only; needs fallow:ins)" }
+mutation = { command = "./scripts/mutation.sh", info = "  [Rep] Fe/Be mutation tests of origin/main (needs Docker); updates reports/index.html" }
+scheduled = { command = "./scripts/scheduled-run.sh", info = " [Rep] All reports if main changed; then cgs update (start after backup); > reports/index.html" }
 
 # --- Correctness ---
 "adr:check" = { command = "./scripts/adr-index.sh check", info = " [Cor] Verify docs/adr/README.md is current (CI guard)" }
@@ -51,7 +51,7 @@ test = { command = "(cd frontend && cgs test) && (cd backend && cgs test)", info
 audit = { command = "rc=0; ./scripts/audit-fe.sh || rc=1; (cd backend && cgs audit) || rc=1; exit $rc", info = "     [Sec] Audit dependencies in both subtrees (front-end bun audit + back-end cargo-audit)" }
 "audit:fe" = { command = "./scripts/audit-fe.sh", info = "  [Sec] Audit front-end dependencies (bun audit; fails on a finding that VEX does not accept)" }
 "audit:be" = { command = "(cd backend && cgs audit)", info = "  [Sec] Audit back-end dependencies (cargo audit --deny warnings)" }
-gitleaks = { command = "./scripts/gitleaks.sh scan origin/main..HEAD", info = "  [Sec] Secrets: scan HEAD's tree + commits on origin/main (pre-commit on staged changes)" }
+gitleaks = { command = "./scripts/gitleaks.sh scan origin/main..HEAD", info = "  [Sec] Secrets: scan HEAD's tree + commits after origin/main (pre-commit on staged changes)" }
 grype = { command = "./scripts/grype-show.sh", info = "     [Sec] Show all vulnerabilities listed and not listed in /vex.openvex.json" }
 sbom = { command = "./scripts/sbom.sh write", info = "      [Sec] Regenerate the project-wide CycloneDX SBOM at /sbom.cdx.json (syft + normalize)" }
 "sbom:check" = { command = "./scripts/sbom.sh check", info = "[Sec] Verify /sbom.cdx.json is current (CI drift guard)" }

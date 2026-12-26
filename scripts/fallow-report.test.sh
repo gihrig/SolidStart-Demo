@@ -80,7 +80,7 @@ tool_failed() {
 
 # The run failed because the pinned version is not installed.
 wrong_version() {
-  [[ "$RC" -ne 0 ]] && grep -q "cgs fallow:ins" "$SAVE/log" || fail "$1"
+  [[ "$RC" -ne 0 ]] && grep -qF '`cgs fallow:ins`' "$SAVE/log" || fail "$1"
 }
 
 fail() { echo "FAIL: $1 (rc=$RC)." >&2; echo "$SUMMARY" >&2; cat "$SAVE/log" >&2; exit 1; }
