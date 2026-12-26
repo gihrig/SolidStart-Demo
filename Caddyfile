@@ -7,7 +7,7 @@
 {
 	# Keep the local CA in the repo's git-ignored /.caddy/, not the home folder.
 	storage file_system {$CADDY_STORAGE}
-	# Never change the system trust store; `cgs caddy:trust` does that on request.
+	# Never change the system trust store; `cgs caddy:ca` does that on request.
 	skip_install_trust
 	# No HTTP listener on :80, which needs root on Linux.
 	auto_https disable_redirects

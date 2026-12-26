@@ -135,8 +135,8 @@ that the mocked responses match the real wire shape (the ts-rs bindings in
 
 | Scope                     | Run from    | Command                     |
 | ------------------------- | ----------- | --------------------------- |
-| Vitest `src/lib`          | `frontend/` | `vpr test:unit`             |
-| Vitest `src/components`   | `frontend/` | `vpr test:comp`             |
+| Vitest `src/lib`          | `frontend/` | `vpr test src/lib`          |
+| Vitest `src/components`   | `frontend/` | `vpr test src/components`   |
 | Vitest `src/routes`       | `frontend/` | `vp test src/routes`        |
 | All Vitest                | `frontend/` | `vpr test`                  |
 | One Vitest file           | `frontend/` | `vp test <path>`            |

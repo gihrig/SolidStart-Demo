@@ -1,25 +1,26 @@
+# Backend build orchestration for the mono-repo (ADR-0010).
 
 [global_env]
 
 # `cgs -i` sorts by name and has no groups, so each description starts with its
-# group tag: [Rep]orts, [Cor]rectness or [Sec]urity. List one group:
+# group tag: [Dev]elopment, [Rep]orts, [Cor]rectness or [Sec]urity. List one group:
 # cgs show -f "[Sec]". Max 120 characters for the full `cgs -i` line, which is
 # two leading spaces + `name - description`.
 # Spaces at the start of `info` align the descriptions. If you add a longer name,
 # pad every `info` in this file again.
 [scripts]
-# --- General ---
-bindings = { command = "cargo test export_bindings", info = "  Regenerate ts-rs TypeScript bindings (exported via cargo test)" }
-build = { command = "cargo build", info = "     Build w/ debug symbols", env = { RUST_LOG = "info" } }
-db = { command = "docker run --rm --name pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=welcome postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9;", info = "        Start Postgres DB Docker container" }
-dev = { command = "cargo run -p web-server", info = "       Start a dev server" }
-dev-watch = { command = "cargo watch -q -c -w crates/services/web-server/src/ -w crates/libs/ -w .cargo/ -x 'run -p web-server'", info = " Start dev server in watch mode" }
-doc = { command = "cargo doc --no-deps --open", info = "       Build project documentation" }
-quick = { command = "cargo run -p web-server --example quick_dev", info = "     Run the quick-dev example program (requires server)" }
-release = { command = "cargo auditable build --release", info = "   Build in release mode with an embedded dependency list (needs cargo-auditable)" }
-start = { command = "cargo auditable run -p web-server --release", info = "     Build release /w dependency list; run web-server (requires Postgres)" }
-update = { command = "cargo update", info = "    Update the working tree (Cargo.lock). The root `cgs update` opens a PR" }
-upgrade = { command = "rustup update", info = "   Update the Rust toolchain" }
+# --- Development ---
+bindings = { command = "cargo test export_bindings", info = "  [Dev] Regenerate ts-rs TypeScript bindings (exported via cargo test)" }
+build = { command = "cargo build", info = "     [Dev] Build w/ debug symbols", env = { RUST_LOG = "info" } }
+db = { command = "docker run --rm --name pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=welcome postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9;", info = "        [Dev] Start Postgres DB Docker container" }
+dev = { command = "cargo run -p web-server", info = "       [Dev] Start a dev server" }
+dev-watch = { command = "cargo watch -q -c -w crates/services/web-server/src/ -w crates/libs/ -w .cargo/ -x 'run -p web-server'", info = " [Dev] Start dev server in watch mode" }
+doc = { command = "cargo doc --no-deps --open", info = "       [Dev] Build project documentation" }
+quick = { command = "cargo run -p web-server --example quick_dev", info = "     [Dev] Run the quick-dev example program (requires server)" }
+release = { command = "cargo auditable build --release", info = "   [Dev] Build in release mode with an embedded dependency list (needs cargo-auditable)" }
+start = { command = "cargo auditable run -p web-server --release", info = "     [Dev] Build release /w dependency list; run web-server (requires Postgres)" }
+update = { command = "cargo update", info = "    [Dev] Update the working tree (Cargo.lock). The root `cgs update` opens a PR" }
+upgrade = { command = "rustup update", info = "   [Dev] Update the Rust toolchain" }
 
 # --- Reports ---
 cover = { command = "cargo llvm-cov --open", info = "     [Rep] Run tests with coverage and open the HTML report" }
@@ -33,4 +34,4 @@ test = { command = "cargo nextest run -j1", env = { RUST_LOG = "warn" }, info = 
 audit = { command = "cargo audit --deny warnings", info = "     [Sec] RustSec advisory scan (vuln/unmaintained/unsound/yanked fails; ignore: .cargo/audit.toml)" }
 auditable = { command = "cargo auditable build --release -p web-server && cargo audit bin target/release/web-server", info = " [Sec] Build release w/ embedded dependencies (cargo-auditable), validate (cargo audit bin)" }
 deny = { command = "cargo deny check licenses bans sources", info = "      [Sec] Dependency-policy gate (licenses/bans/sources; policy: deny.toml). RustSec is in `audit`" }
-geiger = { command = "../scripts/geiger-report.sh", info = "    [Sec] Unsafe-code report for web-server + deps (report-only; fails on tool failure; needs cargo-geiger)" }
+geiger = { command = "../scripts/geiger-report.sh", info = "    [Sec] Unsafe report: web-server + deps (report-only; fails on tool failure; needs cargo-geiger)" }

@@ -1,7 +1,7 @@
-# Front-end recipe surface for the mono-repo (ADR-0010).
+# Frontend build orchestration for the mono-repo (ADR-0010).
 #
-# Thin aliases that proxy each package.json script through `vpr <script>`, so the
-# whole repo speaks one runner (`cgs`) while package.json stays the source of truth
+# Aliases that proxy each package.json script through `vpr <script>`, so the
+# whole repo speaks one runner (`cgs`). package.json stays the source of truth
 # for the front-end scripts (standard manifest location; tooling expects it there).
 #
 # Regenerate/extend by mirroring package.json 1:1 — every script gets an alias.
@@ -9,34 +9,30 @@
 [global_env]
 
 # `cgs -i` sorts by name and has no groups, so each description starts with its
-# group tag: [Rep]orts, [Cor]rectness or [Sec]urity. List one group:
+# group tag: [Dev]elopment, [Rep]orts, [Cor]rectness or [Sec]urity. List one group:
 # cgs show -f "[Sec]". Max 120 characters for the full `cgs -i` line, which is
 # two leading spaces + `name - description`.
 # Spaces at the start of `info` align the descriptions. If you add a longer name,
 # pad every `info` in this file again.
 [scripts]
-# --- General ---
-build = { command = "vpr build", info = "          Build the front-end (vp build)" }
-dev = { command = "vpr dev", info = "            Start the dev server (vp dev)" }
-start = { command = "vpr start", info = "          Serve the production build (node dist/server/node.js)" }
-update = { command = "vpr update", info = "         Update the working tree (bun update). The root `cgs update` opens a PR" }
-"update:latest" = { command = "vpr update:latest", info = "  Update dependencies to latest (bun update --latest)" }
+# --- Development ---
+build = { command = "vpr build", info = "     [Dev] Build the front-end (vp build)" }
+dev = { command = "vpr dev", info = "       [Dev] Start the dev server (vp dev)" }
+start = { command = "vpr start", info = "     [Dev] Serve the production build (node dist/server/node.js)" }
+update = { command = "vpr update", info = "    [Dev] Update the working tree (bun update). The root `cgs update` opens a PR" }
+upgrade = { command = "vpr upgrade", info = "   [Dev] Update dependencies to latest (bun update --latest)" }
 
 # --- Reports ---
-lighthouse = { command = "vpr lighthouse", info = "     [Rep] Build, serve, and run a Lighthouse report" }
-"test:cover" = { command = "vpr test:cover", info = "     [Rep] Run tests with coverage (reports/coverage)" }
-"test:show" = { command = "vpr test:show", info = "      [Rep] Open the last Playwright HTML report" }
+lighthouse = { command = "vpr lighthouse", info = "[Rep] Build, serve, and run a Lighthouse report" }
+"test:cover" = { command = "vpr test:cover", info = "[Rep] Run tests with coverage (reports/coverage)" }
+"test:show" = { command = "vpr test:show", info = " [Rep] Open the last Playwright HTML report" }
 
 # --- Correctness ---
-check = { command = "vpr check", info = "          [Cor] Front-end format + lint + type-check (vp check --fix)" }
-"check:type" = { command = "vpr check:type", info = "     [Cor] Front-end type-check only (tsc --noEmit)" }
-test = { command = "vpr test", info = "           [Cor] Run all front-end unit + component tests (vp test)" }
-"test:comp" = { command = "vpr test:comp", info = "      [Cor] Run component tests (src/components)" }
-"test:comp:watch" = { command = "vpr test:comp:watch", info = "[Cor] Run component tests in watch mode" }
-"test:e2e" = { command = "vpr test:e2e", info = "       [Cor] Run Playwright e2e tests (boots back-end + front-end)" }
-"test:unit" = { command = "vpr test:unit", info = "      [Cor] Run unit tests (src/lib)" }
-"test:unit:watch" = { command = "vpr test:unit:watch", info = "[Cor] Run unit tests in watch mode" }
-"test:watch" = { command = "vpr test:watch", info = "     [Cor] Run all front-end tests in watch mode (vp test --watch)" }
+check = { command = "vpr check", info = "     [Cor] Front-end format + lint + type-check (vp check --fix)" }
+"check:type" = { command = "vpr check:type", info = "[Cor] Front-end type-check only (tsc --noEmit)" }
+test = { command = "vpr test", info = "      [Cor] Run all front-end unit + component tests (vp test)" }
+"test:e2e" = { command = "vpr test:e2e", info = "  [Cor] Run Playwright e2e tests (boots back-end + front-end)" }
+"test:watch" = { command = "vpr test:watch", info = "[Cor] Run all front-end tests in watch mode (vp test --watch)" }
 
 # --- Security ---
-audit = { command = "vpr audit", info = "          [Sec] Audit dependencies (bun audit)" }
+audit = { command = "vpr audit", info = "     [Sec] Audit dependencies (bun audit)" }

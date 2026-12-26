@@ -5,7 +5,7 @@
 # /Caddyfile), so the browser sees one origin, as in production.
 #
 #   scripts/caddy.sh run     # run the edge in the foreground       (cgs caddy)
-#   scripts/caddy.sh trust   # add Caddy's local CA to the system    (cgs caddy:trust)
+#   scripts/caddy.sh trust   # add Caddy's local CA to the system    (cgs caddy:ca)
 #                            # trust stores; the edge must be running
 #
 # Caddy keeps its local CA in /.caddy/ (git-ignored), not in the user's home

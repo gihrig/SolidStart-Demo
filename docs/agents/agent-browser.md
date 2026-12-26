@@ -19,10 +19,10 @@ so the browser accepts `https://localhost:3443`. The edge must be running:
 
 ```bash
 cgs dev            # from the repo root, in another terminal
-cgs caddy:trust
+cgs caddy:ca
 ```
 
-`cgs caddy:trust` runs `sudo` to write the macOS System keychain, so run it in
+`cgs caddy:ca` runs `sudo` to write the macOS System keychain, so run it in
 your own terminal: a `!` command in a Claude Code session cannot ask for the
 password, and the step fails with `failed to execute sudo`.
 
