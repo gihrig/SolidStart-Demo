@@ -37,6 +37,10 @@
 #     3. Tool error     — a broken Cargo.toml fails the run.
 #     4. Old version    — a tool that is not the pinned version fails the run.
 #
+# A file with the `zz-` prefix is a temporary test file. Never keep work in one:
+# this test overwrites and deletes its `zz-` files on each run, also one that a
+# forced stop left behind. If you find one in the tree, delete it.
+#
 # Each plant edits a real file, so the config and the wiring are both tested.
 # The trap puts back each saved file and removes the new files of the plants. A
 # final check proves both.
