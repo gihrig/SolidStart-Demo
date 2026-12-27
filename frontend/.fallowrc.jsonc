@@ -1,6 +1,7 @@
 // fallow config (#332, #338, spec #343, ADR-0035). Two uses:
 // - Local and report-only (#442): `cgs fallow:fe` from the repo root runs
 //   `fallow dead-code`, `fallow health --complexity` and `fallow dupes`.
+//   `cgs fallow:fe:all` adds the score, targets, coverage gaps and hotspots.
 // - Blocking (#483): scripts/fallow-cycles.sh fails on an import cycle.
 {
 	// `planning/` holds plans and an archived copy of the old Jedi source, not

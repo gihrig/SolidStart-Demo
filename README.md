@@ -139,8 +139,11 @@ binary.
 Six surfaces run the scans. Each surface has a clear job.
 
 1. **Local.** A developer runs a `cgs` recipe above by hand, at any time. The
-   reports `cgs fallow:fe`, `cgs fallow:be`, `cgs fallow:be:all` and `cgs geiger`
-   run only on this machine. A finding does not fail them; a tool failure does.
+   reports `cgs fallow:fe`, `cgs fallow:fe:all`, `cgs fallow:be`,
+   `cgs fallow:be:all` and `cgs geiger` run only on this machine. A finding does
+   not fail them; a tool failure does. `cgs fallow:fe:all` adds a health score,
+   refactoring targets, coverage gaps and the top 10 hotspots to `cgs fallow:fe`,
+   to plan improvement work.
 2. **Pre-commit.** A git hook (`frontend/.vite-hooks/pre-commit`) runs
    `gitleaks` on the staged changes and blocks a commit that adds a secret.
    Bypass in an emergency with `git commit --no-verify`; CI scans the commit again.
