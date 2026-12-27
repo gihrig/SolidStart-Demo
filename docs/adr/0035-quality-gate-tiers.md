@@ -42,7 +42,8 @@ and the last good report then stays.
 **cargo-geiger, fallow and cargo-fallow are also local runs (#442).** They only
 report, so they block nothing, and cargo-geiger alone took about 6 minutes for
 each PR. By hand, they read the working tree. A finding does not fail the recipe.
-A tool that fails, writes no report or is not installed does.
+A tool that fails, writes no report or is not installed does. One part of fallow, the
+import-cycle check, is a separate blocking gate (#483).
 
 **The scheduled tier has a CI part and a local part (#443).** `cgs scheduled` runs the
 mutation tests, the three reports above, the full gate, both coverage reports and
@@ -54,16 +55,16 @@ versions do not depend on `main`. A failed step does not stop the others, but th
 then fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype` and
 `cargo-audit` scan stays in CI, because without a backup the local run does not start.
 
-**fallow owns the front-end import-cycle check (#483).** This reverses the choice of
-dependency-cruiser in #334. `cgs fallow:fe` already reports cycles, and
-dependency-cruiser needed `@swc/core` only because it does not support TypeScript 7.
-Both tools found 0 cycles in the real code. The maintainer accepted two losses:
+**fallow owns the front-end import-cycle gate (#483).** This reverses the choice of
+dependency-cruiser in #334, which needed `@swc/core` only because it does not support
+TypeScript 7. `scripts/fallow-cycles.sh` runs `fallow architecture --cycles` at pre-push
+and in the `Front-end` job. It takes less than 1 s, so the reason of #442 to keep fallow
+out of CI does not apply. It is blocking, because `main` has 0 cycles; the
+dependency-cruiser report was report-only.
 
-- **Type-only cycles.** fallow does not report a cycle of `import type` only.
-  TypeScript removes these imports at build time, so such a cycle cannot break the
-  running app. It still couples the two files.
-- **The cycle report on each PR.** fallow runs only locally. The PR report did not
-  block a merge.
+The maintainer accepted one loss: fallow does not report a cycle of `import type` only.
+TypeScript removes these imports at build time, so such a cycle cannot break the running
+app. It still couples the two files.
 
 Look at this again if a type-only cycle causes a problem, or if work on boundary rules
 between modules (#334) starts.
@@ -157,6 +158,7 @@ blocked merge does not help.
 | back-end build and tests           | Back-end           | PR CI                       | blocking    |
 | bindings drift guard               | Back-end artifacts | pre-push, PR CI             | blocking    |
 | ADR index, SBOM drift guards       | Front-end          | pre-push, PR CI             | blocking    |
+| front-end import cycles (fallow)   | Front-end          | pre-push, PR CI             | blocking    |
 | audit:fe                           | none               | local run                   | blocking    |
 | e2e                                | e2e (non-blocking) | PR CI                       | report-only |
 | Stryker, cargo-mutants             | none               | scheduled, local run        | report-only |

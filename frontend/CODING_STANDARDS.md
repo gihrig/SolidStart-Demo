@@ -145,10 +145,14 @@ check locally.
 | 5 Vitest hygiene rules             | oxlint      | `vitest/expect-expect`, `no-focused-tests`, …  |
 | 5 Playwright rules                 | oxlint      | `lint/playwright.js`: `no-wait-for-timeout`, … |
 | Staged files pass `vp check --fix` | `vp staged` | `vite.config.ts`: `staged`                     |
+| No import cycle (see the note)     | fallow      | `.fallowrc.jsonc`: `circular-dependencies`     |
 
 Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`: tabs
 (2 columns), width 100, trailing commas, semicolons, double quotes. Markdown
 keeps 2 spaces. The back-end uses the same rule (ADR-0036).
 
-Report-only: `fallow`, which also reports import cycles, and Stryker. They
-report and do not block. Both run only locally.
+Import cycles: `scripts/fallow-cycles.sh` blocks a push and a PR. It does not see
+a cycle of `import type` only.
+
+Report-only: the `cgs fallow:fe` report and Stryker. They report and do not
+block. Both run only locally.
