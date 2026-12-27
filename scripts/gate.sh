@@ -50,9 +50,6 @@ audit-be         ci    cd backend && cargo audit --deny warnings
 audit-be-test    ci    ./scripts/cargo-audit.test.sh
 deny             fast  cd backend && cargo deny --locked check licenses bans sources
 deny-test        ci    ./scripts/cargo-deny.test.sh
-depcruise        fast  ./scripts/depcruise.sh guard
-depcruise-report ci    ./scripts/depcruise.sh report
-depcruise-test   ci    ./scripts/depcruise.test.sh
 bun-version      fast  want="$(jq -er .packageManager frontend/package.json)" && got="bun@$(bun --version)" && echo "want $want, got $got" && [[ "$got" == "$want" ]]
 fe-check         fast  cd frontend && vp check
 fe-lint-test     ci    ./scripts/test-lint.test.sh

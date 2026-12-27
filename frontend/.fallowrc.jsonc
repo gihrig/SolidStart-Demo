@@ -25,6 +25,11 @@
 		// On, as the spec says (#343). The default is also "warn"; explicit so a
 		// fallow upgrade cannot turn it off (#345).
 		"dev-dependencies-in-production": "warn",
+		// fallow owns the import-cycle check (#483). The default is also "error";
+		// explicit so a fallow upgrade cannot turn it off. A cycle shows in the
+		// report but does not fail `cgs fallow:fe`. fallow does not see a cycle
+		// of `import type` only (ADR-0035).
+		"circular-dependencies": "error",
 		// CRAP combines complexity with test coverage. #338 rejected it: no coverage
 		// run exists, so fallow estimates the coverage. The default is "error", so
 		// it must be off here (#440).

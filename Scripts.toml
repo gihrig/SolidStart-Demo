@@ -33,7 +33,7 @@ update = { command = "./scripts/update-pr.sh", info = "       [Dev] Update Fe/Be
 # --- Reports ---
 "adr:list" = { command = "./scripts/adr-index.sh list", info = "     [Rep] Print the ADR index as a console table" }
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "        [Rep] Run both test suites with coverage" }
-"fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "    [Rep] Fe dead code + complexity + duplication (report-only; needs fallow:ins, bun i)" }
+"fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "    [Rep] Fe dead code + import cycles + complexity + duplication (report-only; needs fallow:ins, bun i)" }
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "    [Rep] Be unused deps + complexity (report-only; needs fallow:ins)" }
 "fallow:be:all" = { command = "./scripts/fallow-report.sh backend-all", info = "[Rep] Be all `cargo fallow check` analyses, for improvement work (report-only; needs fallow:ins)" }
 mutation = { command = "./scripts/mutation.sh", info = "     [Rep] Fe/Be mutation tests of origin/main (needs Docker); updates reports/index.html" }
@@ -42,7 +42,6 @@ scheduled = { command = "./scripts/scheduled-run.sh", info = "    [Rep] All repo
 # --- Correctness ---
 "adr:check" = { command = "./scripts/adr-index.sh check", info = "    [Cor] Verify docs/adr/README.md is current (CI guard)" }
 check = { command = "(cd frontend && cgs check) && (cd backend && cgs check)", info = "        [Cor] Format + lint + type-check Fe: vp check --fix; Be: cargo fmt + clippy" }
-depcruise = { command = "./scripts/depcruise.sh guard && ./scripts/depcruise.sh report", info = "    [Cor] Fe import-cycle check (fails on 0 modules or swc missing/unused)" }
 gate = { command = "./scripts/gate.sh", info = "         [Cor] Full local CI check + audit:fe + e2e; changes no tracked file (needs Postgres)" }
 test = { command = "(cd frontend && cgs test) && (cd backend && cgs test)", info = "         [Cor] Run both test suites. Front-end: vp test; back-end: cargo nextest run -j1" }
 "test:e2e" = { command = "(cd frontend && cgs test:e2e)", info = "     [Cor] Run e2e tests (boots back-end + front-end; assumes Postgres is running)" }

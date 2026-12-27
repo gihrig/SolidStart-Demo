@@ -38,8 +38,7 @@ A route asks a module for its data. It does not import `~/lib/backend-rpc` or
 `~/lib/jedi/jedi-api` itself. The Home route (`src/routes/index.tsx`) gets
 everything from `createJediPage`. A call in the route splits the feature's
 rules across two files, and the module's tests stop covering what the page
-shows. No lint rule enforces this yet (`.dependency-cruiser.cjs` holds only
-`no-circular`), so apply it by hand.
+shows. No tool enforces this yet, so apply it by hand.
 
 ## Arrange tests through the module under test
 
@@ -146,11 +145,10 @@ check locally.
 | 5 Vitest hygiene rules             | oxlint      | `vitest/expect-expect`, `no-focused-tests`, …  |
 | 5 Playwright rules                 | oxlint      | `lint/playwright.js`: `no-wait-for-timeout`, … |
 | Staged files pass `vp check --fix` | `vp staged` | `vite.config.ts`: `staged`                     |
-| depcruise reads modules with swc   | depcruise   | `scripts/depcruise.sh guard`                   |
 
 Format: oxfmt, with the settings in the `fmt` key of `vite.config.ts`: tabs
 (2 columns), width 100, trailing commas, semicolons, double quotes. Markdown
 keeps 2 spaces. The back-end uses the same rule (ADR-0036).
 
-Report-only: the depcruise cycle report, `fallow` and Stryker. They report and
-do not block. `fallow` and Stryker run only locally.
+Report-only: `fallow`, which also reports import cycles, and Stryker. They
+report and do not block. Both run only locally.
