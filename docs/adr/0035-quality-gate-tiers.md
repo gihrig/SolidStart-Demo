@@ -46,13 +46,13 @@ A tool that fails, writes no report or is not installed does.
 
 **The scheduled tier has a CI part and a local part (#443).** `cgs scheduled` runs the
 mutation tests, the three reports above, the full gate, both coverage reports and
-Lighthouse (#475) on the maintainer's Mac. The maintainer starts it after the backup;
-the repo installs no schedule. These steps run only if `main` changed since the last run
-that passed, and the reports read the checkout of `main`. `cgs update` then runs each
-time, because new versions do not depend on `main`. A failed step does not stop the
-others, but the run then fails. The logs go to the git-ignored `reports/scheduled/`. The
-daily `grype` and `cargo-audit` scan stays in CI, because without a backup the local run
-does not start.
+Lighthouse (#475) on the maintainer's Mac. SuperDuper's backup scheduler runs it through
+`~/.config/arkScripts/proj-check.sh`, a script outside the repo; the repo installs no
+schedule. These steps run only if `main` changed since the last run that passed, and the
+reports read the checkout of `main`. `cgs update` then runs each time, because new
+versions do not depend on `main`. A failed step does not stop the others, but the run
+then fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype` and
+`cargo-audit` scan stays in CI, because without a backup the local run does not start.
 
 **fallow owns the front-end import-cycle check (#483).** This reverses the choice of
 dependency-cruiser in #334. `cgs fallow:fe` already reports cycles, and
