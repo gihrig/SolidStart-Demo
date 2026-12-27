@@ -161,8 +161,10 @@ Six surfaces run the scans. Each surface has a clear job.
 6. **Local schedule.** `cgs scheduled` runs the three reports, the full gate, both
    coverage reports, Lighthouse and `cgs mutation` on `main`, only if `main`
    changed since the last run that passed. It then runs `cgs update` each time.
-   Start it after the backup. It needs no arguments and no environment, but it
-   needs Docker, the network, Brave Browser, and free ports 3000, 3443 and 8080.
+   SuperDuper's backup scheduler runs it through
+   `~/.config/arkScripts/proj-check.sh`, a script outside the repo. It needs no
+   arguments and no environment, but it needs Docker, the network, Brave Browser,
+   and free ports 3000, 3443 and 8080.
    `reports/scheduled/summary.txt` names each failed step.
 
 ## The report page
