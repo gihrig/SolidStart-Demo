@@ -44,6 +44,16 @@ report, so they block nothing, and cargo-geiger alone took about 6 minutes for
 each PR. By hand, they read the working tree. A finding does not fail the recipe.
 A tool that fails, writes no report or is not installed does.
 
+**The scheduled tier has a CI part and a local part (#443).** `cgs scheduled` runs the
+mutation tests, the three reports above, the full gate, both coverage reports and
+Lighthouse (#475) on the maintainer's Mac. The maintainer starts it after the backup;
+the repo installs no schedule. These steps run only if `main` changed since the last run
+that passed, and the reports read the checkout of `main`. `cgs update` then runs each
+time, because new versions do not depend on `main`. A failed step does not stop the
+others, but the run then fails. The logs go to the git-ignored `reports/scheduled/`. The
+daily `grype` and `cargo-audit` scan stays in CI, because without a backup the local run
+does not start.
+
 **fallow owns the front-end import-cycle check (#483).** This reverses the choice of
 dependency-cruiser in #334. `cgs fallow:fe` already reports cycles, and
 dependency-cruiser needed `@swc/core` only because it does not support TypeScript 7.
@@ -57,16 +67,6 @@ Both tools found 0 cycles in the real code. The maintainer accepted two losses:
 
 Look at this again if a type-only cycle causes a problem, or if work on boundary rules
 between modules (#334) starts.
-
-**The scheduled tier has a CI part and a local part (#443).** `cgs scheduled` runs the
-mutation tests, the three reports above, the full gate, both coverage reports and
-Lighthouse (#475) on the maintainer's Mac. The maintainer starts it after the backup;
-the repo installs no schedule. These steps run only if `main` changed since the last run
-that passed, and the reports read the checkout of `main`. `cgs update` then runs each
-time, because new versions do not depend on `main`. A failed step does not stop the
-others, but the run then fails. The logs go to the git-ignored `reports/scheduled/`. The
-daily `grype` and `cargo-audit` scan stays in CI, because without a backup the local run
-does not start.
 
 **One local page shows each report (#475).** `reports/index.html` shows the last good
 result of each report, with its commit and its finish time. It marks a failed,
