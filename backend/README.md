@@ -213,7 +213,8 @@ finding does not fail it, but a tool failure does.
   policy **gate** (`cgs deny`). Policy: `deny.toml`.
 - [cargo-fallow](https://crates.io/crates/cargo-fallow) — unused-dependency and
   complexity **report** (`cgs fallow:be` from the repo root; install it with
-  `cgs fallow:ins`).
+  `cgs fallow:ins`). `cgs fallow:be:all` runs every analysis, for improvement
+  work.
 - [cargo-auditable](https://crates.io/crates/cargo-auditable) — embeds the
   dependency list in the release binary (**build integration**). `cgs release`
   and `cgs start` wrap it; `cgs auditable` builds and reads the list back.

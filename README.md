@@ -122,23 +122,25 @@ The back-end also adds these crates. A **report** surfaces findings but does not
 block a merge. A **build integration** embeds the dependency list in the release
 binary.
 
-| Command         | Crate           | Role              | What it does                                      |
-| --------------- | --------------- | ----------------- | ------------------------------------------------- |
-| `cgs fallow:be` | cargo-fallow    | report            | List unused dependencies and complex functions    |
-|                 |                 |                   | (run from the repo root).                         |
-| `cgs geiger`    | cargo-geiger    | report            | Count `unsafe` code in `web-server` and its deps. |
-| `cgs release`   | cargo-auditable | build integration | Build the release binary with the embedded list   |
-|                 |                 |                   | (does not gate).                                  |
-| `cgs auditable` | cargo-auditable | build integration | Build with the embedded list, then read it back   |
-|                 |                 |                   | (fails on a RustSec advisory).                    |
+| Command             | Crate           | Role              | What it does                                      |
+| ------------------- | --------------- | ----------------- | ------------------------------------------------- |
+| `cgs fallow:be`     | cargo-fallow    | report            | List unused dependencies and complex functions    |
+|                     |                 |                   | (run from the repo root).                         |
+| `cgs fallow:be:all` | cargo-fallow    | report            | Run every cargo-fallow analysis, to plan          |
+|                     |                 |                   | improvement work (run from the repo root).        |
+| `cgs geiger`        | cargo-geiger    | report            | Count `unsafe` code in `web-server` and its deps. |
+| `cgs release`       | cargo-auditable | build integration | Build the release binary with the embedded list   |
+|                     |                 |                   | (does not gate).                                  |
+| `cgs auditable`     | cargo-auditable | build integration | Build with the embedded list, then read it back   |
+|                     |                 |                   | (fails on a RustSec advisory).                    |
 
 ## Where the scans run
 
 Six surfaces run the scans. Each surface has a clear job.
 
 1. **Local.** A developer runs a `cgs` recipe above by hand, at any time. The
-   reports `cgs fallow:fe`, `cgs fallow:be` and `cgs geiger` run only on this
-   machine. A finding does not fail them; a tool failure does.
+   reports `cgs fallow:fe`, `cgs fallow:be`, `cgs fallow:be:all` and `cgs geiger`
+   run only on this machine. A finding does not fail them; a tool failure does.
 2. **Pre-commit.** A git hook (`frontend/.vite-hooks/pre-commit`) runs
    `gitleaks` on the staged changes and blocks a commit that adds a secret.
    Bypass in an emergency with `git commit --no-verify`; CI scans the commit again.
