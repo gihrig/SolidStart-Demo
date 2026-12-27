@@ -48,6 +48,8 @@ decided" view.
   keeps the history. Addenda are not permitted.
 - **Numbers stay stable.** When an ADR becomes obsolete, delete it, and leave
   its number unused for all time.
+- **Two number ranges.** `0001`–`0999`: pattern ADRs, which apply to every project on this
+  stack. `1000` and above: ADRs for this project only.
 - **A reversal is a new ADR.** Delete the old file. The new ADR has one line,
   `Replaces ADR-NNNN`, and lists the old decision as a rejected option.
 
