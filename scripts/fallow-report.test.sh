@@ -26,6 +26,7 @@
 #     2. Clean          — the real tree passes with all the analyses and a
 #        health score, and the plant is gone.
 #     3. Tool error     — a broken Cargo.toml fails the run.
+#     4. Old version    — a tool that is not the pinned version fails the run.
 #
 # Each plant edits a real file, so the config and the wiring are both tested.
 # The trap puts back each saved file, and a final `cmp` proves the restore.
@@ -218,7 +219,7 @@ tokio = { workspace = true }
         grep -q "lib-utils/src/time\.rs:${clone_starts[1]}-"
     }
 
-    echo "1/3 planted clone: must show in the report; the run passes"
+    echo "1/4 planted clone: must show in the report; the run passes"
     # Two copies of one function, over the default limits.
     for c in a b; do
       clone_starts+=("$(($(wc -l <"$BE_MODULE") + 2))") # after the blank line
@@ -245,7 +246,7 @@ PLANT
     clone_plant || fail "the planted clone is not in the report"
     echo "  ok — the clone reported, run green"
 
-    echo "2/3 clean: the real tree passes with all the analyses; the plant is gone"
+    echo "2/4 clean: the real tree passes with all the analyses; the plant is gone"
     run_report backend-all
     [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
     ! clone_plant || fail "the planted clone leaked into the clean run"
@@ -255,12 +256,17 @@ PLANT
     grep -qE "^Health \(rust\): [0-9]" <<<"$SUMMARY" || fail "the report has no health score"
     echo "  ok — clean tree passes"
 
-    echo "3/3 tool error: a broken Cargo.toml must fail the run"
+    echo "3/4 tool error: a broken Cargo.toml must fail the run"
     echo "not toml" >"$BE_MANIFEST"
     run_report backend-all
     restore
     tool_failed "a broken Cargo.toml did not fail the run"
     echo "  ok — tool error fails the run"
+
+    echo "4/4 old version: a cargo-fallow that is not the pinned version must fail the run"
+    run_report_no_output backend-all cargo "cargo-fallow 0.0.1"
+    wrong_version "an old cargo-fallow did not fail the run"
+    echo "  ok — old version fails the run"
     ;;
   *)
     echo "usage: scripts/fallow-report.test.sh <frontend|backend|backend-all>" >&2
