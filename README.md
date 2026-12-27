@@ -126,7 +126,7 @@ binary.
 | ------------------- | --------------- | ----------------- | ------------------------------------------------- |
 | `cgs fallow:be`     | cargo-fallow    | report            | List unused dependencies and complex functions    |
 |                     |                 |                   | (run from the repo root).                         |
-| `cgs fallow:be:all` | cargo-fallow    | report            | Run every cargo-fallow analysis, to plan          |
+| `cgs fallow:be:all` | cargo-fallow    | report            | Run all `cargo fallow check` analyses, to plan    |
 |                     |                 |                   | improvement work (run from the repo root).        |
 | `cgs geiger`        | cargo-geiger    | report            | Count `unsafe` code in `web-server` and its deps. |
 | `cgs release`       | cargo-auditable | build integration | Build the release binary with the embedded list   |

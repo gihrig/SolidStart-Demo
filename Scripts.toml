@@ -35,7 +35,7 @@ update = { command = "./scripts/update-pr.sh", info = "       [Dev] Update Fe/Be
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "        [Rep] Run both test suites with coverage" }
 "fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "    [Rep] Fe dead code + complexity + duplication (report-only; needs fallow:ins, bun i)" }
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "    [Rep] Be unused deps + complexity (report-only; needs fallow:ins)" }
-"fallow:be:all" = { command = "./scripts/fallow-report.sh backend-all", info = "[Rep] Be every cargo-fallow analysis, for improvement work (report-only; needs fallow:ins)" }
+"fallow:be:all" = { command = "./scripts/fallow-report.sh backend-all", info = "[Rep] Be all `cargo fallow check` analyses, for improvement work (report-only; needs fallow:ins)" }
 mutation = { command = "./scripts/mutation.sh", info = "     [Rep] Fe/Be mutation tests of origin/main (needs Docker); updates reports/index.html" }
 scheduled = { command = "./scripts/scheduled-run.sh", info = "    [Rep] All reports if main changed; then cgs update (start after backup); > reports/index.html" }
 
