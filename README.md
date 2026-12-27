@@ -148,6 +148,7 @@ Six surfaces run the scans. Each surface has a clear job.
    gate over the pushed SBOM before a push leaves the machine. It runs offline
    and blocks a push on a high/critical finding. If the push includes `HEAD`, the
    hook then runs the fast checks of `scripts/gate.sh` and blocks on a failure.
+   They need the pinned `fallow`: run `cgs fallow:ins` once, and after each new pin.
    They take about 11 s, or about 55 s after a clean of the Rust build. Bypass in an emergency with
    `git push --no-verify`. This is a convenience gate; CI is the real gate.
 4. **PR.** GitHub Actions (`.github/workflows/ci.yml`) runs every gate on each
@@ -161,8 +162,10 @@ Six surfaces run the scans. Each surface has a clear job.
 6. **Local schedule.** `cgs scheduled` runs the three reports, the full gate, both
    coverage reports, Lighthouse and `cgs mutation` on `main`, only if `main`
    changed since the last run that passed. It then runs `cgs update` each time.
-   Start it after the backup. It needs no arguments and no environment, but it
-   needs Docker, the network, Brave Browser, and free ports 3000, 3443 and 8080.
+   SuperDuper's backup scheduler runs it through
+   `~/.config/arkScripts/proj-check.sh`, a script outside the repo. It needs no
+   arguments and no environment, but it needs Docker, the network, Brave Browser,
+   and free ports 3000, 3443 and 8080.
    `reports/scheduled/summary.txt` names each failed step.
 
 ## The report page

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
-# Test for the report-only fallow reports (#332, #442, #453, #457, spec #343, ADR-0035).
+# Test for the report-only fallow reports (#332, #442, #453, #457, #483,
+# spec #343, ADR-0035).
 # Proves the properties that `cgs fallow:fe`, `cgs fallow:be` and
 # `cgs fallow:be:all` depend on:
 #   frontend:
-#     1. Planted export, complex function and clone — an unused export, a
-#        function over `maxCyclomatic` (20) and two copies of one function,
-#        added to a real module, all show in the report, and the run passes.
+#     1. Planted export, complex function, clone and cycle — an unused export,
+#        a function over `maxCyclomatic` (20), two copies of one function and an
+#        import cycle with a new file, added to a real module, all show in the
+#        report, and the run passes.
 #     2. Clean          — the real tree passes, and the plants are gone.
 #     3. Tool error     — a broken fallow config fails the run.
 #     4. Not installed  — a missing fallow fails the run.
@@ -29,7 +31,8 @@
 #     4. Old version    — a tool that is not the pinned version fails the run.
 #
 # Each plant edits a real file, so the config and the wiring are both tested.
-# The trap puts back each saved file, and a final `cmp` proves the restore.
+# The trap puts back each saved file and removes the new file of the cycle. A
+# final check proves both.
 # Run one side at a time: each run puts back the files of all sides.
 #
 # Local only, like the reports. The "not installed" case needs rustup.
@@ -43,6 +46,7 @@ REPORT="$ROOT/scripts/fallow-report.sh"
 side="${1:-}"
 SAVE="$(mktemp -d)"
 FE_MODULE="$ROOT/frontend/src/lib/theme.ts"
+FE_CYCLE="$ROOT/frontend/src/lib/zz-cycle.ts" # the plant creates it
 FE_CONFIG="$ROOT/frontend/.fallowrc.jsonc"
 BE_MANIFEST="$ROOT/backend/crates/libs/lib-utils/Cargo.toml"
 BE_LOCK="$ROOT/backend/Cargo.lock"
@@ -51,7 +55,10 @@ SAVED=("$FE_MODULE" "$FE_CONFIG" "$BE_MANIFEST" "$BE_LOCK" "$BE_MODULE")
 
 for f in "${SAVED[@]}"; do cp "$f" "$SAVE/$(basename "$f").$(echo "$f" | cksum | cut -d' ' -f1)"; done
 saved_copy() { echo "$SAVE/$(basename "$1").$(echo "$1" | cksum | cut -d' ' -f1)"; }
-restore() { for f in "${SAVED[@]}"; do cp "$(saved_copy "$f")" "$f"; done; }
+restore() {
+  for f in "${SAVED[@]}"; do cp "$(saved_copy "$f")" "$f"; done
+  rm -f "$FE_CYCLE"
+}
 trap 'restore; rm -rf "$SAVE"' EXIT
 
 # $1 = side. Sets SUMMARY (the report on stdout) and RC.
@@ -105,7 +112,10 @@ case "$side" in
       grep -qE "\`src/lib/theme\.ts:${clone_starts[0]}-[0-9]+\`, \`src/lib/theme\.ts:${clone_starts[1]}-" <<<"$SUMMARY"
     }
 
-    echo "1/6 planted export, complex function and clone: must show in the report; the run passes"
+    # The report puts the files of a cycle on one line, with an arrow between them.
+    cycle_plant() { grep -qF '`src/lib/theme.ts` → `src/lib/zz-cycle.ts`' <<<"$SUMMARY"; }
+
+    echo "1/6 planted export, complex function, clone and cycle: must show in the report; the run passes"
     printf '\nexport const zzFallowPlant = 1;\n' >>"$FE_MODULE"
     # 21 branches: cyclomatic 22, over maxCyclomatic 20. `void` keeps it used.
     {
@@ -130,13 +140,16 @@ function zzClonePlant$c(items: number[]): number {
 void zzClonePlant$c;
 PLANT
     done
+    printf '\nimport { zzCycle } from "./zz-cycle";\nvoid zzCycle;\n' >>"$FE_MODULE"
+    printf 'import { parseTheme } from "./theme";\n\nexport const zzCycle = () => parseTheme(null);\n' >"$FE_CYCLE"
     run_report frontend
     restore
     [[ "$RC" -eq 0 ]] || fail "the report failed on a finding"
     grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export is not in the report"
     complex_plant || fail "the planted complex function is not in the report"
     clone_plant || fail "the planted clone is not in the report"
-    echo "  ok — zzFallowPlant, zzComplexPlant and the clone reported, run green"
+    cycle_plant || fail "the planted import cycle is not in the report"
+    echo "  ok — zzFallowPlant, zzComplexPlant, the clone and the cycle reported, run green"
 
     echo "2/6 clean: the real tree passes; the plants are gone"
     run_report frontend
@@ -144,6 +157,7 @@ PLANT
     ! grep -q "zzFallowPlant" <<<"$SUMMARY" || fail "the planted export leaked into the clean run"
     ! complex_plant || fail "the planted complex function leaked into the clean run"
     ! clone_plant || fail "the planted clone leaked into the clean run"
+    ! cycle_plant || fail "the planted import cycle leaked into the clean run"
     echo "  ok — clean tree passes"
 
     echo "3/6 tool error: a broken fallow config must fail the run"
@@ -277,4 +291,5 @@ esac
 for f in "${SAVED[@]}"; do
   cmp -s "$f" "$(saved_copy "$f")" || { echo "FAIL: $f was not restored." >&2; exit 1; }
 done
+[[ ! -e "$FE_CYCLE" ]] || { echo "FAIL: $FE_CYCLE was not removed." >&2; exit 1; }
 echo "PASS"

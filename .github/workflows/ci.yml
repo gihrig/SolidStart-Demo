@@ -85,10 +85,9 @@ jobs:
         run: GITLEAKS_RANGE="$GITLEAKS_BASE..HEAD" ./scripts/gate.sh gitleaks zizmor deny vex grype-test vex-test pre-push-test audit-fe-test audit-be-test deny-test gitleaks-test zizmor-test
 
   # -- Front-end: format, lint, types, tests and build (`vp`, not `vpr check`,
-  #    which would --fix in CI; ADR-0010), and the import-cycle guard (#334).
-  #    Also the guards that need no Rust: ADR index, SBOM (ADR-0022, #138) and
-  #    the gate recipe. `depcruise-report` is report-only: a cycle never fails
-  #    it; a tool error does.
+  #    which would --fix in CI; ADR-0010), and the import-cycle gate (#483). Also
+  #    the guards that need no Rust: ADR index, SBOM (ADR-0022, #138) and the
+  #    gate recipe.
   frontend:
     name: Front-end
     if: github.event_name != 'schedule'
@@ -116,11 +115,17 @@ jobs:
         working-directory: frontend
         run: bun install --frozen-lockfile
 
+      # The import-cycle gate needs it. The pin (version + sha256) is in the script.
+      - name: Install fallow (pinned release, checksum-verified)
+        run: |
+          ./scripts/fallow-install.sh fallow
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       # `bun-version`: if setup-bun cannot read `bun-version-file`, it only warns
       # and installs the latest bun. The check fails the job instead. It covers
       # each setup-bun step, because a bad read is the same in every job.
       - name: Check the front-end, the SBOM and the ADR index; prove each gate
-        run: ./scripts/gate.sh bun-version gate-test adr-index sbom sbom-test depcruise depcruise-report depcruise-test fe-check fe-lint-test fe-test fe-build
+        run: ./scripts/gate.sh bun-version gate-test adr-index sbom sbom-test fe-cycles fe-cycles-test fe-check fe-lint-test fe-test fe-build
 
   # -- Back-end: fmt/clippy/build/nextest against a Postgres 17 service. The
   #    tests seed the DB via _dev_utils::init_dev_db (SERVICE_DB_URL and the

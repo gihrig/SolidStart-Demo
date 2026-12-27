@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # The local scheduled run (#443, #475, ADR-0035): each report, the mutation tests
-# and the dependency update, on `origin/main`. The maintainer starts it after the
-# backup. Nothing here installs a schedule.
+# and the dependency update, on `origin/main`. SuperDuper's backup scheduler runs
+# it through ~/.config/arkScripts/proj-check.sh, a script outside the repo.
+# Nothing here installs a schedule.
 #
 #   cgs scheduled
 #

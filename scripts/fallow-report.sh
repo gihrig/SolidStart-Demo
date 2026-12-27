@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Dead-code, complexity and duplication report (#332, #338, #453, #457,
-# spec #343, ADR-0035).
+# Dead-code, import-cycle, complexity and duplication report (#332, #338, #453,
+# #457, #483, spec #343, ADR-0035).
 # REPORT-ONLY: a finding never fails the run. A tool error does.
 #
 #   scripts/fallow-report.sh frontend    # fallow dead-code + fallow health --complexity + fallow dupes

@@ -42,17 +42,32 @@ and the last good report then stays.
 **cargo-geiger, fallow and cargo-fallow are also local runs (#442).** They only
 report, so they block nothing, and cargo-geiger alone took about 6 minutes for
 each PR. By hand, they read the working tree. A finding does not fail the recipe.
-A tool that fails, writes no report or is not installed does.
+A tool that fails, writes no report or is not installed does. One part of fallow, the
+import-cycle check, is a separate blocking gate (#483).
 
 **The scheduled tier has a CI part and a local part (#443).** `cgs scheduled` runs the
 mutation tests, the three reports above, the full gate, both coverage reports and
-Lighthouse (#475) on the maintainer's Mac. The maintainer starts it after the backup;
-the repo installs no schedule. These steps run only if `main` changed since the last run
-that passed, and the reports read the checkout of `main`. `cgs update` then runs each
-time, because new versions do not depend on `main`. A failed step does not stop the
-others, but the run then fails. The logs go to the git-ignored `reports/scheduled/`. The
-daily `grype` and `cargo-audit` scan stays in CI, because without a backup the local run
-does not start.
+Lighthouse (#475) on the maintainer's Mac. SuperDuper's backup scheduler runs it through
+`~/.config/arkScripts/proj-check.sh`, a script outside the repo; the repo installs no
+schedule. These steps run only if `main` changed since the last run that passed, and the
+reports read the checkout of `main`. `cgs update` then runs each time, because new
+versions do not depend on `main`. A failed step does not stop the others, but the run
+then fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype` and
+`cargo-audit` scan stays in CI, because without a backup the local run does not start.
+
+**fallow owns the front-end import-cycle gate (#483).** This reverses the choice of
+dependency-cruiser in #334, which needed `@swc/core` only because it does not support
+TypeScript 7. `scripts/fallow-cycles.sh` runs `fallow architecture --cycles` at pre-push
+and in the `Front-end` job. It takes less than 1 s, so the reason of #442 to keep fallow
+out of CI does not apply. It is blocking, because `main` has 0 cycles; the
+dependency-cruiser report was report-only.
+
+The maintainer accepted one loss: fallow does not report a cycle of `import type` only.
+TypeScript removes these imports at build time, so such a cycle cannot break the running
+app. It still couples the two files.
+
+Look at this again if a type-only cycle causes a problem, or if work on boundary rules
+between modules (#334) starts.
 
 **One local page shows each report (#475).** `reports/index.html` shows the last good
 result of each report, with its commit and its finish time. It marks a failed,
@@ -143,10 +158,9 @@ blocked merge does not help.
 | back-end build and tests           | Back-end           | PR CI                       | blocking    |
 | bindings drift guard               | Back-end artifacts | pre-push, PR CI             | blocking    |
 | ADR index, SBOM drift guards       | Front-end          | pre-push, PR CI             | blocking    |
-| depcruise guard                    | Front-end          | pre-push, PR CI             | blocking    |
+| front-end import cycles (fallow)   | Front-end          | pre-push, PR CI             | blocking    |
 | audit:fe                           | none               | local run                   | blocking    |
 | e2e                                | e2e (non-blocking) | PR CI                       | report-only |
-| depcruise cycle report             | Front-end          | PR CI                       | report-only |
 | Stryker, cargo-mutants             | none               | scheduled, local run        | report-only |
 | cargo-geiger, fallow, cargo-fallow | none               | scheduled, local run        | report-only |
 | coverage, Lighthouse               | none               | scheduled, local run        | report-only |
