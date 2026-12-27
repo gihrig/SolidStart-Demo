@@ -5,8 +5,8 @@
 # REPORT-ONLY: a finding never fails the run. A tool error does.
 #
 #   scripts/fallow-report.sh frontend     # fallow dead-code + fallow health --complexity + fallow dupes
-#   scripts/fallow-report.sh frontend-all # the same + score, targets, coverage gaps and top 10 hotspots,
-#                                         # for improvement work
+#   scripts/fallow-report.sh frontend-all # the same + score, coverage gaps, and the top 10 hotspots,
+#                                         # change couplings and targets, for improvement work
 #   scripts/fallow-report.sh backend      # cargo fallow --only deps + cargo fallow complexity
 #   scripts/fallow-report.sh backend-all  # cargo fallow check: all its analyses, for improvement work
 #
@@ -76,6 +76,7 @@ case "$side" in
     report "fallow dupes" "^## Fallow" fallow dupes --format github-summary
     # No `--score` here: with it, fallow also prints the file scores, which use
     # CRAP (#338). `--coverage-gaps` reads imports, not line coverage.
+    # `--top` limits the hotspots, change couplings and targets, not the gaps.
     report "fallow health targets" "^## Vital Signs" \
       fallow health --targets --hotspots --coverage-gaps --top 10 --format markdown
     ;;
