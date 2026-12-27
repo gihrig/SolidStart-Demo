@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# Dead-code, complexity and front-end duplication report (#332, #338, #453,
-# #457, spec #343, ADR-0035).
+# Dead-code, complexity and duplication report (#332, #338, #453, #457,
+# spec #343, ADR-0035).
 # REPORT-ONLY: a finding never fails the run. A tool error does.
 #
-#   scripts/fallow-report.sh frontend   # fallow dead-code + fallow health --complexity + fallow dupes
-#   scripts/fallow-report.sh backend    # cargo fallow --only deps + cargo fallow complexity
+#   scripts/fallow-report.sh frontend    # fallow dead-code + fallow health --complexity + fallow dupes
+#   scripts/fallow-report.sh backend     # cargo fallow --only deps + cargo fallow complexity
 #   scripts/fallow-report.sh backend-all # cargo fallow check: every analysis, for improvement work
 #
 # Both tools exit 0 when clean, 1 on findings, and 2 on an error (bad config,
