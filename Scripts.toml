@@ -34,6 +34,7 @@ update = { command = "./scripts/update-pr.sh", info = "       [Dev] Update Fe/Be
 "adr:list" = { command = "./scripts/adr-index.sh list", info = "     [Rep] Print the ADR index as a console table" }
 cover = { command = "(cd frontend && cgs test:cover) && (cd backend && cgs cover)", info = "        [Rep] Run both test suites with coverage" }
 "fallow:fe" = { command = "./scripts/fallow-report.sh frontend", info = "    [Rep] Fe dead code + import cycles + complexity + duplication (report-only; needs fallow:ins, bun i)" }
+"fallow:fe:all" = { command = "./scripts/fallow-report.sh frontend-all", info = "[Rep] fallow:fe + score, coverage gaps, top 10 targets/hotspots (report-only; needs fallow:ins, bun i)" }
 "fallow:be" = { command = "./scripts/fallow-report.sh backend", info = "    [Rep] Be unused deps + complexity (report-only; needs fallow:ins)" }
 "fallow:be:all" = { command = "./scripts/fallow-report.sh backend-all", info = "[Rep] Be all `cargo fallow check` analyses, for improvement work (report-only; needs fallow:ins)" }
 mutation = { command = "./scripts/mutation.sh", info = "     [Rep] Fe/Be mutation tests of origin/main (needs Docker); updates reports/index.html" }

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Test for the report-only fallow reports (#332, #442, #453, #457, #483,
-# spec #343, ADR-0035).
-# Proves the properties that `cgs fallow:fe`, `cgs fallow:be` and
-# `cgs fallow:be:all` depend on:
+# Test for the report-only fallow reports (#332, #442, #453, #457, #482,
+# #483, spec #343, ADR-0035).
+# Proves the properties that `cgs fallow:fe`, `cgs fallow:fe:all`,
+# `cgs fallow:be` and `cgs fallow:be:all` depend on:
 #   frontend:
 #     1. Planted export, complex function, clone and cycle — an unused export,
 #        a function over `maxCyclomatic` (20), two copies of one function and an
@@ -14,6 +14,13 @@
 #     4. Not installed  — a missing fallow fails the run.
 #     5. No report      — exit code 1 with no report fails the run.
 #     6. Old version    — a tool that is not the pinned version fails the run.
+#   frontend-all:
+#     1. Planted gap    — a new module that only `src/router.ts` imports shows as a
+#        coverage gap in the report, and the run passes.
+#     2. Clean          — the real tree passes with each section and a score, but
+#        no file scores, and the plant is gone.
+#     3. Tool error     — a broken fallow config fails the run.
+#     4. Old version    — a tool that is not the pinned version fails the run.
 #   backend:
 #     1. Planted dep    — an unused crate dependency added to lib-utils shows
 #        in the report, and the run passes.
@@ -30,15 +37,19 @@
 #     3. Tool error     — a broken Cargo.toml fails the run.
 #     4. Old version    — a tool that is not the pinned version fails the run.
 #
+# A file with the `zz-` prefix is a temporary test file. Never keep work in one:
+# this test overwrites and deletes its `zz-` files on each run, also one that a
+# forced stop left behind. If you find one in the tree, delete it.
+#
 # Each plant edits a real file, so the config and the wiring are both tested.
-# The trap puts back each saved file and removes the new file of the cycle. A
+# The trap puts back each saved file and removes the new files of the plants. A
 # final check proves both.
 # Run one side at a time: each run puts back the files of all sides.
 #
 # Local only, like the reports. The "not installed" case needs rustup.
 # Needs the pinned tool for the side (scripts/fallow-install.sh); the
 # front-end also needs `bun install`.
-#   scripts/fallow-report.test.sh <frontend|backend|backend-all>
+#   scripts/fallow-report.test.sh <frontend|frontend-all|backend|backend-all>
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -47,17 +58,19 @@ side="${1:-}"
 SAVE="$(mktemp -d)"
 FE_MODULE="$ROOT/frontend/src/lib/theme.ts"
 FE_CYCLE="$ROOT/frontend/src/lib/zz-cycle.ts" # the plant creates it
+FE_ROUTER="$ROOT/frontend/src/router.ts"
+FE_GAP="$ROOT/frontend/src/lib/zz-gap.ts" # the plant creates it
 FE_CONFIG="$ROOT/frontend/.fallowrc.jsonc"
 BE_MANIFEST="$ROOT/backend/crates/libs/lib-utils/Cargo.toml"
 BE_LOCK="$ROOT/backend/Cargo.lock"
 BE_MODULE="$ROOT/backend/crates/libs/lib-utils/src/time.rs"
-SAVED=("$FE_MODULE" "$FE_CONFIG" "$BE_MANIFEST" "$BE_LOCK" "$BE_MODULE")
+SAVED=("$FE_MODULE" "$FE_ROUTER" "$FE_CONFIG" "$BE_MANIFEST" "$BE_LOCK" "$BE_MODULE")
 
 for f in "${SAVED[@]}"; do cp "$f" "$SAVE/$(basename "$f").$(echo "$f" | cksum | cut -d' ' -f1)"; done
 saved_copy() { echo "$SAVE/$(basename "$1").$(echo "$1" | cksum | cut -d' ' -f1)"; }
 restore() {
   for f in "${SAVED[@]}"; do cp "$(saved_copy "$f")" "$f"; done
-  rm -f "$FE_CYCLE"
+  rm -f "$FE_CYCLE" "$FE_GAP"
 }
 trap 'restore; rm -rf "$SAVE"' EXIT
 
@@ -182,6 +195,45 @@ PLANT
     wrong_version "an old fallow did not fail the run"
     echo "  ok — old version fails the run"
     ;;
+  frontend-all)
+    # The coverage-gap list shows an untested export as `file`:line `name`.
+    gap_plant() { grep -qF '`src/lib/zz-gap.ts`:1 `zzGap`' <<<"$SUMMARY"; }
+
+    echo "1/4 planted gap: must show in the report; the run passes"
+    # No test reaches the router. An export that nothing imports is not a gap.
+    printf 'export const zzGap = 1;\n' >"$FE_GAP"
+    printf '\nimport { zzGap } from "./lib/zz-gap";\nvoid zzGap;\n' >>"$FE_ROUTER"
+    run_report frontend-all
+    restore
+    [[ "$RC" -eq 0 ]] || fail "the report failed on a finding"
+    gap_plant || fail "the planted coverage gap is not in the report"
+    echo "  ok — zz-gap.ts reported, run green"
+
+    echo "2/4 clean: the real tree passes with each section; the plant is gone"
+    run_report frontend-all
+    [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
+    ! gap_plant || fail "the planted coverage gap leaked into the clean run"
+    grep -qE '^> \*\*Health: [A-F] \([0-9]' <<<"$SUMMARY" || fail "the report has no health score"
+    for section in "## Fallow codebase report" "## Fallow health report" "## Fallow duplication report" \
+      "## Vital Signs" "### Coverage Gaps" "### Hotspots (10 files" "### Refactoring Targets"; do
+      grep -qF "$section" <<<"$SUMMARY" || fail "the section '$section' is not in the report"
+    done
+    # The file scores use CRAP, which #338 rejected.
+    ! grep -q "File Health Scores" <<<"$SUMMARY" || fail "the file scores are in the report"
+    echo "  ok — clean tree passes"
+
+    echo "3/4 tool error: a broken fallow config must fail the run"
+    echo "{ not json" >"$FE_CONFIG"
+    run_report frontend-all
+    restore
+    tool_failed "a broken config did not fail the run"
+    echo "  ok — tool error fails the run"
+
+    echo "4/4 old version: a fallow that is not the pinned version must fail the run"
+    run_report_no_output frontend-all fallow "fallow 0.0.1"
+    wrong_version "an old fallow did not fail the run"
+    echo "  ok — old version fails the run"
+    ;;
   backend)
     # `grep -A3` reads only the lib-utils block of the unused-dependency list.
     planted_dep() { grep -A3 "lib-utils/Cargo.toml" <<<"$SUMMARY" | grep -q "tokio"; }
@@ -283,7 +335,7 @@ PLANT
     echo "  ok — old version fails the run"
     ;;
   *)
-    echo "usage: scripts/fallow-report.test.sh <frontend|backend|backend-all>" >&2
+    echo "usage: scripts/fallow-report.test.sh <frontend|frontend-all|backend|backend-all>" >&2
     exit 2
     ;;
 esac
@@ -291,5 +343,7 @@ esac
 for f in "${SAVED[@]}"; do
   cmp -s "$f" "$(saved_copy "$f")" || { echo "FAIL: $f was not restored." >&2; exit 1; }
 done
-[[ ! -e "$FE_CYCLE" ]] || { echo "FAIL: $FE_CYCLE was not removed." >&2; exit 1; }
+for f in "$FE_CYCLE" "$FE_GAP"; do
+  [[ ! -e "$f" ]] || { echo "FAIL: $f was not removed." >&2; exit 1; }
+done
 echo "PASS"

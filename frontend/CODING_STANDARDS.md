@@ -154,5 +154,5 @@ keeps 2 spaces. The back-end uses the same rule (ADR-0036).
 Import cycles: `scripts/fallow-cycles.sh` blocks a push and a PR. It does not see
 a cycle of `import type` only.
 
-Report-only: the `cgs fallow:fe` report and Stryker. They report and do not
-block. Both run only locally.
+Report-only: the `cgs fallow:fe` and `cgs fallow:fe:all` reports and Stryker.
+They report and do not block. All run only locally.

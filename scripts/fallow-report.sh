@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
 # Dead-code, import-cycle, complexity and duplication report (#332, #338, #453,
-# #457, #483, spec #343, ADR-0035).
+# #457, #482, #483, spec #343, ADR-0035).
 # REPORT-ONLY: a finding never fails the run. A tool error does.
 #
-#   scripts/fallow-report.sh frontend    # fallow dead-code + fallow health --complexity + fallow dupes
-#   scripts/fallow-report.sh backend     # cargo fallow --only deps + cargo fallow complexity
-#   scripts/fallow-report.sh backend-all # cargo fallow check: all its analyses, for improvement work
+#   scripts/fallow-report.sh frontend     # fallow dead-code + fallow health --complexity + fallow dupes
+#   scripts/fallow-report.sh frontend-all # the same + score, coverage gaps, and the top 10 hotspots,
+#                                         # change couplings and targets, for improvement work
+#   scripts/fallow-report.sh backend      # cargo fallow --only deps + cargo fallow complexity
+#   scripts/fallow-report.sh backend-all  # cargo fallow check: all its analyses, for improvement work
 #
 # Both tools exit 0 when clean, 1 on findings, and 2 on an error (bad config,
 # unreadable manifest). `fallow dupes` exits 0 on findings too. This script
@@ -66,6 +68,18 @@ case "$side" in
     report "fallow health" "^## Fallow" fallow health --complexity --format github-summary
     report "fallow dupes" "^## Fallow" fallow dupes --format github-summary
     ;;
+  frontend-all)
+    need_pin FALLOW_VERSION fallow fallow --version
+    cd "$ROOT/frontend"
+    report "fallow dead-code" "^## Fallow" fallow dead-code --format github-summary
+    report "fallow health" "^## Fallow" fallow health --complexity --score --format github-summary
+    report "fallow dupes" "^## Fallow" fallow dupes --format github-summary
+    # No `--score` here: with it, fallow also prints the file scores, which use
+    # CRAP (#338). `--coverage-gaps` reads imports, not line coverage.
+    # `--top` limits the hotspots, change couplings and targets, not the gaps.
+    report "fallow health targets" "^## Vital Signs" \
+      fallow health --targets --hotspots --coverage-gaps --top 10 --format markdown
+    ;;
   backend)
     need_pin CARGO_FALLOW_VERSION cargo-fallow cargo fallow --version
     cd "$ROOT/backend"
@@ -81,7 +95,7 @@ case "$side" in
       cargo fallow check
     ;;
   *)
-    echo "usage: scripts/fallow-report.sh <frontend|backend|backend-all>" >&2
+    echo "usage: scripts/fallow-report.sh <frontend|frontend-all|backend|backend-all>" >&2
     exit 2
     ;;
 esac
