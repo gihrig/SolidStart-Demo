@@ -45,8 +45,9 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
     `cargo audit bin` can audit a shipped binary.
   - `cargo-fallow` and `cargo-geiger` report only, and run only locally (#442).
     A finding does not fail them; a tool failure does. cargo-fallow lists unused
-    dependencies. geiger counts `unsafe` in dependencies, which the project does
-    not control; the workspace forbids `unsafe` in its own code.
+    dependencies and complex functions; `cgs fallow:be:all` runs all the
+    `cargo fallow check` analyses. geiger counts `unsafe` in dependencies, which
+    the project does not control; the workspace forbids `unsafe` in its own code.
   - cargo-fallow replaced `cargo-udeps` (#341). It found 7 unused dependencies in
     `backend/`, and a build confirmed all 7; cargo-udeps found none of them. It
     also runs on stable Rust, but cargo-udeps needs nightly. The accepted risk:

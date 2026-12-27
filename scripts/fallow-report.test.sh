@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Test for the report-only fallow reports (#332, #442, #453, spec #343, ADR-0035).
-# Proves the properties that `cgs fallow:fe` and `cgs fallow:be` depend on:
+# Test for the report-only fallow reports (#332, #442, #453, #457, spec #343, ADR-0035).
+# Proves the properties that `cgs fallow:fe`, `cgs fallow:be` and
+# `cgs fallow:be:all` depend on:
 #   frontend:
 #     1. Planted export, complex function and clone — an unused export, a
 #        function over `maxCyclomatic` (20) and two copies of one function,
@@ -19,15 +20,22 @@
 #     4. Not installed  — cargo without cargo-fallow fails the run.
 #     5. No report      — exit code 1 with no report fails the run.
 #     6. Old version    — a tool that is not the pinned version fails the run.
+#   backend-all:
+#     1. Planted clone  — two copies of one function, added to a real module,
+#        show in the report, and the run passes.
+#     2. Clean          — the real tree passes with all the analyses and a
+#        health score, and the plant is gone.
+#     3. Tool error     — a broken Cargo.toml fails the run.
+#     4. Old version    — a tool that is not the pinned version fails the run.
 #
 # Each plant edits a real file, so the config and the wiring are both tested.
 # The trap puts back each saved file, and a final `cmp` proves the restore.
-# Run one side at a time: each run puts back the files of both sides.
+# Run one side at a time: each run puts back the files of all sides.
 #
 # Local only, like the reports. The "not installed" case needs rustup.
 # Needs the pinned tool for the side (scripts/fallow-install.sh); the
 # front-end also needs `bun install`.
-#   scripts/fallow-report.test.sh <frontend|backend>
+#   scripts/fallow-report.test.sh <frontend|backend|backend-all>
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -38,7 +46,8 @@ FE_MODULE="$ROOT/frontend/src/lib/theme.ts"
 FE_CONFIG="$ROOT/frontend/.fallowrc.jsonc"
 BE_MANIFEST="$ROOT/backend/crates/libs/lib-utils/Cargo.toml"
 BE_LOCK="$ROOT/backend/Cargo.lock"
-SAVED=("$FE_MODULE" "$FE_CONFIG" "$BE_MANIFEST" "$BE_LOCK")
+BE_MODULE="$ROOT/backend/crates/libs/lib-utils/src/time.rs"
+SAVED=("$FE_MODULE" "$FE_CONFIG" "$BE_MANIFEST" "$BE_LOCK" "$BE_MODULE")
 
 for f in "${SAVED[@]}"; do cp "$f" "$SAVE/$(basename "$f").$(echo "$f" | cksum | cut -d' ' -f1)"; done
 saved_copy() { echo "$SAVE/$(basename "$1").$(echo "$1" | cksum | cut -d' ' -f1)"; }
@@ -201,8 +210,66 @@ tokio = { workspace = true }
     wrong_version "an old cargo-fallow did not fail the run"
     echo "  ok — old version fails the run"
     ;;
+  backend-all)
+    # The report puts each instance of a clone group on its own line. Match the
+    # planted start lines, so a real clone in the module is not a plant.
+    clone_starts=()
+    clone_plant() {
+      grep -A1 "lib-utils/src/time\.rs:${clone_starts[0]}-" <<<"$SUMMARY" |
+        grep -q "lib-utils/src/time\.rs:${clone_starts[1]}-"
+    }
+
+    echo "1/4 planted clone: must show in the report; the run passes"
+    # Two copies of one function, over the default limits.
+    for c in a b; do
+      clone_starts+=("$(($(wc -l <"$BE_MODULE") + 2))") # after the blank line
+      cat >>"$BE_MODULE" <<PLANT
+
+fn zz_clone_plant_$c(items: &[i64]) -> i64 {
+	let mut total = 0;
+	for item in items {
+		if *item > 10 {
+			total += item * 2;
+		} else if *item < 0 {
+			total -= item;
+		} else {
+			total += 1;
+		}
+	}
+	total.max(items.len() as i64)
+}
+PLANT
+    done
+    run_report backend-all
+    restore
+    [[ "$RC" -eq 0 ]] || fail "the report failed on a finding"
+    clone_plant || fail "the planted clone is not in the report"
+    echo "  ok — the clone reported, run green"
+
+    echo "2/4 clean: the real tree passes with all the analyses; the plant is gone"
+    run_report backend-all
+    [[ "$RC" -eq 0 ]] || fail "the report failed on the real tree"
+    ! clone_plant || fail "the planted clone leaked into the clean run"
+    for check in deps files visibility boundaries size complexity dupes; do
+      grep -q "^== $check ==" <<<"$SUMMARY" || fail "the $check analysis is not in the report"
+    done
+    grep -qE "^Health \(rust\): [0-9]" <<<"$SUMMARY" || fail "the report has no health score"
+    echo "  ok — clean tree passes"
+
+    echo "3/4 tool error: a broken Cargo.toml must fail the run"
+    echo "not toml" >"$BE_MANIFEST"
+    run_report backend-all
+    restore
+    tool_failed "a broken Cargo.toml did not fail the run"
+    echo "  ok — tool error fails the run"
+
+    echo "4/4 old version: a cargo-fallow that is not the pinned version must fail the run"
+    run_report_no_output backend-all cargo "cargo-fallow 0.0.1"
+    wrong_version "an old cargo-fallow did not fail the run"
+    echo "  ok — old version fails the run"
+    ;;
   *)
-    echo "usage: scripts/fallow-report.test.sh <frontend|backend>" >&2
+    echo "usage: scripts/fallow-report.test.sh <frontend|backend|backend-all>" >&2
     exit 2
     ;;
 esac
