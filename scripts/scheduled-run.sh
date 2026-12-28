@@ -17,6 +17,7 @@
 # - It opens no browser window.
 # - It can start with an empty environment (`env -i`).
 # - It starts Docker Desktop if Docker is not running, and leaves it running.
+# - It turns on the display and keeps the Mac awake until it ends.
 #
 # Output, in the git-ignored reports/. Open index.html: it shows each report.
 #   scheduled/summary.txt   the result of each step
@@ -54,6 +55,12 @@ lockf -s -t 0 9 || die "a scheduled run is already in progress. This start did n
 : >"$OUT/summary.txt"
 say() { echo "scheduled: $1" | tee -a "$OUT/summary.txt"; }
 stop() { say "$1" >&2; exit 1; }
+
+# A backup can start in dark wake (display off). There, macOS can sleep during a
+# step, and it forces sleep if the Mac gets hot: a 1-hour run took 7 hours. `-u` starts
+# a full wake, and `-s` prevents sleep until this run ends, also after a crash.
+caffeinate -u -t 5 9>&- &
+caffeinate -s -w $$ 9>&- &
 
 if ! docker info >/dev/null 2>&1; then
   say "Docker is not running. Starting Docker Desktop."

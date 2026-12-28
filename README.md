@@ -168,7 +168,8 @@ Six surfaces run the scans. Each surface has a clear job.
    SuperDuper's backup scheduler runs it through
    `~/.config/arkScripts/proj-check.sh`, a script outside the repo. It needs no
    arguments and no environment, but it needs Docker, the network, Brave Browser,
-   and free ports 3000, 3443 and 8080.
+   and free ports 3000, 3443 and 8080. It turns on the display and keeps the Mac
+   awake until it ends.
    `reports/scheduled/summary.txt` names each failed step.
 
 ## The report page
