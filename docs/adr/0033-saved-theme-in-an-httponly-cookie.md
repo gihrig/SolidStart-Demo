@@ -19,7 +19,7 @@ treats any other value as System Theme. A choice of System Theme writes
 a Theme. Login and logout do not change the saved theme. It does not follow a User to
 another browser.
 
-**The server renders the saved theme.** The document function in `entry-server.tsx`
+**The server renders the saved theme.** The document function in `Document.tsx`
 reads the cookie. For Light Theme or Dark Theme, it renders `data-theme="light"` or
 `data-theme="dark"` on `<html>`. For System Theme, it renders no `data-theme`, and
 CSS follows the device setting. So the first paint is right with no script.
