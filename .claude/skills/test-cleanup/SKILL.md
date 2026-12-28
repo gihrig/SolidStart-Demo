@@ -31,7 +31,7 @@ features test-first; use `mattpocock-skills:tdd` for that.
 
 ## Smells to look for
 
-Lint already blocks the hygiene defects (#335, ADR-0035). These are a test
+Lint already blocks the hygiene defects (ADR-0035). These are a test
 with no assertion, a skipped or focused test, a duplicate title, and an
 `expect` in a condition. In e2e, lint also blocks `waitForTimeout` and
 `networkidle`. In Rust, clippy blocks `assert!(r.is_ok())` and `#[ignore]`
@@ -77,9 +77,9 @@ The Vitest seams below are examples, not a full list. A Vitest mock is valid
 when it replaces something jsdom cannot provide. A mock of a module under test,
 or of logic inside it, is not valid. Examples in use today:
 
-- RPC: `vi.mock("~/lib/backend-rpc")`, `vi.mock("~/lib/jedi/jedi-api")`.
+- RPC: `vi.mock("~/lib/backend-rpc")`, or a mock of the feature's own API module.
 - Server functions: `vi.mock("~/lib/theme")` for `saveTheme`;
-  `vi.mock("solid-js/web")` for `getRequestEvent`.
+  `vi.mock("@solidjs/web")` for `getRequestEvent`.
 - Browser transports and APIs: `vi.stubGlobal("WebSocket", …)`,
   `vi.stubGlobal("matchMedia", …)`, and `vi.stubGlobal("fetch", …)` when the
   module under test *is* the transport (`backend-rpc.unit.test.ts`).

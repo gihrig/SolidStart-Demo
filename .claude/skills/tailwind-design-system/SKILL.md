@@ -1,215 +1,100 @@
 ---
 name: tailwind-design-system
-description: Build scalable design systems with Tailwind CSS v4, design tokens, component libraries, and responsive patterns. Use when creating component libraries, implementing design systems, or standardizing UI patterns.
+description: Tailwind CSS v4 styling in this stack. Use when adding or changing styles, design tokens, theme colors, custom utilities or animations, in app.css or in a component's classes.
 ---
 
-# Tailwind Design System (v4)
+# Tailwind v4 in this stack
 
-Build production-ready design systems with Tailwind CSS v4, including CSS-first configuration, design tokens, component variants, responsive patterns, and accessibility.
+`frontend/src/app.css` is the whole Tailwind configuration, and v4 has no
+`tailwind.config.ts`. Read `app.css` before you add a token or a class: the one you
+need possibly exists. `frontend/.claude/CLAUDE.md` holds the syntax rules for classes.
 
-> **Note**: This skill targets Tailwind CSS v4 (2024+). For v3 projects, refer to the [upgrade guide](https://tailwindcss.com/docs/upgrade-guide).
+## Choose where a style goes
 
-## When to Use This Skill
+| Need                                         | Put it in                                  |
+| -------------------------------------------- | ------------------------------------------ |
+| A color that changes with the theme          | A `--theme-*` token on `:root`             |
+| A new fixed value that needs its own utility | `@theme`                                   |
+| A small class that takes variants (`hover:`) | `@utility`                                 |
+| A block of styles that many elements share   | A class in `@layer components`             |
+| A style that one element uses                | Utility classes in the component           |
 
-- Creating a component library with Tailwind v4
-- Implementing design tokens and theming with CSS-first configuration
-- Building responsive and accessible components
-- Standardizing UI patterns across a codebase
-- Migrating from Tailwind v3 to v4
-- Setting up dark mode with native CSS features
+## Theme colors
 
-## Key v4 Changes
+A theme color is a semantic token: its name says the purpose, not the color. The
+token changes with the theme, so the class stays the same in light and dark, and no
+element needs a `dark:` variant.
 
-| v3 Pattern                            | v4 Pattern                                                            |
-| ------------------------------------- | --------------------------------------------------------------------- |
-| `tailwind.config.ts`                  | `@theme` in CSS                                                       |
-| `@tailwind base/components/utilities` | `@import "tailwindcss"`                                               |
-| `darkMode: "class"`                   | Token overrides under `:root[data-theme="dark"]` (no `dark:` variant) |
-| `theme.extend.colors`                 | `@theme { --color-*: value }`                                         |
-| `require("tailwindcss-animate")`      | CSS `@keyframes` in `@theme` + `@starting-style` for entry animations |
-
-## Quick Start
+Set a token that differs between light and dark in three places. The two dark blocks
+must hold the same values. A token with one value for both goes in `:root` only.
 
 ```css
-/* app.css - Tailwind v4 CSS-first configuration */
-@import "tailwindcss";
-
-/* Define your theme with @theme */
-@theme {
-  /* Semantic color tokens using OKLCH for better color perception */
-  --color-background: oklch(100% 0 0);
-  --color-foreground: oklch(14.5% 0.025 264);
-
-  --color-primary: oklch(14.5% 0.025 264);
-  --color-primary-foreground: oklch(98% 0.01 264);
-
-  --color-secondary: oklch(96% 0.01 264);
-  --color-secondary-foreground: oklch(14.5% 0.025 264);
-
-  --color-muted: oklch(96% 0.01 264);
-  --color-muted-foreground: oklch(46% 0.02 264);
-
-  --color-accent: oklch(96% 0.01 264);
-  --color-accent-foreground: oklch(14.5% 0.025 264);
-
-  --color-destructive: oklch(53% 0.22 27);
-  --color-destructive-foreground: oklch(98% 0.01 264);
-
-  --color-border: oklch(91% 0.01 264);
-  --color-ring: oklch(14.5% 0.025 264);
-
-  --color-card: oklch(100% 0 0);
-  --color-card-foreground: oklch(14.5% 0.025 264);
-
-  /* Ring offset for focus states */
-  --color-ring-offset: oklch(100% 0 0);
-
-  /* Radius tokens */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-
-  /* Animation tokens - keyframes inside @theme are output when referenced by --animate-* variables */
-  --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-fade-out: fade-out 0.2s ease-in;
-  --animate-slide-in: slide-in 0.3s ease-out;
-  --animate-slide-out: slide-out 0.3s ease-in;
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes fade-out {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes slide-in {
-    from {
-      transform: translateY(-0.5rem);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes slide-out {
-    from {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    to {
-      transform: translateY(-0.5rem);
-      opacity: 0;
-    }
-  }
-}
-
-/* Dark mode: override tokens on a data-theme attribute, not a .dark class.
-   Utilities such as bg-background read the tokens, so no dark: variant is needed.
-   No attribute = follow the system setting. Keep both blocks in sync. */
-:root[data-theme="dark"] {
-  --color-background: oklch(14.5% 0.025 264);
-  --color-foreground: oklch(98% 0.01 264);
-
-  --color-primary: oklch(98% 0.01 264);
-  --color-primary-foreground: oklch(14.5% 0.025 264);
-
-  --color-secondary: oklch(22% 0.02 264);
-  --color-secondary-foreground: oklch(98% 0.01 264);
-
-  --color-muted: oklch(22% 0.02 264);
-  --color-muted-foreground: oklch(65% 0.02 264);
-
-  --color-accent: oklch(22% 0.02 264);
-  --color-accent-foreground: oklch(98% 0.01 264);
-
-  --color-destructive: oklch(42% 0.15 27);
-  --color-destructive-foreground: oklch(98% 0.01 264);
-
-  --color-border: oklch(22% 0.02 264);
-  --color-ring: oklch(83% 0.02 264);
-
-  --color-card: oklch(14.5% 0.025 264);
-  --color-card-foreground: oklch(98% 0.01 264);
-
-  --color-ring-offset: oklch(14.5% 0.025 264);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-background: oklch(14.5% 0.025 264);
-    --color-foreground: oklch(98% 0.01 264);
-
-    --color-primary: oklch(98% 0.01 264);
-    --color-primary-foreground: oklch(14.5% 0.025 264);
-
-    --color-secondary: oklch(22% 0.02 264);
-    --color-secondary-foreground: oklch(98% 0.01 264);
-
-    --color-muted: oklch(22% 0.02 264);
-    --color-muted-foreground: oklch(65% 0.02 264);
-
-    --color-accent: oklch(22% 0.02 264);
-    --color-accent-foreground: oklch(98% 0.01 264);
-
-    --color-destructive: oklch(42% 0.15 27);
-    --color-destructive-foreground: oklch(98% 0.01 264);
-
-    --color-border: oklch(22% 0.02 264);
-    --color-ring: oklch(83% 0.02 264);
-
-    --color-card: oklch(14.5% 0.025 264);
-    --color-card-foreground: oklch(98% 0.01 264);
-
-    --color-ring-offset: oklch(14.5% 0.025 264);
-  }
-}
-
-/* Base styles */
 @layer base {
-  * {
-    @apply border-border;
-  }
+	:root {
+		--theme-card-bg: var(--color-zinc-200);
+	}
 
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
+	/* The user chose dark. */
+	:root[data-theme="dark"] {
+		--theme-card-bg: var(--color-gray-900);
+	}
+
+	/* No choice: follow the device. */
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme="light"]) {
+			--theme-card-bg: var(--color-gray-900);
+		}
+	}
 }
 ```
 
-## Core Concepts
+Use the token with the parenthesis syntax:
 
-### 1. Design Token Hierarchy
-
-```
-Brand Tokens (abstract)
-    └── Semantic Tokens (purpose)
-        └── Component Tokens (specific)
-
-Example:
-    oklch(45% 0.2 260) → --color-primary → bg-primary
+```tsx
+<div class="rounded-2xl bg-(--theme-card-bg) p-4 text-(--theme-card-fg)" />
 ```
 
-### 2. Component Architecture
+- The server renders `data-theme` from a cookie (ADR-0033). The tokens do
+  the rest, so a component needs no script to choose its colors.
+- Check the contrast in both themes: 4.5:1 for text, 3:1 for large text, icons and
+  focus rings.
 
+## `@theme`
+
+Each `@theme` variable makes utilities from its namespace. `--spacing-5pct` gives
+`p-5pct`, and `--animate-fade-in` gives `animate-fade-in`. Put `@theme` at the top
+level, never in a selector or a media query. Put the `@keyframes` of an animation in
+the same block:
+
+```css
+@theme {
+	--spacing-5pct: 5%;
+	--animate-fade-in: fadeIn 1s ease-out;
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+		}
+	}
+}
 ```
-Base styles → Variants → Sizes → States → Overrides
+
+## `@utility`
+
+A class from `@utility` accepts variants, such as `hover:theme-ring`. A class in
+`@layer components` does not.
+
+```css
+@utility theme-ring {
+	@apply ring-2 ring-(--theme-accent) outline-none;
+}
 ```
 
-## Detailed patterns and worked examples
+## Gotchas
 
-Detailed pattern documentation lives in `references/details.md`. Read that file when the navigation tier above is insufficient.
-
+- **Tailwind reads class names only in `src/`,** as plain text. Write each class name
+  in full. For a choice, select between full names: `open() ? "scale-100" : "scale-90"`.
+- **`translate-*`, `scale-*` and `rotate-*` set their own CSS properties,** not
+  `transform`. In a custom list, name them: `transition-[opacity,translate,scale]`.
+  `transition-transform` covers all of them.
+- **`text-(--token)` sets the color.** For a size, add the type:
+  `text-(length:--token)`.

@@ -1,6 +1,6 @@
 ---
 name: close
-description: Close a GitHub issue of this repo (gihrig/SolidStart-Demo) with a short summary that shows each Acceptance criterion, or each Fix step, met with evidence — git grep results on the merged branch, file:line, test names, commit SHAs and the PR's CI results. Use it whenever the user asks to close an issue ("close #271", "close 272 with a summary", "mark the issue done", "the PR is merged, close the issue"), even if they do not say "acceptance criteria". It closes the issue only when every criterion is proven; otherwise it reports the gaps. Say "dry run" to draft the comment without posting or closing.
+description: Close a GitHub issue of this repo with a short summary that shows each Acceptance criterion, or each Fix step, met with evidence — git grep results on the merged branch, file:line, test names, commit SHAs and the PR's CI results. Use it whenever the user asks to close an issue ("close issue 12", "close 12 with a summary", "mark the issue done", "the PR is merged, close the issue"), even if they do not say "acceptance criteria". It closes the issue only when every criterion is proven; otherwise it reports the gaps. Say "dry run" to draft the comment without posting or closing.
 ---
 
 # Close an issue with evidence
@@ -32,7 +32,7 @@ gh pr list --state all --search "<N> in:body" --json number,title,state,baseRefN
 ## 2. List the criteria
 
 - Use the issue's **Acceptance criteria** checklist. If it has none, use its
-  **Fix** checklist. Keep the issue's own grouping (for example C-26, C-25, Docs).
+  **Fix** checklist. Keep the issue's own grouping (for example Front-end, Back-end, Docs).
 - Read the issue comments too. A comment can record a deviation or an extra step;
   the summary must mention it, so a reader is not surprised.
 
@@ -118,7 +118,7 @@ Each `git grep` below ran on `origin/<base>` after the merge, and each found 0 m
 - Say "Fix step" instead of "acceptance criterion" when the issue has a Fix list.
 - Drop the grep line when no criterion uses `git grep`.
 - Drop the "beyond this issue" line when there is nothing beyond it.
-- If a step was done that the issue did not list (as the VEX step in #272), add it
+- If a step was done that the issue did not list (such as a VEX statement for a new finding), add it
   as its own `- [x]` line that says so.
 
 ## 6. Post and confirm
