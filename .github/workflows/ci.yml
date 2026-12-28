@@ -21,8 +21,8 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Daily security re-scan (#139): a freshly disclosed RustSec advisory can trip
-  # an unchanged Cargo.lock. Only grype and cargo-audit run on this trigger; every
+  # Daily security re-scan (#139): a freshly disclosed advisory can trip an
+  # unchanged lockfile. Only grype and the two audits run on this trigger; every
   # other job or step is guarded with `github.event_name != 'schedule'`.
   schedule:
     - cron: "17 6 * * *"
@@ -41,8 +41,8 @@ concurrency:
 
 jobs:
   # -- Security (ADR-0022, ADR-0035): grype (#142), cargo-audit (#139),
-  #    cargo-deny (#140), gitleaks and zizmor (#438).
-  #    The daily schedule runs only grype and cargo-audit: their advisory
+  #    bun audit (#489), cargo-deny (#140), gitleaks and zizmor (#438).
+  #    The daily schedule runs only grype and the two audits: their advisory
   #    databases change while the lockfiles do not.
   #    grype scans the COMMITTED SBOM. The `sbom` check in the Front-end job
   #    proves that it matches the lockfiles.
@@ -64,20 +64,25 @@ jobs:
         with:
           tool: cargo-audit@0.23.0,cargo-deny@0.22.3
 
+      # `audit-fe` needs only bun and bun.lock, so this job installs no packages.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: ${{ !cancelled() }}
+        with:
+          bun-version-file: frontend/package.json
+
       # The pin (version + sha256) and its rationale live in the script. A failed
       # install of one scanner does not stop the other scanner.
       - name: Install grype (pinned release, checksum-verified)
         if: ${{ !cancelled() }}
         run: ./scripts/grype-install.sh
 
-      - name: Scan for vulnerabilities (grype, cargo-audit)
+      - name: Scan for vulnerabilities (grype, bun audit, cargo-audit)
         if: ${{ !cancelled() }}
-        run: ./scripts/gate.sh grype audit-be
+        run: ./scripts/gate.sh grype audit-fe audit-be
 
       # Runs also after a failed scan. gitleaks scans the tree and each new
       # commit. GITLEAKS_BASE is the base branch on a PR (parent 1 of GitHub's
-      # merge commit) and the previous main on a push. `audit-fe` itself is not
-      # a CI check; grype gates the same dependencies.
+      # merge commit) and the previous main on a push.
       - name: Check secrets, workflows and dependency policy; prove each gate
         if: ${{ !cancelled() && github.event_name != 'schedule' }}
         env:

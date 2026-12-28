@@ -44,7 +44,7 @@ grype-test       ci    ./scripts/grype-scan.test.sh
 vex              ci    ./scripts/vex-check.sh
 vex-test         ci    ./scripts/vex-check.test.sh
 pre-push-test    ci    ./scripts/pre-push-scan.test.sh
-audit-fe         local ./scripts/audit-fe.sh
+audit-fe         ci    ./scripts/audit-fe.sh
 audit-fe-test    ci    ./scripts/audit-fe.test.sh
 audit-be         ci    cd backend && cargo audit --deny warnings
 audit-be-test    ci    ./scripts/cargo-audit.test.sh
