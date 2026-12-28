@@ -37,6 +37,9 @@ free plan. The research notes in `docs/research/` hold the cited evidence.
   names the affected package's purl as the product. A validity guard,
   `scripts/vex-check.sh`, scans without the VEX and fails if a statement matches
   no real finding.
+- **`bun audit` gates the front-end at every severity (#489).** grype fails only on High
+  or Critical. `scripts/audit-fe.sh` ignores the findings that the VEX file marks
+  `not_affected`, and fails on any other finding.
 - **The Rust tools each have one role.**
   - `cargo-audit` gates with `--deny warnings`. It reads RustSec directly, so it
     catches `unmaintained`, `unsound` and yanked crates that grype misses.

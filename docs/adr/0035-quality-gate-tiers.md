@@ -52,8 +52,8 @@ Lighthouse (#475) on the maintainer's Mac. SuperDuper's backup scheduler runs it
 schedule. These steps run only if `main` changed since the last run that passed, and the
 reports read the checkout of `main`. `cgs update` then runs each time, because new
 versions do not depend on `main`. A failed step does not stop the others, but the run
-then fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype` and
-`cargo-audit` scan stays in CI, because without a backup the local run does not start.
+then fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype`,
+`audit:fe` and `cargo-audit` scan stays in CI, because without a backup the local run does not start.
 
 **fallow owns the front-end import-cycle gate (#483).** This reverses the choice of
 dependency-cruiser in #334, which needed `@swc/core` only because it does not support
@@ -105,21 +105,21 @@ commit and the push run no git hooks, because the gate runs the same checks.
 
 **Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
 gates. A gate never runs only at pre-push. It skips the back-end tests, because
-they take minutes and reset the development database. It skips `cargo audit`,
+they take minutes and reset the development database. It skips `cargo audit` and `audit:fe`,
 because a push must not need the network. The checks read the working tree, so
 they run only if the push includes `HEAD`. grype reads the pushed SBOM.
 
 **One list of checks (#292).** `scripts/gate.sh` holds each check once. `cgs gate`
 runs them all, the pre-push hook runs the ones marked `fast`, and each CI check step
 except e2e runs its checks by name. A test fails if `ci.yml` and the list differ. The full gate also runs
-`audit:fe` and `test:e2e`, and fails if one of them fails; no CI job requires them. No check changes a tracked file.
+`test:e2e`, and fails if it fails; no CI job requires it. No check changes a tracked file.
 
 **The short checks share three CI jobs (#445).** GitHub rounds each job up to a full
 minute, so eleven short jobs cost more minutes than they used. The jobs are `Security`,
 `Front-end` and `Back-end artifacts`. The long back-end job and `e2e` stay separate.
 A failed check does not stop the next one in its job, and the last line of its step
-names each failed check. On the daily schedule, only the `grype` and `cargo-audit`
-scans run. The tests that prove the gates and the stale-VEX check run on each PR and
+names each failed check. On the daily schedule, only the `grype`, `audit:fe`
+and `cargo-audit` scans run. The tests that prove the gates and the stale-VEX check run on each PR and
 each push to `main`.
 
 **No agent-time tier.** A tool that runs only inside an agent session is not a
@@ -147,6 +147,7 @@ blocked merge does not help.
 | ---------------------------------- | ------------------ | --------------------------- | ----------- |
 | grype                              | Security           | pre-push, PR CI, daily      | blocking    |
 | cargo-audit                        | Security           | PR CI, daily                | blocking    |
+| audit:fe (bun audit)               | Security           | PR CI, daily                | blocking    |
 | cargo-deny                         | Security           | pre-push, PR CI             | blocking    |
 | cargo-auditable                    | Back-end artifacts | PR CI                       | blocking    |
 | gitleaks                           | Security           | pre-commit, pre-push, PR CI | blocking    |
@@ -159,7 +160,6 @@ blocked merge does not help.
 | bindings drift guard               | Back-end artifacts | pre-push, PR CI             | blocking    |
 | ADR index, SBOM drift guards       | Front-end          | pre-push, PR CI             | blocking    |
 | front-end import cycles (fallow)   | Front-end          | pre-push, PR CI             | blocking    |
-| audit:fe                           | none               | local run                   | blocking    |
 | e2e                                | e2e (non-blocking) | PR CI                       | report-only |
 | Stryker, cargo-mutants             | none               | scheduled, local run        | report-only |
 | cargo-geiger, fallow, cargo-fallow | none               | scheduled, local run        | report-only |

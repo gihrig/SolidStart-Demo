@@ -10,7 +10,7 @@ A SolidJS front-end (`frontend/`) and a Rust/Axum back-end
 
 ## The gate
 
-`cgs gate` runs every check that CI requires, plus `audit:fe` and `test:e2e`. It
+`cgs gate` runs every check that CI requires, plus `test:e2e`. It
 changes no tracked file. It runs all checks, prints the time of each one, and
 fails if a check fails. It needs Postgres (`cgs db`), the network, and free ports
 3000, 3443 and 8080. It resets the development database, as `cgs test` does.
@@ -155,13 +155,13 @@ Six surfaces run the scans. Each surface has a clear job.
    They take about 11 s, or about 55 s after a clean of the Rust build. Bypass in an emergency with
    `git push --no-verify`. This is a convenience gate; CI is the real gate.
 4. **PR.** GitHub Actions (`.github/workflows/ci.yml`) runs every gate on each
-   pull request. The job `Security` runs `grype`, `cargo-audit`, `cargo-deny`,
-   `gitleaks` and `zizmor`. The job `Front-end` checks the SBOM. The job
+   pull request. The job `Security` runs `grype`, `cgs audit:fe`,
+   `cargo-audit`, `cargo-deny`, `gitleaks` and `zizmor`. The job `Front-end` checks the SBOM. The job
    `Back-end artifacts` runs `cargo-auditable`, which blocks the merge if the
    release binary lacks its embedded dependency list, but never on an advisory.
-5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `cargo-audit`
-   and `grype`. A newly disclosed advisory can trip an unchanged lockfile,
-   so these two gates run daily; every other check runs only on a PR or a push.
+5. **Daily schedule.** A cron trigger (`17 6 * * *`) re-runs only `grype`,
+   `cgs audit:fe` and `cargo-audit`. A newly disclosed advisory can trip an unchanged
+   lockfile, so these three gates run daily; every other check runs only on a PR or a push.
 6. **Local schedule.** `cgs scheduled` runs the three reports, the full gate, both
    coverage reports, Lighthouse and `cgs mutation` on `main`, only if `main`
    changed since the last run that passed. It then runs `cgs update` each time.
