@@ -30,15 +30,9 @@ This project needs both Node.js and bun:
 
 # Claude Code Skills and Plugins
 
-- SolidJS & SolidStart Expert Development Skill
-  Senior/Lead engineer-level guidance for building production-ready applications with fine-grained reactivity.
-  Project-owned copy at `.claude/skills/solidjs-solidstart-expert/` (locally edited; no longer tracked by `skills-lock.json` — do not re-install).
-  Originally from https://skills.sh/modra40/claude-codex-skills-directory/solidjs-solidstart-expert
-  References: https://github.com/mOdrA40/claude-codex-skills-directory/tree/main/frontend-skills/solidjs-solidstart-mastery-skill
-
-- TanStack for SolidJS Skill
-  TanStack Query, Table, Form, and Virtual examples, split out of `solidjs-solidstart-expert`.
-  Project-owned at `.claude/skills/tanstack-solid/`. Not in use yet; verify examples against current TanStack docs before adoption.
+- Solid 2 Skill
+  Project-owned at `.claude/skills/solidjs-solidstart-expert/`. Do not re-install it from a skills directory.
+  It points to the official skills that `solid-js` and `@solidjs/web` ship in `node_modules`, and adds the rules of this stack.
 
 # JSON-RPC Client Example with SolidStart
 

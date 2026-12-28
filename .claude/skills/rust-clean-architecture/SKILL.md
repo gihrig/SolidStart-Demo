@@ -78,7 +78,7 @@ Follow the multi-crate workspace layout used in rust-web-app:
 
 - Prefix application libraries with `lib-` (e.g. `lib-core`, `lib-rpc`).
 - Keep services thin; put shared logic in `crates/libs/`.
-- Prefer one primary domain model crate (`lib-core`) that owns entities, BMCs (Business Model Controllers), and store abstractions.
+- Prefer one primary domain model crate (`lib-core`) that owns entities, BMCs (Backend Model Controllers), and store abstractions.
 
 ## Layering Guidelines
 
@@ -91,9 +91,9 @@ Prefer composition and explicit dependency injection (pass `ModelManager`, `Ctx`
 
 ## Naming & Conventions
 
-- BMC = Business Model Controller (the place that owns CRUD + domain operations for an entity).
+- BMC = Backend Model Controller (the place that owns CRUD + domain operations for an entity).
 - Use `Ctx` for request-scoped context (user, tenant, etc.).
-- Prefer `Result<T>` with a well-designed error type hierarchy (often using `thiserror` + context).
+- Prefer `Result<T>` with a well-designed error type hierarchy (often using `derive_more` + context).
 - Keep files focused: one primary type or cohesive set of functions per file when practical.
 
 ## When Generating or Refactoring Code
