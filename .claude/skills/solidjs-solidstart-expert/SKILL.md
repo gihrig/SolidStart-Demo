@@ -51,14 +51,11 @@ byte. Code after a `Loading` boundary resolves is too late for a header.
 can call a `"use server"` function. Use `isSameOrigin`, as `saveTheme` does in
 `src/lib/theme.ts` (ADR-0033). Check each argument again on the server.
 
-**Keep a choice that the server renders in an HttpOnly cookie** (ADR-0033). The first
-paint is then right with no script.
+**Keep a choice that the server renders in an HttpOnly, Secure cookie** (ADR-0033).
+The first paint is then right with no script.
 
 **React to a changed value with `onValueChange`** (`src/lib/onValueChange.ts`). A
 Solid 2 effect does not compare values, so it can run again with an equal value.
-
-**Run a mutation through `createRpcAction`** (`src/lib/createRpcAction.ts`). It owns
-the pending and error state.
 
 ## 4. Tests
 

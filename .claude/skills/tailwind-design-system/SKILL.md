@@ -25,7 +25,8 @@ A theme color is a semantic token: its name says the purpose, not the color. The
 token changes with the theme, so the class stays the same in light and dark, and no
 element needs a `dark:` variant.
 
-Set each token in three places. The two dark blocks must hold the same values:
+Set a token that differs between light and dark in three places. The two dark blocks
+must hold the same values. A token with one value for both goes in `:root` only.
 
 ```css
 @layer base {
@@ -53,8 +54,8 @@ Use the token with the parenthesis syntax:
 <div class="rounded-2xl bg-(--theme-card-bg) p-4 text-(--theme-card-fg)" />
 ```
 
-- The server renders `data-theme` from a cookie (ADR-0033). CSS does the rest, so a
-  color change needs no script.
+- The server renders `data-theme` from a cookie (ADR-0033). The tokens do
+  the rest, so a component needs no script to choose its colors.
 - Check the contrast in both themes: 4.5:1 for text, 3:1 for large text, icons and
   focus rings.
 
