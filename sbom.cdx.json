@@ -1269,12 +1269,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+      "bom-ref": "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
       "type": "library",
       "name": "bitflags",
-      "version": "2.13.2",
-      "cpe": "cpe:2.3:a:bitflags_project:bitflags:2.13.2:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/bitflags@2.13.2",
+      "version": "2.13.3",
+      "cpe": "cpe:2.3:a:bitflags_project:bitflags:2.13.3:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/bitflags@2.13.3",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1300,7 +1300,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:bitflags:bitflags:2.13.2:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:bitflags:bitflags:2.13.3:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -3377,12 +3377,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/data-encoding@2.11.1?package-id=7db89c38af0bc1ff",
+      "bom-ref": "pkg:cargo/data-encoding@2.12.0?package-id=42b7651107de5773",
       "type": "library",
       "name": "data-encoding",
-      "version": "2.11.1",
-      "cpe": "cpe:2.3:a:data-encoding_project:data-encoding:2.11.1:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/data-encoding@2.11.1",
+      "version": "2.12.0",
+      "cpe": "cpe:2.3:a:data-encoding_project:data-encoding:2.12.0:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/data-encoding@2.12.0",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -3408,31 +3408,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data-encoding_project:data_encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data-encoding_project:data_encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data-encoding:data-encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data-encoding:data-encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data-encoding:data_encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data-encoding:data_encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data_encoding:data-encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data_encoding:data-encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data_encoding:data_encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data_encoding:data_encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data:data-encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data:data-encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:data:data_encoding:2.11.1:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:data:data_encoding:2.12.0:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -7093,12 +7093,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+      "bom-ref": "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
       "type": "library",
       "name": "hyper-util",
-      "version": "0.1.22",
-      "cpe": "cpe:2.3:a:hyper-util_project:hyper-util:0.1.22:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/hyper-util@0.1.22",
+      "version": "0.1.23",
+      "cpe": "cpe:2.3:a:hyper-util_project:hyper-util:0.1.23:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/hyper-util@0.1.23",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -7124,31 +7124,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper-util_project:hyper_util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper-util_project:hyper_util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper-util:hyper-util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper-util:hyper-util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper-util:hyper_util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper-util:hyper_util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper_util:hyper-util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper_util:hyper-util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper_util:hyper_util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper_util:hyper_util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper:hyper-util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper:hyper-util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:hyper:hyper_util:0.1.22:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:hyper:hyper_util:0.1.23:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -62083,7 +62083,7 @@
         "pkg:cargo/expect-json@1.11.0?package-id=c2a6c5e9f74b3444",
         "pkg:cargo/http-body-util@0.1.5?package-id=6c55578f0e67d34d",
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
-        "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+        "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/pretty_assertions@1.4.1?package-id=06bce4fb9d3848f3",
@@ -62109,7 +62109,7 @@
         "pkg:cargo/http-body-util@0.1.5?package-id=6c55578f0e67d34d",
         "pkg:cargo/http-body@1.1.0?package-id=1e6d03f8443eedb6",
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
-        "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+        "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/itoa@1.0.19?package-id=8133c630b1736729",
         "pkg:cargo/matchit@0.8.4?package-id=02de3f51823b32e9",
@@ -62132,7 +62132,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+      "ref": "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
       "dependsOn": [
         "pkg:cargo/serde_core@1.0.230?package-id=5a97820296948564"
       ]
@@ -62727,7 +62727,7 @@
       "ref": "pkg:cargo/hyper-rustls@0.27.11?package-id=5b0aa5d60620582a",
       "dependsOn": [
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
-        "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+        "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/rustls@0.23.49?package-id=444a21475f6488d6",
         "pkg:cargo/tokio-rustls@0.26.6?package-id=05b3be5dba9f19aa",
@@ -62740,7 +62740,7 @@
       "dependsOn": [
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/http-body-util@0.1.5?package-id=6c55578f0e67d34d",
-        "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+        "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/native-tls@0.2.18?package-id=9166f655706be478",
         "pkg:cargo/tokio-native-tls@0.3.1?package-id=44a85a74e568cf0d",
@@ -62749,7 +62749,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+      "ref": "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
       "dependsOn": [
         "pkg:cargo/base64@0.23.1?package-id=2f73d3dc8f8570af",
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
@@ -63150,7 +63150,7 @@
     {
       "ref": "pkg:cargo/objc2-core-foundation@0.3.2?package-id=80a0fb2a51d742a0",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da"
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9"
       ]
     },
     {
@@ -63179,7 +63179,7 @@
     {
       "ref": "pkg:cargo/openssl@0.10.83?package-id=f9c02acbe7883121",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/foreign-types@0.3.2?package-id=636920cea82e2ecd",
         "pkg:cargo/libc@0.2.192?package-id=d9f2dc25fe15da6a",
@@ -63321,7 +63321,7 @@
     {
       "ref": "pkg:cargo/redox_syscall@0.5.18?package-id=cc5bdd05a0ae7e9f",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da"
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9"
       ]
     },
     {
@@ -63370,7 +63370,7 @@
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
         "pkg:cargo/hyper-rustls@0.27.11?package-id=5b0aa5d60620582a",
         "pkg:cargo/hyper-tls@0.6.0?package-id=91a098fc612a7f30",
-        "pkg:cargo/hyper-util@0.1.22?package-id=827ef875885e6684",
+        "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/js-sys@0.3.108?package-id=24c271140f87367f",
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
@@ -63430,9 +63430,9 @@
     {
       "ref": "pkg:cargo/rpc-router@0.2.0?package-id=c91e0adf4b72e12d",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/bs58@0.5.1?package-id=eb631d8c968cd733",
-        "pkg:cargo/data-encoding@2.11.1?package-id=7db89c38af0bc1ff",
+        "pkg:cargo/data-encoding@2.12.0?package-id=42b7651107de5773",
         "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
         "pkg:cargo/futures@0.3.34?package-id=5b33f0dcf8b1c8b6",
         "pkg:cargo/rpc-router-macros@0.2.0?package-id=06557bf9972e1c29",
@@ -63463,7 +63463,7 @@
     {
       "ref": "pkg:cargo/rustix@1.1.7?package-id=bb4743745919ec00",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/errno@0.3.15?package-id=18c42ef028c9c61f",
         "pkg:cargo/libc@0.2.192?package-id=d9f2dc25fe15da6a",
         "pkg:cargo/linux-raw-sys@0.12.1?package-id=7fe980dba497d389",
@@ -63549,7 +63549,7 @@
     {
       "ref": "pkg:cargo/security-framework@3.7.0?package-id=0d7203bf26bb47a3",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/core-foundation-sys@0.8.7?package-id=a37a618d0e199d4e",
         "pkg:cargo/core-foundation@0.10.1?package-id=933ec1f178aa6e1c",
         "pkg:cargo/libc@0.2.192?package-id=d9f2dc25fe15da6a",
@@ -63776,7 +63776,7 @@
     {
       "ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=5d0d36d5394b0cc4",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/byteorder@1.5.1?package-id=4cb4a636c66f0f26",
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/crc@3.4.0?package-id=e70d023ef1c7a6b1",
@@ -63803,7 +63803,7 @@
       "dependsOn": [
         "pkg:cargo/atoi@2.0.0?package-id=ddd98be9d6f7094d",
         "pkg:cargo/base64@0.22.1?package-id=b74355108b3a28f3",
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/byteorder@1.5.1?package-id=4cb4a636c66f0f26",
         "pkg:cargo/crc@3.4.0?package-id=e70d023ef1c7a6b1",
         "pkg:cargo/dotenvy@0.15.7?package-id=80d0e7375a90f87a",
@@ -63940,7 +63940,7 @@
     {
       "ref": "pkg:cargo/system-configuration@0.8.0?package-id=207f08cf9424ee99",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/core-foundation@0.10.1?package-id=933ec1f178aa6e1c",
         "pkg:cargo/system-configuration-sys@0.6.0?package-id=b86893a10262f48b"
       ]
@@ -64106,7 +64106,7 @@
     {
       "ref": "pkg:cargo/tower-http@0.6.11?package-id=e7a7134e105de16a",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
         "pkg:cargo/http-body@1.1.0?package-id=1e6d03f8443eedb6",
@@ -64121,7 +64121,7 @@
     {
       "ref": "pkg:cargo/tower-http@0.7.1?package-id=67731335962572dd",
       "dependsOn": [
-        "pkg:cargo/bitflags@2.13.2?package-id=13a2f36fbf0625da",
+        "pkg:cargo/bitflags@2.13.3?package-id=780a2801cf29e0f9",
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
@@ -64219,7 +64219,7 @@
       "ref": "pkg:cargo/tungstenite@0.29.0?package-id=be29a5a1b455196c",
       "dependsOn": [
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
-        "pkg:cargo/data-encoding@2.11.1?package-id=7db89c38af0bc1ff",
+        "pkg:cargo/data-encoding@2.12.0?package-id=42b7651107de5773",
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
         "pkg:cargo/httparse@1.10.1?package-id=3923a095a4cf213e",
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
