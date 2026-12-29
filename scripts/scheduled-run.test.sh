@@ -3,7 +3,8 @@
 # Test for the local scheduled run (#443, ADR-0035). Proves the properties that
 # `cgs scheduled` depends on:
 #   1. Bare start — with `env -i`, each step runs on `main` and has a log. If
-#      Docker is not running, the run starts it.
+#      Docker is not running, the run starts it. The Mac stays awake until the
+#      run ends.
 #   2. Unchanged main — a second start runs only the update. A new commit runs
 #      each step.
 #   3. Failed step — the other steps run, the run fails, and the summary names
@@ -55,6 +56,9 @@ rm) rm "$HOME/postgres" ;;
 desktop) [ ! -e "$HOME/fail-docker" ] && touch "$HOME/docker-up" && { sleep 60 & } ;;
 esac
 STUB
+# Logs its options and the run that it waits for. The real one turns on the display.
+# shellcheck disable=SC2016 # the stub expands them
+printf '#!/bin/sh\necho "$* run=$PPID" >>"$HOME/awake"\n' >"$BIN/caffeinate"
 # Bun installs nothing, but it runs the summary script.
 # shellcheck disable=SC2016 # the stub expands them
 printf '#!/bin/sh\n[ "$1" = install ] || exec "%s" "$@"\n' "$(command -v bun)" >"$BIN/bun"
@@ -85,7 +89,7 @@ mkdir -p "$out"
 cp ../marker "$out/$file"
 [ ! -e "$HOME/fail-$name" ]
 STUB
-chmod +x "$BIN"/{docker,bun,cargo,vpr}
+chmod +x "$BIN"/{docker,caffeinate,bun,cargo,vpr}
 
 # A stub recipe script logs its name, its argument and the version it tests.
 # If $HOME/fail-<name> exists, it fails. If $HOME/slow exists, it takes 4 s.
@@ -172,6 +176,8 @@ echo "1/5 bare start: Docker starts; each step runs with env -i, on main, and ha
 run
 [[ "$RC" -eq 0 ]] || fail "the run failed"
 grep -q "Starting Docker Desktop" "$OUT/summary.txt" || fail "the summary does not tell that Docker started"
+grep -q '^-u ' "$FAKE_HOME/awake" || fail "the run does not start a full wake"
+grep -qE '^-s -w ([0-9]+) run=\1$' "$FAKE_HOME/awake" || fail "the Mac can sleep during the run"
 [[ "$(ran)" == "$ALL" ]] || fail "wrong steps: $(ran)"
 grep -vE '^(mutation|update-pr) ' "$RAN" | grep -q dirty && fail "a report read the working tree"
 for name in mutation geiger-report fallow-report-frontend fallow-report-backend update-pr; do
