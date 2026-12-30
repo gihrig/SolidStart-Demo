@@ -4,7 +4,8 @@
 //   bun scripts/report-summary.mjs <step> <ok|failed> <commit> <seconds>
 //
 // scripts/scheduled-run.sh and scripts/mutation.sh call it. It runs no tool: it
-// reads the last good reports in the git-ignored `reports/`.
+// reads the last good reports in the git-ignored `reports/`, and the log of a failed
+// gate or update.
 //
 // Output:
 //   reports/scheduled/results.json   the last pass and the last failure of each step
@@ -43,12 +44,28 @@ const metric = (name, value, unit = "") => {
 	return { name, value: round(value), unit };
 };
 
+/** The names of the failed checks, from the last line of the gate. None if it did not finish. */
+const failedChecks = (text) => [...text.matchAll(/^gate: failed: (.+)\. Run one again/gm)].at(-1)?.[1];
+const gateMetrics = (text, failed) => {
+	const passed = text.match(/^gate: \S+ +\d+ s {2}ok$/gm)?.length ?? 0;
+	return [metric("checks passed", passed || failed ? passed : NaN), metric("checks failed", failed)];
+};
+/** The first form is from cargo, the second one from bun. Both can end with a note about a newer version. */
+const updateMetrics = (text) => [
+	metric(
+		"packages updated",
+		text.match(/^ +Updating \S+ v\S+ -> v\S+(?: \(.*\))?$|^\^ \S+ \S+ -> \S+(?: \(.*\))?$/gm)?.length ?? 0,
+	),
+];
+
 /**
  * One entry is one card. `step` is the step that makes the report. `links` are
  * its files, in the order of the page. `summary` returns the body of the page that
  * scripts/report-pages.mjs makes for a report without one; its link is the first.
  * `read` returns the numbers, main number first, and possibly a text, a link that
  * goes first, and `days`: the numbers of earlier days, for the history.
+ * `readFailed` returns the numbers and the text of a failed run from its log, or
+ * nothing if the run has no full result. Without it, the card keeps the last good numbers.
  */
 const REPORTS = [
 	{
@@ -56,9 +73,11 @@ const REPORTS = [
 		title: "Full gate",
 		step: "gate",
 		links: { "End-to-end tests": "playwright-report/index.html", "Gate log": "scheduled/gate.txt" },
-		read: () => ({
-			metrics: [metric("checks passed", read("scheduled/gate.txt").match(/^gate: \S+ +\d+ s {2}ok$/gm)?.length)],
-		}),
+		read: () => ({ metrics: gateMetrics(read("scheduled/gate.txt"), 0) }),
+		readFailed: (text) => {
+			const checks = failedChecks(text);
+			return checks && { metrics: gateMetrics(text, checks.split(" ").length), text: `Failed: ${checks}.` };
+		},
 	},
 	{
 		id: "update",
@@ -68,13 +87,16 @@ const REPORTS = [
 		read: () => {
 			const text = read("scheduled/update.txt");
 			const url = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/m.exec(text)?.[0];
-			// The first form is from cargo, the second one from bun.
-			const updated = text.match(/^ +Updating \S+ v\S+ -> v\S+$|^\^ \S+ \S+ -> \S+$/gm) ?? [];
-			const metrics = [metric("packages updated", updated.length)];
+			const metrics = updateMetrics(text);
 			if (url) return { metrics, text: "Opened a PR.", link: { name: "Pull request", href: url } };
 			const said = text.match(/^update: .*$/gm)?.at(-1);
 			if (!said) throw new Error("no message");
 			return { metrics, text: said.slice("update: ".length) };
+		},
+		readFailed: (text) => {
+			// Another failure can come before the updates, so its count is not a result.
+			const checks = failedChecks(text);
+			return checks && { metrics: updateMetrics(text), text: `The gate failed, so no PR opens: ${checks}.` };
 		},
 	},
 	{
@@ -232,11 +254,29 @@ const REPORTS = [
 	},
 ];
 
+/** Tells if `run` or a later one wrote the file. */
+function isFrom(href, run) {
+	// The caller rounds the seconds down, and this script starts after the step.
+	const started = Date.parse(run.finished) - 1000 * (run.seconds + 5);
+	return (statSync(join(DIR, href), { throwIfNoEntry: false })?.mtimeMs ?? 0) >= started;
+}
+
 /** The data of one card. */
-function card({ id, title, step, links, summary, read: readReport }, { main, steps }) {
+function card({ id, title, step, links, summary, read: readReport, readFailed }, { main, steps }) {
 	const { passed, failure } = steps[step] ?? {};
-	const result = { id, title, metrics: [], links: [], ...passed };
 	const files = Object.entries(links).map(([name, href]) => ({ name, href }));
+	const log = `scheduled/${step}.log`;
+	// A `cgs mutation` by hand writes no log, so an earlier one is not its log.
+	const hasLog = failure && isFrom(log, failure);
+	const failed = hasLog && readFailed?.(read(log));
+	if (failed) {
+		const ofRun = files
+			.map(({ name, href }) => ({ name, href: href === `scheduled/${step}.txt` ? log : href }))
+			// A run that did not get to a report leaves the one of an earlier run.
+			.filter(({ href }) => isFrom(href, failure));
+		return { id, title, ...failure, ...failed, status: "failed", failure: { ...failure, current: true }, links: ofRun };
+	}
+	const result = { id, title, metrics: [], links: [], ...passed };
 	const complete = files.every(({ href }) => existsSync(join(DIR, href)));
 	if (!passed || !complete) {
 		result.status = "missing";
@@ -266,12 +306,7 @@ function card({ id, title, step, links, summary, read: readReport }, { main, ste
 	if (failure) {
 		result.status = "failed";
 		result.failure = failure;
-		const log = `scheduled/${step}.log`;
-		// A `cgs mutation` by hand writes no such log, so an earlier one is not its log.
-		// The caller rounds the seconds down, and this script starts after the step.
-		const started = Date.parse(failure.finished) - 1000 * (failure.seconds + 5);
-		const written = statSync(join(DIR, log), { throwIfNoEntry: false })?.mtimeMs ?? 0;
-		if (written >= started) result.links.push({ name: "Log of the failed run", href: log });
+		if (hasLog) result.links.push({ name: "Log of the failed run", href: log });
 	}
 	return result;
 }
@@ -294,9 +329,10 @@ function saveHistory(input) {
 }
 
 /** The rows of one card: one for each number, or one row without a number. */
-function historyRows({ id, metrics }) {
+function historyRows({ id, metrics, failure }) {
 	const row = { run_at: run.finished, commit_sha: commit, report: id, result: result === "ok" ? "passed" : "failed" };
-	if (result === "failed" || metrics.length === 0) return [{ ...row, metric: null, value: null }];
+	// The numbers of the last good run are not from this run.
+	if ((failure && !failure.current) || metrics.length === 0) return [{ ...row, metric: null, value: null }];
 	return metrics.map(({ name, value }) => ({ ...row, metric: name, value }));
 }
 

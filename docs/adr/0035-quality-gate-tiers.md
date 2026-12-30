@@ -51,9 +51,14 @@ Lighthouse (#475) on the maintainer's Mac. SuperDuper's backup scheduler runs it
 `~/.config/arkScripts/proj-check.sh`, a script outside the repo; the repo installs no
 schedule. These steps run only if `main` changed since the last run that passed, and the
 reports read the checkout of `main`. `cgs update` then runs each time, because new
-versions do not depend on `main`. A failed step does not stop the others, but the run
-then fails. The logs go to the git-ignored `reports/scheduled/`. The daily `grype`,
-`audit:fe` and `cargo-audit` scan stays in CI, because without a backup the local run does not start.
+versions do not depend on `main`. A failed step does not stop the others.
+The logs go to the git-ignored `reports/scheduled/`. The daily `grype`, `audit:fe` and
+`cargo-audit` scan stays in CI, because without a backup the local run does not start.
+
+**A failed step does not fail the local scheduled run.** SuperDuper shows exit 1 as a
+failed backup, so a new advisory looked like a backup fault. The report page and
+`summary.txt` show the failed step. The run exits 1 only if the page cannot show the
+problem: the run cannot start, it stops early, or the page has no result of a step.
 
 **fallow owns the front-end import-cycle gate (#483).** This reverses the choice of
 dependency-cruiser in #334, which needed `@swc/core` only because it does not support
@@ -72,16 +77,18 @@ between modules (#334) starts.
 **One local page shows each report (#475).** `reports/index.html` shows the last good
 result of each report, with its commit and its finish time. It marks a failed,
 missing or old report. A step copies its report to the root `reports/` only if it
-passes, so a failed step keeps the last good one. The gate, the back-end coverage and
-Lighthouse rebuild the database from the seed, so each one gets a temporary Postgres
+passes, so a failed step keeps the last good one. The gate and the update are different:
+a gate that fails still has a full result. Their cards show the numbers and the failed
+checks of the failed run, and a failed gate publishes its reports.
+The gate, the back-end coverage and Lighthouse rebuild the database from the seed, so each one gets a temporary Postgres
 container. `cgs mutation` by hand also updates the page. `cgs gate` by hand does not,
 because it reads the working tree. The page loads its data from a script file with a new
 query on each load: browsers block `fetch` on `file://`, and WebKit keeps an old copy. It
 makes no network request, so no outside script can read the reports.
 
 **The page keeps a history in a local Turso database (#475).** Each run adds one row for
-each number to `reports/reports.db`; a failed step adds a row without a number. The
-database is not the only source: the page reads the current results from the reports.
+each number to `reports/reports.db`; a failed step adds a row without a number,
+unless its card shows the numbers of the failed run. The database is not the only source: the page reads the current results from the reports.
 `scripts/report-history.mjs` runs as its own process with a time limit of 10 s, because
 a damaged file can crash the Turso library or make it hang: the call then never returns.
 At the limit, the process ends and the run continues without the history. This occurs

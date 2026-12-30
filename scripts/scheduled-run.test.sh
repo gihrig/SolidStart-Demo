@@ -7,8 +7,9 @@
 #      run ends.
 #   2. Unchanged main — a second start runs only the update. A new commit runs
 #      each step.
-#   3. Failed step — the other steps run, the run fails, and the summary names
-#      the step. The last good report stays. The next start tries again.
+#   3. Failed step — the other steps run, and the summary and the page name the
+#      step. The run exits 0, or 1 if the page cannot show the result. The last good
+#      report stays, but a failed gate publishes its own. The next start tries again.
 #   4. Start checks — as root, if Docker does not start or without the network,
 #      it exits with a clear message and runs no step.
 #   5. One at a time — a second start exits, also during a `cgs mutation` by
@@ -134,7 +135,7 @@ cp marker reports/gate/e2e.log
 cp marker frontend/reports/playwright-report/index.html
 cp marker frontend/reports/playwright-test-results/last-run
 echo "gate: e2e                52 s  ok"
-[[ ! -e "$HOME/fail-gate" ]]
+[[ ! -e "$HOME/fail-gate" ]] || { echo "gate: failed: grype. Run one again: x" >&2; exit 1; }
 STUB
 chmod +x "$TMP/origin/scripts/gate.sh"
 printf '/reports/\n/.checkout/\n/frontend/reports/\n/frontend/node_modules\n/backend/target/\n' >"$TMP/origin/.gitignore"
@@ -205,15 +206,16 @@ grep -qx 'geiger-report main2' "$RAN" || fail "a report did not read the new mai
 [[ "$(published)" == "main2 main2 main2 main2 main2 main2 " ]] || fail "an old report stayed: $(published)"
 echo "  ok"
 
-echo "3/5 failed step: the others run, the run fails and names it, and is not the last run"
+echo "3/5 failed step: the others run, the page names it, and it is not the last run"
 echo "main3" >"$TMP/origin/marker"
 git -C "$TMP/origin" commit -qam main3
 touch "$FAKE_HOME"/fail-{geiger-report,mutation,gate,lighthouse} "$FAKE_HOME/no-report-cover-fe"
 run
-[[ "$RC" -ne 0 ]] || fail "a failed step did not fail the run"
+[[ "$RC" -eq 0 ]] || fail "a failed step failed the run, so the backup shows an error"
 [[ "$(ran)" == "$ALL" ]] || fail "a failed step stopped the others: $(ran)"
 grep -q 'failed: geiger gate cover-fe lighthouse mutation\.' "$OUT/summary.txt" || fail "the summary does not name each failed step"
-[[ "$(published)" == "main2 main2 main2 main2 main3 main2 " ]] || fail "a failed step changed the last good report: $(published)"
+[[ "$(published)" == "main3 main3 main3 main2 main3 main2 " ]] || fail "wrong reports after a failed step: $(published)"
+[[ "$(page gate .commit) $(page gate .text)" == "$(git -C "$TMP/origin" rev-parse main) Failed: grype." ]] || fail "the page does not show the failed gate run"
 for name in gate lighthouse geiger stryker; do
   [[ "$(page "$name" .status)" == "failed" ]] || fail "the page does not mark the failed $name"
 done
@@ -229,6 +231,15 @@ run
 [[ "$(published)" == "main3 main3 main3 main3 main3 main3 " ]] || fail "the next run did not publish: $(published)"
 [[ "$RC" -eq 0 && "$(ran)" == "$ALL" ]] || fail "the start after a failed run ran: $(ran)"
 echo "  ok"
+
+# The page cannot show the results, so the run must fail.
+mv "$REPO/scripts/report-summary.html" "$TMP/page.html"
+before="$(state)"
+run
+[[ "$RC" -ne 0 ]] || fail "a run without a page passed"
+grep -q 'does not have the result of: update\.' "$OUT/summary.txt" || fail "the summary does not name the step without a result"
+mv "$TMP/page.html" "$REPO/scripts/report-summary.html"
+before="$(state)"
 
 # A damaged history does not fail the run, and the summary has the reason.
 rm "$REPO"/reports/reports.db*

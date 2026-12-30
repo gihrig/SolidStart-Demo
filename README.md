@@ -170,13 +170,16 @@ Six surfaces run the scans. Each surface has a clear job.
    arguments and no environment, but it needs Docker, the network, Brave Browser,
    and free ports 3000, 3443 and 8080. It turns on the display and keeps the Mac
    awake until it ends.
-   `reports/scheduled/summary.txt` names each failed step.
+   `reports/scheduled/summary.txt` and the report page name each failed step. A failed
+   step does not fail the run, so SuperDuper shows no error. The run exits 1 only if
+   it cannot start, stops early, or cannot update the report page.
 
 ## The report page
 
 Open `reports/index.html` in a browser. It shows the last good result of each
 report, its commit, its finish time and a link to the full report. It marks a
-failed, missing or old report. "Old" means that the report is not from the newest
+failed, missing or old report. A failed gate or update shows the numbers and the failed
+checks of that run. "Old" means that the report is not from the newest
 `main` that a run read. "No number" means that the page cannot read the main number
 in the report. The page needs no server and makes no network request.
 

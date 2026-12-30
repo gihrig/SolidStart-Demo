@@ -1,7 +1,8 @@
 // Test for the report summary (#475, ADR-0035). Proves the properties that
 // `reports/index.html` depends on:
 //   1. The summary holds the main numbers, the commit and the time of each report.
-//   2. A failed step keeps the last good numbers. A missing or old report is marked.
+//   2. A failed gate or update shows its own numbers. Another failed step keeps the
+//      last good ones. A missing or old report is marked.
 //   3. A damaged report or results file does not hide the other reports.
 //   4. Each run adds rows to the database, and keeps the earlier ones. Without the
 //      database, or with a damaged one, the page still shows the current results.
@@ -161,7 +162,7 @@ test("each report has its result, numbers, commit, time and link", () => {
 		assert.ok(Math.abs(Date.now() - Date.parse(card.finished)) < 60_000, card.id);
 		assert.ok(card.links.length > 0, card.id);
 	}
-	assert.deepEqual(numbers(cards.gate), { "checks passed": 35 });
+	assert.deepEqual(numbers(cards.gate), { "checks passed": 35, "checks failed": 0 });
 	assert.deepEqual(numbers(cards["cover-fe"]), { lines: 98.5, branches: 80, functions: 90 });
 	assert.deepEqual(numbers(cards["cover-be"]), { lines: 81.3, functions: 70, regions: 66.7 });
 	assert.deepEqual(numbers(cards.lighthouse), {
@@ -258,8 +259,8 @@ test("the Git activity has one value for each day, also for days without a run",
 });
 
 test("the update card counts the new versions", () => {
-	write("scheduled/update.txt", "^ browserslist 1.4.0 -> 1.4.1\n    Updating crates.io index\n    Updating js-sys v0.3.107 -> v0.3.108\nupdate: main is a\n");
-	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 2 });
+	write("scheduled/update.txt", "^ browserslist 1.4.0 -> 1.4.1\n^ iconv-lite 0.7.3 -> 0.7.4 (v1.1.0 available)\n    Updating crates.io index\n    Updating js-sys v0.3.107 -> v0.3.108\n    Updating rand v0.8.5 -> v0.8.6 (available: v0.9.0)\nupdate: main is a\n");
+	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 4 });
 });
 
 test("an opened update PR is the text and a link", () => {
@@ -270,14 +271,49 @@ test("an opened update PR is the text and a link", () => {
 	assert.deepEqual(links(update), [`Pull request: ${url}`, "Full report: scheduled/update.txt"]);
 });
 
-test("a failed step keeps the last good numbers and commit, and links its log", () => {
+const GATE_FAILED = "gate: failed: grype audit-fe. Run one again: scripts/gate.sh <check>\n";
+
+test("a failed gate or update shows the numbers of the failed run", () => {
+	recordAll();
+	const hourAgo = Date.now() / 1000 - 3600;
+	utimesSync(join(REPORTS, "playwright-report/index.html"), hourAgo, hourAgo);
+	write("scheduled/gate.log", gate(33, 2) + GATE_FAILED);
+	const { gate: card } = record("gate", "failed", B);
+	assert.equal(card.status, "failed");
+	assert.equal(card.commit, B);
+	assert.equal(card.failure.current, true);
+	assert.deepEqual(numbers(card), { "checks passed": 33, "checks failed": 2 });
+	assert.equal(card.text, "Failed: grype audit-fe.");
+	assert.deepEqual(values(card.metrics[0]), [35, 33]);
+	// The e2e report is from an earlier run.
+	assert.deepEqual(links(card), ["Gate log: scheduled/gate.log"]);
+	write("scheduled/update.log", `^ a 1.0.0 -> 1.0.1\n${gate(33, 2)}${GATE_FAILED}update: the gate failed, so no PR opens. Logs: /x\n`);
+	const { update, gate: later } = record("update", "failed", B);
+	assert.deepEqual(numbers(update), { "packages updated": 1 });
+	assert.equal(update.text, "The gate failed, so no PR opens: grype audit-fe.");
+	assert.deepEqual(links(update), ["Full report: scheduled/update.log"]);
+	// The next step keeps the numbers and the history of the failed gate.
+	assert.deepEqual(values(later.metrics[0]), [35, 33]);
+	// The update stopped before its gate.
+	write("scheduled/update.log", "update: cannot read origin. Is the network up?\n");
+	assert.equal(record("update", "failed", B).update.commit, A);
+	assert.equal(record("gate", "ok", B).gate.failure, undefined);
+});
+
+test("a failed gate without an earlier pass shows its numbers", () => {
+	write("scheduled/gate.log", gate(0, 2) + GATE_FAILED);
+	assert.deepEqual(numbers(record("gate", "failed").gate), { "checks passed": 0, "checks failed": 2 });
+});
+
+test("a step that failed without a full result keeps the last good numbers and commit, and links its log", () => {
 	recordAll();
 	write("scheduled/gate.log", gate(34, 1));
 	const { gate: card } = record("gate", "failed", B);
 	assert.equal(card.status, "failed");
 	assert.equal(card.failure.commit, B);
 	assert.equal(card.commit, A);
-	assert.deepEqual(numbers(card), { "checks passed": 35 });
+	assert.equal(card.failure.current, undefined);
+	assert.deepEqual(numbers(card), { "checks passed": 35, "checks failed": 0 });
 	assert.ok(card.links.some((link) => link.href === "scheduled/gate.log"));
 	// The seconds are rounded down, so the log of a short step can look too early.
 	const justNow = Date.now() / 1000 - 1;
@@ -329,8 +365,10 @@ test("each run adds rows to the database, and the card has the earlier values", 
 	assert.equal(summary.historyError, undefined);
 	assert.deepEqual(sql("SELECT commit_sha, report, result, metric, value FROM results ORDER BY id"), [
 		`${A}|gate|passed|checks passed|35.0`,
+		`${A}|gate|passed|checks failed|0.0`,
 		`${B}|gate|failed||`,
 		`${B}|gate|passed|checks passed|36.0`,
+		`${B}|gate|passed|checks failed|0.0`,
 	]);
 	assert.deepEqual(sql("PRAGMA integrity_check"), ["ok"]);
 });
@@ -466,6 +504,14 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await dialog.waitFor({ state: "hidden" });
 			await card("Unsafe code").getByText("26,322").waitFor();
 			await card("Lighthouse").getByText("failed", { exact: true }).waitFor();
+			await card("Lighthouse").getByText("from the last good run").waitFor();
+
+			write("scheduled/gate.log", gate(33, 2) + GATE_FAILED);
+			record("gate", "failed", B);
+			await page.reload();
+			await gateCard.getByText("Failed: grype audit-fe.").waitFor();
+			await gateCard.getByText("33", { exact: true }).waitFor();
+			await gateCard.getByText("from this failed run").waitFor();
 
 			// The page names a database fault, and still shows the results.
 			rmSync(DB);

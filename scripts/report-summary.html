@@ -204,7 +204,8 @@
         const node = element("article", "", element("div", "head", facts, pill));
         if (report.failure) {
           node.append(element("p", "mono failure", `Failed on ${report.failure.commit.slice(0, 7)} · `, time(report.failure.finished),
-            report.commit ? ". The numbers above are from the last good run." : "."));
+            report.failure.current ? ". The numbers above are from this failed run."
+              : report.commit ? ". The numbers above are from the last good run." : "."));
         }
         const foot = element("div", "foot");
         if (report.links.length > 0) foot.append(element("p", "links", ...report.links.map(link)));
