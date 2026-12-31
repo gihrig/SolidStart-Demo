@@ -9,7 +9,7 @@
         {
           "type": "application",
           "name": "syft",
-          "version": "1.57.2",
+          "version": "1.58.0",
           "publisher": "anchore"
         }
       ]
@@ -14245,7 +14245,7 @@
       "type": "library",
       "name": "rustls",
       "version": "0.23.49",
-      "cpe": "cpe:2.3:a:rustls_project:rustls:0.23.49:*:*:*:*:rust:*:*",
+      "cpe": "cpe:2.3:a:rustls_project:rustls:0.23.49:*:*:*:*:*:*:*",
       "purl": "pkg:cargo/rustls@0.23.49",
       "externalReferences": [
         {
@@ -14269,10 +14269,6 @@
         {
           "name": "syft:package:metadataType",
           "value": "rust-cargo-lock-entry"
-        },
-        {
-          "name": "syft:cpe23",
-          "value": "cpe:2.3:a:rustls:rustls:0.23.49:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -42229,7 +42225,7 @@
       "type": "library",
       "name": "acorn",
       "version": "8.19.2",
-      "cpe": "cpe:2.3:a:acorn:acorn:8.19.2:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:acornjs:acorn:8.19.2:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/acorn@8.19.2",
       "properties": [
         {
@@ -43641,7 +43637,7 @@
       "type": "library",
       "name": "chai",
       "version": "6.3.0",
-      "cpe": "cpe:2.3:a:chai:chai:6.3.0:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:chaijs:chai:6.3.0:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/chai@6.3.0",
       "properties": [
         {
@@ -43671,7 +43667,7 @@
       "type": "library",
       "name": "chalk",
       "version": "5.6.2",
-      "cpe": "cpe:2.3:a:chalk:chalk:5.6.2:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:chalk:chalk:5.6.2:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/chalk@5.6.2",
       "properties": [
         {
@@ -43701,7 +43697,7 @@
       "type": "library",
       "name": "chalk",
       "version": "6.0.1",
-      "cpe": "cpe:2.3:a:chalk:chalk:6.0.1:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:chalk:chalk:6.0.1:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/chalk@6.0.1",
       "properties": [
         {
@@ -44301,7 +44297,7 @@
       "type": "library",
       "name": "commander",
       "version": "14.0.3",
-      "cpe": "cpe:2.3:a:commander:commander:14.0.3:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:tj:commander:14.0.3:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/commander@14.0.3",
       "properties": [
         {
@@ -54781,6 +54777,10 @@
           "value": "javascript-yarn-lock-entry"
         },
         {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:isaacs:minimatch:10.2.6:*:*:*:*:node.js:*:*"
+        },
+        {
           "name": "syft:location:0:path",
           "value": "/frontend/yarn.lock"
         }
@@ -57403,7 +57403,7 @@
       "type": "library",
       "name": "rxjs",
       "version": "7.8.2",
-      "cpe": "cpe:2.3:a:rxjs:rxjs:7.8.2:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:reactivex:rxjs:7.8.2:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/rxjs@7.8.2",
       "properties": [
         {
@@ -61779,7 +61779,7 @@
       "type": "library",
       "name": "yargs",
       "version": "18.2.0",
-      "cpe": "cpe:2.3:a:yargs:yargs:18.2.0:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:yargs:yargs:18.2.0:*:*:*:*:node.js:*:*",
       "purl": "pkg:npm/yargs@18.2.0",
       "properties": [
         {
