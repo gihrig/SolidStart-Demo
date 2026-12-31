@@ -326,6 +326,20 @@ test("a failed gate or update shows the numbers of the failed run", () => {
 	assert.equal(record("gate", "ok", B).gate.failure, undefined);
 });
 
+test("an incomplete run after a failed gate shows the trend and the links of the last good run", () => {
+	record("gate", "ok");
+	write("scheduled/gate.log", gate(33, 2) + GATE_FAILED);
+	record("gate", "failed", B);
+	// The failed gate published its end-to-end report.
+	const later = Date.now() / 1000 + 60;
+	utimesSync(join(REPORTS, "playwright-report/index.html"), later, later);
+	write("scheduled/gate.log", "no Postgres server\n");
+	const { gate: card } = record("gate", "failed", B);
+	assert.equal(card.commit, A);
+	assert.deepEqual(values(card.metrics[0]), [35]);
+	assert.deepEqual(links(card), ["Gate log: scheduled/gate.txt", "Log of the failed run: scheduled/gate.log"]);
+});
+
 test("a failed gate without an earlier pass shows its numbers", () => {
 	write("scheduled/gate.log", gate(0, 2) + GATE_FAILED);
 	assert.deepEqual(numbers(record("gate", "failed").gate), { "checks passed": 0, "checks failed": 2 });

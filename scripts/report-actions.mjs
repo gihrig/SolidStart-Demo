@@ -1,14 +1,14 @@
 // The job times of GitHub Actions, for the "Git activity" card. Prints one line for
-// each completed run, then one line for each of its jobs:
+// each run, then one line for each of its completed jobs:
 //
-//   run <id> <updated_at>
+//   run <id> <updated_at, or "active" if the run is not complete>
 //   job <completed_at> <seconds> <name>
 //
 //   bun scripts/report-actions.mjs <last good output>
 //
 // GitHub has no total for a public repo, so each run needs one request. A run that is
 // in the last good output (reports/scheduled/git.txt) is not read again, unless it
-// changed. The first start reads all runs, which takes some minutes. Needs `gh` with a login.
+// changed or was active. The first start reads all runs, which takes some minutes. Needs `gh` with a login.
 //
 // scripts/scheduled-run.sh calls it. Test: scripts/report-actions.test.mjs
 import { execFile } from "node:child_process";
@@ -49,9 +49,9 @@ for (const line of last && existsSync(last) ? readFileSync(last, "utf8").split("
 const since = newest ? `&created=%3E%3D${new Date(newest - CAN_CHANGE).toISOString().slice(0, 10)}` : "";
 const runs = await api(
 	`runs?per_page=100${since}`,
-	'.workflow_runs[] | select(.status == "completed") | "run \\(.id) \\(.updated_at)"',
+	'.workflow_runs[] | "run \\(.id) \\(if .status == "completed" then .updated_at else "active" end)"',
 );
-const changed = runs.filter((run) => known.get(run.split(" ")[1])?.[0] !== run);
+const changed = runs.filter((run) => run.endsWith(" active") || known.get(run.split(" ")[1])?.[0] !== run);
 
 async function readJobs() {
 	for (let run = changed.pop(); run; run = changed.pop()) {

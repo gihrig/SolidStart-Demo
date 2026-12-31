@@ -1,6 +1,6 @@
 // Test for the job times of GitHub Actions. Proves that scripts/report-actions.mjs:
-//   1. Reads each completed run, and each job one time. A skipped job does not count.
-//   2. Reads a run again only if it changed, and keeps a run that GitHub does not list.
+//   1. Reads each completed job one time, also in an active run. A skipped job does not count.
+//   2. Reads a run again only if it changed or is active, and keeps a run that GitHub does not list.
 //   3. Fails if `gh` fails, so the last good log stays.
 //
 // `gh` is a stub that applies the real `jq` filters. Needs bun and jq.
@@ -47,7 +47,7 @@ function start() {
 }
 
 test("reads new and changed runs only, and each job one time", () => {
-	json("runs.json", { workflow_runs: [run(1, at("10:09:00")), run(2, at("11:00:00"), "in_progress")] });
+	json("runs.json", { workflow_runs: [run(1, at("10:09:00"))] });
 	const first = job("Front  end", at("10:00:00"), at("10:01:30"));
 	const skipped = job("e2e", at("10:00:08"), at("10:00:00"), "skipped");
 	json("jobs-1.json", { jobs: [first, skipped] });
@@ -74,6 +74,20 @@ test("reads new and changed runs only, and each job one time", () => {
 		"run 9 x",
 		`job ${at("09:00:00")} 60 Old`,
 	]);
+});
+
+test("reads the completed jobs of an active run, and reads that run again", () => {
+	rmSync(LAST, { force: true });
+	json("runs.json", { workflow_runs: [run(3, at("10:02:00"), "in_progress")] });
+	const done = job("Security", at("10:00:00"), at("10:01:00"));
+	json("jobs-3.json", { jobs: [done, job("e2e", at("10:00:00"), null, null)] });
+	const active = start();
+	assert.deepEqual(active.lines, ["run 3 active", `job ${at("10:01:00")} 60 Security`]);
+	writeFileSync(LAST, active.stdout);
+	json("jobs-3.json", { jobs: [done, job("e2e", at("10:00:00"), at("10:03:00"))] });
+	assert.equal(start().lines.length, 3);
+	json("runs.json", { workflow_runs: [run(3, at("10:03:00"))] });
+	assert.deepEqual(start().lines, [`run 3 ${at("10:03:00")}`, `job ${at("10:01:00")} 60 Security`, `job ${at("10:03:00")} 180 e2e`]);
 });
 
 test("fails if gh fails", () => {

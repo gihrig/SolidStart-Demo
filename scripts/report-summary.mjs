@@ -260,12 +260,11 @@ const REPORTS = [
 	},
 ];
 
-/** Tells if `run` or a later one wrote the file. */
-function isFrom(href, run) {
-	// The caller rounds the seconds down, and this script starts after the step.
-	const started = Date.parse(run.finished) - 1000 * (run.seconds + 5);
-	return (statSync(join(DIR, href), { throwIfNoEntry: false })?.mtimeMs ?? 0) >= started;
-}
+const written = (href) => statSync(join(DIR, href), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+/** Tells if `run` or a later one wrote the file. The caller rounds the seconds down, and this script starts after the step. */
+const isFrom = (href, run) => written(href) >= Date.parse(run.finished) - 1000 * (run.seconds + 5);
+/** Tells if a run after `run` wrote the file. */
+const isAfter = (href, run) => written(href) > Date.parse(run.finished) + 5000;
 
 /** The data of one card. */
 function card({ id, title, step, links, summary, read: readReport, readFailed }, { main, steps }) {
@@ -288,7 +287,8 @@ function card({ id, title, step, links, summary, read: readReport, readFailed },
 		result.status = "missing";
 	} else {
 		result.status = passed.commit === main ? "passed" : "old";
-		result.links = files;
+		// A failed gate replaces the end-to-end report. It does not belong to the last good run.
+		result.links = failure ? files.filter(({ href }) => !isAfter(href, passed)) : files;
 		try {
 			const { link, ...numbers } = readReport(passed);
 			Object.assign(result, numbers);
@@ -394,9 +394,11 @@ for (const card of reports) {
 	const { id, metrics, finished } = card;
 	delete card.days;
 	for (const number of metrics) {
-		const saved = history?.[id]?.[number.name];
-		// If the run of this number could not save its rows, the history ends earlier.
-		if (saved?.at(-1)[0] === finished) number.history = saved;
+		const saved = history?.[id]?.[number.name] ?? [];
+		// The history ends at the run of this number. A later failed run can have a value too.
+		// If the run could not save its rows, there is no such value.
+		const end = saved.findLastIndex(([at]) => at === finished);
+		if (end >= 0) number.history = saved.slice(0, end + 1);
 	}
 }
 const summary = { main: commit, updated: run.finished, historyError, reports };

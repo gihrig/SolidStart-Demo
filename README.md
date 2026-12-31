@@ -192,7 +192,8 @@ report, add a step to `scripts/scheduled-run.sh` and one entry to `REPORTS` in
 script copies it to `reports/index.html`. A report without an HTML page of its own gets
 a "Summary" page in `reports/summaries/`.
 
-The page also shows the change of each number since its previous value. The line at the
+The page also shows the change of each number since its previous value, but not for the
+line counts of "Git activity". The line at the
 right of a card shows the main number in the last 90 days. Click it to see a larger
 graph of each number of that card, for a week, a month, the year to date or all time.
 
