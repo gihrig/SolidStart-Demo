@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.5 AS bun
+FROM oven/bun:1.5.0 AS bun
 
 # Build: bun installs the packages; the Vite+ launcher (vp) runs on Node.
 FROM node:26.14.0-slim AS base
