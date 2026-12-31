@@ -10,7 +10,10 @@
 # - The reports and the mutation tests run only if `main` changed since their last
 #   run that passed. `cgs update` runs each time (#444): new versions do not
 #   depend on `main`.
-# - A failed step does not stop the others. The run then exits 1.
+# - A failed step does not stop the others, and the run then exits 0: the report page
+#   shows the failure. A backup tool would show exit 1 as a failed backup.
+# - It exits 1 only if the page cannot show the problem: the run cannot start, it
+#   stops early, or the page has no result of a step.
 # - It never changes the working tree: the steps use scripts/main-checkout.sh.
 # - The gate, the back-end coverage and Lighthouse rebuild the database from the
 #   seed. Each one gets a temporary Postgres server, not the development one.
@@ -23,7 +26,8 @@
 #   scheduled/summary.txt   the result of each step
 #   scheduled/<step>.log    the log of the last run of the step
 #   scheduled/<step>.txt    the log of its last run that passed
-#   the other folders       the last good reports. A failed step does not change them.
+#   the other folders       the last good reports. A failed step does not change them,
+#                           but a failed gate publishes each report that it wrote.
 #
 # macOS only (lockf). Needs Docker Desktop, the network, the tools of each recipe,
 # Brave Browser, and free ports 3000, 3443 and 8080.
@@ -112,6 +116,8 @@ publish() {
 }
 
 failed=""
+# The steps whose result is not on the report page.
+unrecorded=""
 # $1 = step name, $2 = folder, $3 = command. Each other argument is a report that
 # the step writes: <folder in the checkout>=<folder in reports/>.
 step() {
@@ -132,15 +138,21 @@ step() {
     for report in "$@"; do
       publish "$checkout/${report%=*}" "${report#*=}" 2>>"$OUT/$name.log" || rc=1
     done
+  elif [[ "$name" == gate ]]; then
+    # Its reports show why it failed. All of them are from this run.
+    for report in "$@"; do
+      [[ ! -d "$checkout/${report%=*}" ]] ||
+        publish "$checkout/${report%=*}" "${report#*=}" 2>>"$OUT/$name.log" || true
+    done
   fi
   local seconds=$((SECONDS - step_start))
   if [[ "$rc" -eq 0 ]]; then
     cp "$OUT/$name.log" "$OUT/$name.txt"
-    record "$name" ok "$seconds" || failed+=" $name-summary"
+    record "$name" ok "$seconds" || unrecorded+=" $name"
   else
     result="FAILED (exit $rc)"
     failed+=" $name"
-    record "$name" failed "$seconds" || failed+=" $name-summary"
+    record "$name" failed "$seconds" || unrecorded+=" $name"
   fi
   say "$(printf '%-10s %5d s  %s' "$name" "$seconds" "$result")"
 }
@@ -166,7 +178,9 @@ else
   main="$(git -C "$checkout" rev-parse HEAD)"
   say "main is ${main:0:7}."
   # Each commit has one line, then one line for each file (scripts/report-git.mjs).
-  step git "$checkout" "git log -M --numstat --format='commit %H %cI [%P] %s'"
+  # Then the job times of GitHub Actions. The last good log has the earlier ones.
+  step git "$checkout" "git log -M --numstat --format='commit %H %cI [%P] %s' &&
+    bun '$ROOT/scripts/report-actions.mjs' '$OUT/git.txt'"
   step geiger "$checkout/backend" "cgs geiger"
   step fallow-be "$checkout" "cgs fallow:be"
   step fallow-fe "$checkout" "(cd frontend && bun install --frozen-lockfile) && cgs fallow:fe"
@@ -185,10 +199,11 @@ else
   # From the working tree: it finds the checkout itself.
   step mutation "$ROOT" "MUTATION_NO_RECORD=1 cgs mutation"
   # A failed step above does not count: the next start tries again.
-  [[ -n "$failed" ]] || echo "$reported" >"$LAST"
+  [[ -n "$failed$unrecorded" ]] || echo "$reported" >"$LAST"
 fi
 
 step update "$ROOT" "cgs update"
 
-[[ -z "$failed" ]] || stop "failed:$failed. See the logs in $OUT."
-say "no step failed; $SECONDS s."
+[[ -z "$failed" ]] || say "failed:$failed. See the logs in $OUT."
+[[ -z "$unrecorded" ]] || stop "the report page does not have the result of:$unrecorded."
+[[ -n "$failed" ]] || say "no step failed; $SECONDS s."

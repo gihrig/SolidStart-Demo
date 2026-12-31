@@ -3,8 +3,8 @@
 //   bun --no-install scripts/report-history.mjs <database> <input.json
 //
 // The input is {"rows": [...], "earlier": [...]}. It adds `rows`. It adds a row of
-// `earlier` only if it is newer than the last number of its report: `earlier` fills
-// the days without a run. Then it prints each value of each number, oldest first:
+// `earlier` only if it is newer than the last value of its number: `earlier` fills
+// the days without a run, and all days of a new number. Then it prints each value of each number, oldest first:
 // {"<report>": {"<metric>": [["<run_at>", 1], ["<run_at>", 2]]}}.
 //
 // Only scripts/report-summary.mjs calls it, as its own process: a damaged file can
@@ -34,10 +34,10 @@ await db.exec(`CREATE TABLE IF NOT EXISTS results (
 const insert = await db.prepare(
 	"INSERT INTO results (run_at, commit_sha, report, result, metric, value) VALUES (?, ?, ?, ?, ?, ?)",
 );
-const newest = await db.prepare("SELECT report, max(run_at) AS last FROM results WHERE metric IS NOT NULL GROUP BY report");
-const last = Object.fromEntries((await newest.all()).map((row) => [row.report, row.last]));
+const newest = await db.prepare("SELECT report, metric, max(run_at) AS last FROM results WHERE metric IS NOT NULL GROUP BY report, metric");
+const last = Object.fromEntries((await newest.all()).map((row) => [`${row.report} ${row.metric}`, row.last]));
 await db.transaction(async () => {
-	for (const row of [...earlier.filter(({ report, run_at }) => run_at > (last[report] ?? "")), ...rows])
+	for (const row of [...earlier.filter(({ report, metric, run_at }) => run_at > (last[`${report} ${metric}`] ?? "")), ...rows])
 		await insert.run(row.run_at, row.commit_sha, row.report, row.result, row.metric, row.value);
 })();
 

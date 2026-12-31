@@ -170,13 +170,16 @@ Six surfaces run the scans. Each surface has a clear job.
    arguments and no environment, but it needs Docker, the network, Brave Browser,
    and free ports 3000, 3443 and 8080. It turns on the display and keeps the Mac
    awake until it ends.
-   `reports/scheduled/summary.txt` names each failed step.
+   `reports/scheduled/summary.txt` and the report page name each failed step. A failed
+   step does not fail the run, so SuperDuper shows no error. The run exits 1 only if
+   it cannot start, stops early, or cannot update the report page.
 
 ## The report page
 
 Open `reports/index.html` in a browser. It shows the last good result of each
 report, its commit, its finish time and a link to the full report. It marks a
-failed, missing or old report. "Old" means that the report is not from the newest
+failed, missing or old report. A failed gate or update shows the numbers and the failed
+checks of that run. "Old" means that the report is not from the newest
 `main` that a run read. "No number" means that the page cannot read the main number
 in the report. The page needs no server and makes no network request.
 
@@ -189,13 +192,18 @@ report, add a step to `scripts/scheduled-run.sh` and one entry to `REPORTS` in
 script copies it to `reports/index.html`. A report without an HTML page of its own gets
 a "Summary" page in `reports/summaries/`.
 
-The page also shows the change of each number since its previous value. The line at the
+The page also shows the change of each number since its previous value, but not for the
+line counts of "Git activity". The line at the
 right of a card shows the main number in the last 90 days. Click it to see a larger
 graph of each number of that card, for a week, a month, the year to date or all time.
 
 "Git activity" counts the 7 days before the run, on `main`: lines of code, commits
 without merges, and merged PRs. Lock files, the SBOM and documents do not count as code.
-Its history has one value for each day (UTC), from the first commit.
+"min" is the run time of all GitHub Actions jobs in these 7 days, on each branch, to the
+nearest minute. GitHub bills a private repo more, because it rounds up each job.
+The history has one value for each day (UTC), from the first commit or the first job.
+The job times come from `gh`. If `gh` has no login, the step fails and the log has the
+reason. The first run reads each earlier Actions run, which takes about 4 minutes.
 
 The values are in `reports/reports.db`, a local Turso database that `sqlite3`
 can also read. `reports/` is git-ignored, so `git clean -fdx` deletes this history. If

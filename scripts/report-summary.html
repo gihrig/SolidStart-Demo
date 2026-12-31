@@ -32,6 +32,8 @@
       .metrics div { display: flex; align-items: baseline; gap: .375rem; }
       .metrics dt, .metrics .change { color: #94a3b8; font-size: .8125rem; }
       .metrics dd { display: flex; align-items: baseline; gap: .375rem; }
+      .added { color: #6ee7b7; }
+      .deleted { color: #fca5a5; }
       .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; }
       .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.25rem; }
       button { font: inherit; font-size: .8125rem; color: #cbd5e1; background: #1e293b; border: 1px solid #334155; border-radius: .5rem; padding: .25rem .75rem; cursor: pointer; }
@@ -183,19 +185,27 @@
         dialog.showModal();
       }
 
-      function number({ name, value, unit, history = [] }) {
+      /** Numbers with a sign and the same label, as one: "lines +10 -4". */
+      function signed(metrics) {
+        const parts = metrics.map(({ sign, value }) =>
+          element("span", sign === "+" ? "added" : "deleted", sign + value.toLocaleString()));
+        return element("div", "", element("dt", "", metrics[0].label), element("dd", "", ...parts));
+      }
+      function number({ name, label = name, value, unit, history = [] }) {
         const node = element("dd", "", element("span", "", value.toLocaleString() + unit));
         if (history.length > 1) {
           const change = Math.round((value - history.at(-2)[1]) * 10) / 10;
           if (change !== 0) node.append(element("span", "change", `${change > 0 ? "+" : ""}${change.toLocaleString()}`));
         }
-        return element("div", "", element("dt", "", name), node);
+        return element("div", "", element("dt", "", label), node);
       }
       function card(report) {
         const pill = element("span", `pill ${report.status}`, report.status);
         const facts = element("div", "facts", element("h2", "", report.title));
         if (report.metrics.length > 0) {
-          facts.append(element("dl", "metrics", ...report.metrics.map(number)));
+          const withSign = report.metrics.filter(({ sign }) => sign);
+          const others = report.metrics.filter(({ sign }) => !sign).map(number);
+          facts.append(element("dl", "metrics", ...(withSign.length > 0 ? [signed(withSign)] : []), ...others));
         }
         if (report.text) facts.append(element("p", "", report.text));
         if (report.commit) {
@@ -204,7 +214,8 @@
         const node = element("article", "", element("div", "head", facts, pill));
         if (report.failure) {
           node.append(element("p", "mono failure", `Failed on ${report.failure.commit.slice(0, 7)} · `, time(report.failure.finished),
-            report.commit ? ". The numbers above are from the last good run." : "."));
+            report.failure.current ? ". The numbers above are from this failed run."
+              : report.commit ? ". The numbers above are from the last good run." : "."));
         }
         const foot = element("div", "foot");
         if (report.links.length > 0) foot.append(element("p", "links", ...report.links.map(link)));

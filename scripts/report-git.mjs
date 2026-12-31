@@ -1,5 +1,6 @@
-// The numbers of the "Git activity" card (#475), from the `git log` of `main` that
-// scripts/scheduled-run.sh writes to reports/scheduled/git.txt.
+// The numbers of the "Git activity" card (#475), from reports/scheduled/git.txt.
+// scripts/scheduled-run.sh writes it: the `git log` of `main`, then the job times of
+// GitHub Actions (scripts/report-actions.mjs).
 //
 // Each number is the sum of the 7 days before a point in time. The log has the
 // dates, so the history starts at the first commit and has no gap.
@@ -32,17 +33,29 @@ function parse(text) {
 	return commits.sort((a, b) => a.time - b.time);
 }
 
+/** One entry for each job of GitHub Actions, oldest first. An earlier log has none. */
+const parseJobs = (text) =>
+	[...text.matchAll(/^job (\S+) (\d+) /gm)]
+		.map(([, date, seconds]) => ({ time: Date.parse(date), seconds: Number(seconds) }))
+		.sort((a, b) => a.time - b.time);
+
 /** The activity at `now`, and at the start of each earlier day (UTC). */
 export function gitActivity(text, now) {
 	const commits = parse(text);
+	const jobs = parseJobs(text);
 	const at = (time) => {
-		const recent = commits.filter((commit) => commit.time > time - WINDOW && commit.time <= time);
-		const sum = (key) => recent.reduce((total, commit) => total + commit[key], 0);
+		const total = (entries, key) =>
+			entries
+				.filter((entry) => entry.time > time - WINDOW && entry.time <= time)
+				.reduce((sum, entry) => sum + entry[key], 0);
+		const sum = (key) => total(commits, key);
 		return {
 			"lines added": sum("added"),
 			"lines deleted": sum("deleted"),
 			commits: sum("commits"),
 			"PRs merged": sum("prs"),
+			// No value before the first job.
+			...(jobs[0]?.time <= time && { "action minutes": Math.round(total(jobs, "seconds") / 60) }),
 		};
 	};
 	const days = [];
