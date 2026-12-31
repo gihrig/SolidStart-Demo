@@ -9,8 +9,10 @@
 #   a manual change.
 # - `bun` and `@types/bun` must both have it, for at least the `minimumReleaseAge`
 #   of frontend/bunfig.toml. The image must exist, because no gate builds it.
+# - `bun` must run the new version. Without the Vite+ shim (`vp env on bun`), the
+#   system bun runs, and a new pin would fail the gate and block each update.
 #
-# Needs npm, jq, docker and the network. Test: scripts/update-pr.test.sh
+# Needs bun, npm, jq, docker and the network. Test: scripts/update-pr.test.sh
 set -euo pipefail
 
 current="$(jq -er '.packageManager | ltrimstr("bun@")' frontend/package.json)"
@@ -38,6 +40,15 @@ if [[ -z "$new" ]]; then
 fi
 if ! docker manifest inspect "oven/bun:$new" >/dev/null 2>&1; then
   echo "bun-pin: cannot find the image oven/bun:$new. The pin stays at $current."
+  exit 0
+fi
+# The shim reads the pin of the current folder, and downloads that version.
+probe="$(mktemp -d)"
+trap 'rm -rf "$probe"' EXIT
+echo "{\"packageManager\": \"bun@$new\"}" >"$probe/package.json"
+got="$(cd "$probe" && bun --version)" || got="no bun"
+if [[ "$got" != "$new" ]]; then
+  echo "bun-pin: bun $new is available, but $got runs. Run 'vp env on bun'. The pin stays at $current."
   exit 0
 fi
 sed -i '' -e "s|\"packageManager\": \"bun@[^\"]*\"|\"packageManager\": \"bun@$new\"|" \

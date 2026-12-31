@@ -14,10 +14,11 @@
 #      run also removes one that a SIGKILL left, even if there is no new version.
 #   8. bun pin — the three pins get the newest version that is old enough, is not a
 #      new major version, and exists as `bun`, `@types/bun` and an image.
+#      If the installed bun cannot run it, the pins stay and the update continues.
 # After each run, the working tree is unchanged and no container stays.
 #
-# The scripts run in a temporary repo with stub gate, SBOM, cgs, gh and npm commands,
-# and a stub `docker manifest`.
+# The scripts run in a temporary repo with stub gate, SBOM, cgs, gh, npm and bun
+# commands, and a stub `docker manifest`.
 # Git, Docker and the lock are real. Needs macOS, Docker, python3 and a free
 # port 3000, 3443 and 8080. Local only, like the run itself.
 #   scripts/update-pr.test.sh
@@ -65,6 +66,12 @@ case "$*" in
   *) exit 9 ;;
 esac
 jq -Rn '[inputs | split(" ")] | {versions: map(.[0]), time: (map({(.[0]): (now - (.[1] | tonumber) * 86400 | todate | sub("Z$"; ".123Z"))}) | add)}' "$TMP/$file"
+STUB
+# As the Vite+ shim: the version of the pin. With `system-bun`, always that version.
+cat >"$TMP/bin/bun" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "--version" ]] || exit 9
+cat "$TMP/system-bun" 2>/dev/null || jq -r '.packageManager | ltrimstr("bun@")' package.json
 STUB
 REAL_DOCKER="$(command -v docker)"
 export REAL_DOCKER
@@ -241,6 +248,15 @@ run
 [[ "$RC" -eq 0 ]] || fail "a missing image failed the run"
 ran gate && fail "the pin changed without an image"
 rm "$TMP/no-image"
+# A system bun without the shim: the packages still get their update.
+echo 1.4.5 >"$TMP/system-bun"
+echo 5 >"$TMP/version"
+run
+{ [[ "$RC" -eq 0 ]] && ran 'pr create'; } || fail "a system bun stopped the package update"
+git -C "$TMP/origin" diff --name-only main deps/update | grep -qE 'package.json|Dockerfile' && fail "the pin changed, but the old bun runs"
+grep -q "vp env on bun" "$TMP/run.out" || fail "no clear message"
+rm "$TMP/system-bun" "$TMP/pr"
+echo 1 >"$TMP/version"
 run
 { [[ "$RC" -eq 0 ]] && ran 'pr create'; } || fail "a new bun opened no PR"
 [[ "$(git -C "$TMP/origin" diff main deps/update | grep '^+[^+]' | tr -d '\t')" == \
