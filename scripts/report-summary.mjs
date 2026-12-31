@@ -62,7 +62,7 @@ const updateMetrics = (text) => [
  * One entry is one card. `step` is the step that makes the report. `links` are
  * its files, in the order of the page. `summary` returns the body of the page that
  * scripts/report-pages.mjs makes for a report without one; its link is the first.
- * `read` returns the numbers, main number first, and possibly a text, a link that
+ * `read` returns the numbers, main number first (`label` is a short name for the card), and possibly a text, a link that
  * goes first, and `days`: the numbers of earlier days, for the history.
  * `readFailed` returns the numbers and the text of a failed run from its log, or
  * nothing if the run has no full result. Without it, the card keeps the last good numbers.
@@ -106,7 +106,13 @@ const REPORTS = [
 		links: { "Full report": "scheduled/git.txt" },
 		read: ({ finished }) => {
 			const { values, days } = gitActivity(read("scheduled/git.txt"), Date.parse(finished));
-			return { metrics: Object.entries(values).map(([name, value]) => metric(name, value)), days };
+			// The page shows the metrics with a `sign` as one number: "lines +10 -4".
+			const show = {
+				"lines added": { label: "lines", sign: "+" },
+				"lines deleted": { label: "lines", sign: "-" },
+				"action minutes": { label: "min" },
+			};
+			return { metrics: Object.entries(values).map(([name, value]) => ({ ...metric(name, value), ...show[name] })), days };
 		},
 	},
 	{

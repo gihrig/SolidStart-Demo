@@ -63,6 +63,16 @@ printf '#!/bin/sh\necho "$* run=$PPID" >>"$HOME/awake"\n' >"$BIN/caffeinate"
 # Bun installs nothing, but it runs the summary script.
 # shellcheck disable=SC2016 # the stub expands them
 printf '#!/bin/sh\n[ "$1" = install ] || exec "%s" "$@"\n' "$(command -v bun)" >"$BIN/bun"
+# One GitHub Actions run with one job of 2 minutes, which ended now.
+cat >"$BIN/gh" <<'STUB'
+#!/bin/sh
+now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+case "$3" in
+*/jobs*) echo "job $now 120 Security" ;;
+*/runs*) echo "run 1 $now" ;;
+*) exit 9 ;;
+esac
+STUB
 # The coverage tools and the front-end recipes write their reports, as the real
 # ones do. Each logs the version that it reads and its Postgres port.
 cat >"$BIN/cargo" <<'STUB'
@@ -90,7 +100,7 @@ mkdir -p "$out"
 cp ../marker "$out/$file"
 [ ! -e "$HOME/fail-$name" ]
 STUB
-chmod +x "$BIN"/{docker,caffeinate,bun,cargo,vpr}
+chmod +x "$BIN"/{docker,caffeinate,bun,gh,cargo,vpr}
 
 # A stub recipe script logs its name, its argument and the version it tests.
 # If $HOME/fail-<name> exists, it fails. If $HOME/slow exists, it takes 4 s.
@@ -100,7 +110,7 @@ mkdir -p "$TMP"/origin/{backend,frontend,scripts}
 cp "$ROOT/Scripts.toml" "$TMP/origin/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/origin/backend/"
 cp "$ROOT/frontend/Scripts.toml" "$TMP/origin/frontend/"
-cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,history.mjs,git.mjs,pages.mjs} "$TMP/origin/scripts/"
+cp "$ROOT"/scripts/{scheduled-run,main-checkout,test-postgres}.sh "$ROOT"/scripts/report-{summary.mjs,summary.html,history.mjs,git.mjs,actions.mjs,pages.mjs} "$TMP/origin/scripts/"
 for name in mutation geiger-report fallow-report update-pr; do
   cat >"$TMP/origin/scripts/$name.sh" <<'STUB'
 #!/usr/bin/env bash
@@ -190,6 +200,7 @@ for name in gate cover-be lighthouse; do
 done
 grep -q "^lighthouse .*headless=1" "$RAN" || fail "Lighthouse opens a browser window"
 [[ "$(page git '.metrics[] | select(.name == "commits") | .value')" == 1 ]] || fail "the page does not show the commit of main"
+[[ "$(page git '.metrics[] | select(.name == "action minutes") | .value')" == 2 ]] || fail "the page does not show the Actions minutes"
 [[ "$(history geiger)$(history stryker)" == "passed passed " ]] || fail "not one history row for each step"
 [[ "$(page gate .status) $(page gate .commit)" == "passed $(git -C "$TMP/origin" rev-parse main)" ]] || fail "the page does not show the gate"
 echo "  ok"

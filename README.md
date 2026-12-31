@@ -198,7 +198,11 @@ graph of each number of that card, for a week, a month, the year to date or all 
 
 "Git activity" counts the 7 days before the run, on `main`: lines of code, commits
 without merges, and merged PRs. Lock files, the SBOM and documents do not count as code.
-Its history has one value for each day (UTC), from the first commit.
+"min" is the run time of all GitHub Actions jobs in these 7 days, on each branch, to the
+nearest minute. GitHub bills a private repo more, because it rounds up each job.
+The history has one value for each day (UTC), from the first commit or the first job.
+The job times come from `gh`. If `gh` has no login, the step fails and the log has the
+reason. The first run reads each earlier Actions run, which takes about 4 minutes.
 
 The values are in `reports/reports.db`, a local Turso database that `sqlite3`
 can also read. `reports/` is git-ignored, so `git clean -fdx` deletes this history. If

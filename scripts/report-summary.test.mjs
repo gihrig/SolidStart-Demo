@@ -118,6 +118,11 @@ beforeEach(() => {
 			`commit ${"1".repeat(40)} ${daysAgo(20)} [] feat: commit a`,
 			"",
 			"100\t0\tbackend/src/main.rs",
+			"run 2 x",
+			`job ${daysAgo(1)} 100 Security`,
+			`job ${daysAgo(2)} 110 Front-end`,
+			"run 1 x",
+			`job ${daysAgo(10)} 600 Security`,
 			"",
 		].join("\n"),
 	);
@@ -186,7 +191,7 @@ test("each report has its result, numbers, commit, time and link", () => {
 	assert.equal(cards.update.text, "no new versions.");
 	assert.deepEqual(numbers(cards.update), { "packages updated": 0 });
 	// Not the lock file, the document or the commit of 20 days ago.
-	assert.deepEqual(numbers(cards.git), { "lines added": 10, "lines deleted": 4, commits: 1, "PRs merged": 1 });
+	assert.deepEqual(numbers(cards.git), { "lines added": 10, "lines deleted": 4, commits: 1, "PRs merged": 1, "action minutes": 4 });
 	assert.deepEqual(Object.keys(cards).slice(0, 3), ["gate", "update", "git"]);
 	assert.equal(Object.keys(cards).at(-1), "geiger");
 	assert.deepEqual(links(cards.gate), ["End-to-end tests: playwright-report/index.html", "Gate log: scheduled/gate.txt"]);
@@ -256,6 +261,27 @@ test("the Git activity has one value for each day, also for days without a run",
 	sql(`DELETE FROM results WHERE report = 'git' AND run_at > '${daysAgo(3)}'`);
 	record("git", "ok");
 	assert.deepEqual(added().map(([at]) => at.slice(0, 10)).slice(0, 20), first.map(([at]) => at.slice(0, 10)).slice(0, 20));
+});
+
+test("a new number gets its earlier days, also if the other numbers have them", () => {
+	record("git", "ok");
+	const minutes = "FROM results WHERE metric = 'action minutes' ORDER BY id";
+	const first = sql(`SELECT value ${minutes}`);
+	// 10 midnights since the first job, and this run. 3.5 minutes become 4.
+	assert.equal(first.length, 11);
+	assert.deepEqual([first[0], first.at(-1)], ["10.0", "4.0"]);
+	sql("DELETE FROM results WHERE metric = 'action minutes'");
+	const { git } = record("git", "ok");
+	assert.deepEqual(sql(`SELECT value ${minutes}`), first);
+	assert.equal(git.metrics.find(({ name }) => name === "action minutes").history.length, 11);
+	assert.equal(sql("SELECT id FROM results WHERE metric = 'commits'").length, 22);
+});
+
+test("a git log without job times shows the other numbers", () => {
+	write("scheduled/git.txt", `commit ${"1".repeat(40)} ${daysAgo(1)} [] a\n`);
+	const { git } = record("git", "ok");
+	assert.equal(git.status, "passed");
+	assert.deepEqual(Object.keys(numbers(git)), ["lines added", "lines deleted", "commits", "PRs merged"]);
 });
 
 test("the update card counts the new versions", () => {
@@ -496,10 +522,21 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			await dialog.getByRole("img", { name: "Year to date: " }).waitFor();
 			await page.keyboard.press("Escape");
 			await dialog.waitFor({ state: "hidden" });
+			// The two line counts are one number, in two colors.
+			const lines = card("Git activity").locator(".metrics div", { hasText: "lines" });
+			assert.equal(await lines.count(), 1);
+			assert.match(await lines.innerText(), /^lines\s+\+10\s+-4$/);
+			const color = (text) => lines.getByText(text, { exact: true }).evaluate((node) => getComputedStyle(node).color);
+			assert.equal(await color("+10"), "rgb(110, 231, 183)");
+			assert.equal(await color("-4"), "rgb(252, 165, 165)");
+			assert.match(await card("Git activity").locator(".metrics").innerText(), /min\s+4$/);
 			// Each number of the card has a graph.
 			await card("Git activity").getByRole("button", { name: "trend" }).click();
 			await dialog.getByRole("button", { name: "PRs merged" }).click();
 			await dialog.getByRole("heading", { name: "PRs merged" }).waitFor();
+			await dialog.getByRole("button", { name: "action minutes" }).click();
+			await dialog.getByRole("heading", { name: "Git activity, 7 days: action minutes" }).waitFor();
+			await dialog.getByRole("img", { name: /^action minutes, All time: 12 values/ }).waitFor();
 			await dialog.getByRole("button", { name: "Close" }).click();
 			await dialog.waitFor({ state: "hidden" });
 			await card("Unsafe code").getByText("26,322").waitFor();
