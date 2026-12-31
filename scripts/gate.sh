@@ -52,7 +52,7 @@ deny             fast  cd backend && cargo deny --locked check licenses bans sou
 deny-test        ci    ./scripts/cargo-deny.test.sh
 fe-cycles        fast  ./scripts/fallow-cycles.sh
 fe-cycles-test   ci    ./scripts/fallow-cycles.test.sh
-bun-version      fast  want="$(jq -er .packageManager frontend/package.json)" && got="bun@$(cd frontend && bun --version)" && echo "want $want, got $got" && [[ "$got" == "$want" ]]
+bun-version      fast  want="$(jq -er .packageManager frontend/package.json)" && got="bun@$(cd frontend && bun --version)" && image="bun@$(sed -n 's|^FROM oven/bun:\([^ ]*\).*|\1|p' frontend/Dockerfile)" && echo "want $want, got $got, Dockerfile $image" && [[ "$got" == "$want" && "$image" == "$want" ]]
 fe-check         fast  cd frontend && vp check
 fe-lint-test     ci    ./scripts/test-lint.test.sh
 fe-test          fast  cd frontend && vp test

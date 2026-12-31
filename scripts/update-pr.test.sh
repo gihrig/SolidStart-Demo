@@ -12,9 +12,13 @@
 #   6. Locks — it does not start during a run that uses the same checkout.
 #   7. Stopped run — SIGTERM to its process group removes the container. The next
 #      run also removes one that a SIGKILL left, even if there is no new version.
+#   8. bun pin — the three pins get the newest version that is old enough, is not a
+#      new major version, and exists as `bun`, `@types/bun` and an image.
+#      If the installed bun cannot run it, the pins stay and the update continues.
 # After each run, the working tree is unchanged and no container stays.
 #
-# The scripts run in a temporary repo with stub gate, SBOM, cgs and gh commands.
+# The scripts run in a temporary repo with stub gate, SBOM, cgs, gh, npm and bun
+# commands, and a stub `docker manifest`.
 # Git, Docker and the lock are real. Needs macOS, Docker, python3 and a free
 # port 3000, 3443 and 8080. Local only, like the run itself.
 #   scripts/update-pr.test.sh
@@ -53,14 +57,48 @@ case "$1 $2" in
   *) exit 9 ;;
 esac
 STUB
+# `bun-versions` and `types-versions`: one `<version> <age in days>` on each line.
+cat >"$TMP/bin/npm" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  "view bun time versions --json") file=bun-versions ;;
+  "view @types/bun time versions --json") file=types-versions ;;
+  *) exit 9 ;;
+esac
+jq -Rn '[inputs | split(" ")] | {versions: map(.[0]), time: (map({(.[0]): (now - (.[1] | tonumber) * 86400 | todate | sub("Z$"; ".123Z"))}) | add)}' "$TMP/$file"
+STUB
+# As the Vite+ shim: the version of the pin. With `system-bun`, always that version.
+cat >"$TMP/bin/bun" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "--version" ]] || exit 9
+cat "$TMP/system-bun" 2>/dev/null || jq -r '.packageManager | ltrimstr("bun@")' package.json
+STUB
+REAL_DOCKER="$(command -v docker)"
+export REAL_DOCKER
+cat >"$TMP/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+[[ "$1" == manifest ]] || exec "$REAL_DOCKER" "$@"
+[[ ! -e "$TMP/no-image" ]]
+STUB
+echo "1.4.5 30" | tee "$TMP/bun-versions" >"$TMP/types-versions"
 chmod +x "$TMP"/bin/*
 export PATH="$TMP/bin:$PATH"
 
 export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 git init -q -b main "$TMP/seed"
 mkdir -p "$TMP"/seed/{backend,frontend,scripts}
-cp "$ROOT"/scripts/{update-pr,main-checkout,test-postgres}.sh "$TMP/seed/scripts/"
+cp "$ROOT"/scripts/{update-pr,bun-pin,main-checkout,test-postgres}.sh "$TMP/seed/scripts/"
 cp "$ROOT/backend/Scripts.toml" "$TMP/seed/backend/"
+cat >"$TMP/seed/frontend/package.json" <<'JSON'
+{
+	"devDependencies": {
+		"@types/bun": "1.4.5"
+	},
+	"packageManager": "bun@1.4.5"
+}
+JSON
+echo "minimumReleaseAge = 86400" >"$TMP/seed/frontend/bunfig.toml"
+echo "FROM oven/bun:1.4.5 AS bun" >"$TMP/seed/frontend/Dockerfile"
 printf '/reports/\n/.checkout/\n' >"$TMP/seed/.gitignore"
 echo 1 | tee "$TMP/version" "$TMP"/seed/{backend,frontend}/lockfile >"$TMP/seed/sbom.cdx.json"
 echo main >"$TMP/seed/marker"
@@ -104,7 +142,7 @@ run() {
 ran() { grep -q "^$1" "$TMP/log"; }
 pushed() { git -C "$TMP/origin" rev-parse --verify -q "refs/heads/deps/update" || echo none; }
 
-echo "1/7 new versions: the gate reads one commit on main, then a PR opens"
+echo "1/8 new versions: the gate reads one commit on main, then a PR opens"
 echo 2 >"$TMP/version"
 run
 [[ "$RC" -eq 0 ]] || fail "the run failed"
@@ -116,7 +154,7 @@ ran 'gate .*port=\(none\|5432\) ' && fail "the gate used the development databas
 grep -q -- '--head deps/update' "$TMP/log" || fail "the PR is for another branch"
 echo "  ok"
 
-echo "2/7 open PR: a second run opens no second PR and keeps the branch"
+echo "2/8 open PR: a second run opens no second PR and keeps the branch"
 branch="$(pushed)"
 echo 3 >"$TMP/version"
 run
@@ -135,7 +173,7 @@ ran 'pr create' && fail "a refused push opened a PR"
 rm "$TMP/other-push"
 echo "  ok"
 
-echo "3/7 no new version: no gate and no PR; exit 0"
+echo "3/8 no new version: no gate and no PR; exit 0"
 echo 1 >"$TMP/version"
 # A container that a run with SIGKILL left. `run` checks that it is gone.
 "$ROOT/scripts/test-postgres.sh" start "$LABEL" >/dev/null
@@ -145,7 +183,7 @@ run
 { ran gate || ran pr; } && fail "a run with no new version did more"
 echo "  ok"
 
-echo "4/7 failed gate: no push and no PR; the run fails"
+echo "4/8 failed gate: no push and no PR; the run fails"
 git -C "$TMP/origin" update-ref -d refs/heads/deps/update
 echo 4 >"$TMP/version"
 touch "$TMP/fail-gate"
@@ -157,7 +195,7 @@ ran pr && fail "a failed gate opened a PR"
 rm "$TMP/fail-gate"
 echo "  ok"
 
-echo "5/7 port in use: the run stops with a message; the server keeps running"
+echo "5/8 port in use: the run stops with a message; the server keeps running"
 python3 -m http.server 3000 --bind 127.0.0.1 >/dev/null 2>&1 &
 SERVER=$!
 for _ in $(seq 40); do lsof -ti tcp:3000 -sTCP:LISTEN >/dev/null && break; sleep 0.25; done
@@ -171,7 +209,7 @@ wait "$SERVER" 2>/dev/null || true
 SERVER=""
 echo "  ok"
 
-echo "6/7 locks: no start while another run uses the checkout"
+echo "6/8 locks: no start while another run uses the checkout"
 exec 7>"$REPO/.checkout/mutation.lock"
 lockf -s -t 0 7
 run
@@ -180,7 +218,7 @@ grep -q 'already in progress' "$TMP/run.out" || fail "no clear message"
 exec 7>&-
 echo "  ok"
 
-echo "7/7 stopped run: SIGTERM removes the container; the next run passes"
+echo "7/8 stopped run: SIGTERM removes the container; the next run passes"
 touch "$TMP/slow-gate"
 : >"$TMP/log"
 set -m
@@ -197,5 +235,33 @@ ran pr && fail "a stopped run opened a PR"
 rm "$TMP/slow-gate"
 run
 { [[ "$RC" -eq 0 ]] && ran 'pr create'; } || fail "the next run did not pass"
+echo "  ok"
+
+echo "8/8 bun pin: the three pins get the newest usable version"
+rm "$TMP/pr"
+echo 1 >"$TMP/version"
+# 1.10.0 is newer than 1.9.0. The others: no @types/bun, too new, canary, major.
+printf '%s\n' "1.4.5 30" "1.9.0 9" "1.10.0 5" "1.11.0 4" "1.12.0 0.5" "1.13.0-canary.1 3" "2.0.0 3" >"$TMP/bun-versions"
+grep -v '^1.11.0' "$TMP/bun-versions" >"$TMP/types-versions"
+touch "$TMP/no-image"
+run
+[[ "$RC" -eq 0 ]] || fail "a missing image failed the run"
+ran gate && fail "the pin changed without an image"
+rm "$TMP/no-image"
+# A system bun without the shim: the packages still get their update.
+echo 1.4.5 >"$TMP/system-bun"
+echo 5 >"$TMP/version"
+run
+{ [[ "$RC" -eq 0 ]] && ran 'pr create'; } || fail "a system bun stopped the package update"
+git -C "$TMP/origin" diff --name-only main deps/update | grep -qE 'package.json|Dockerfile' && fail "the pin changed, but the old bun runs"
+grep -q "vp env on bun" "$TMP/run.out" || fail "no clear message"
+rm "$TMP/system-bun" "$TMP/pr"
+echo 1 >"$TMP/version"
+run
+{ [[ "$RC" -eq 0 ]] && ran 'pr create'; } || fail "a new bun opened no PR"
+[[ "$(git -C "$TMP/origin" diff main deps/update | grep '^+[^+]' | tr -d '\t')" == \
+  '+FROM oven/bun:1.10.0 AS bun
++"@types/bun": "1.10.0"
++"packageManager": "bun@1.10.0"' ]] || fail "wrong bun pins"
 echo "  ok"
 echo "PASS"

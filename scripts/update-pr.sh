@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# The dependency update (#444, ADR-0035): update both subtrees on `origin/main`,
-# regenerate the SBOM, run the full gate, and open a PR only if the gate passes.
+# The dependency update (#444, ADR-0035): raise the bun pin (scripts/bun-pin.sh),
+# update both subtrees on `origin/main`, regenerate the SBOM, run the full gate, and
+# open a PR only if the gate passes.
 #
 #   cgs update        (from the repo root)
 #
@@ -56,6 +57,8 @@ fi
 checkout="$("$ROOT/scripts/main-checkout.sh")"
 cd "$checkout"
 say "main is $(git rev-parse --short HEAD). Checkout: $checkout"
+# First, so the new bun writes bun.lock.
+"$ROOT/scripts/bun-pin.sh"
 (cd frontend && cgs update)
 (cd backend && cgs update)
 if [[ -z "$(git status --porcelain)" ]]; then
@@ -89,6 +92,7 @@ gh pr create --base main --head "$BRANCH" --title "$TITLE" --label greptile-skip
 Dependency update by the root \`cgs update\` (\`scripts/update-pr.sh\`, ADR-0035).
 
 - \`bun update\` (front-end) and \`cargo update\` (back-end)
+- The bun pin, if a newer version is available (\`scripts/bun-pin.sh\`)
 - \`/sbom.cdx.json\` regenerated from the new lockfiles
 - The full local gate (\`cgs gate\`) passed on this commit before the push
 

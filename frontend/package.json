@@ -55,9 +55,6 @@
 	"overrides": {
 		"qs": "6.17.1"
 	},
-	"engines": {
-		"bun": ">=1.4.0"
-	},
 	"packageManager": "bun@1.4.5",
 	"trustedDependencies": [
 		"@parcel/watcher"
