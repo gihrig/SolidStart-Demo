@@ -111,6 +111,11 @@ CI runs on it; the workflow's token started no CI, so CI had to skip that PR. Th
 commit and the push run no git hooks, because the gate runs the same checks.
 `cgs update` in `frontend/` or `backend/` updates only the working tree.
 
+The root `cgs update` also raises the bun pin, because `bun update` does not. An
+unchanged pin and a Homebrew upgrade of bun failed the gate. `scripts/bun-pin.sh` sets one
+version in `packageManager`, `@types/bun` and the `oven/bun` image of the Dockerfile. It
+obeys the `minimumReleaseAge` of `bunfig.toml`. A new major version stays a manual change.
+
 **Pre-push is a convenience copy.** It runs only fast copies of blocking PR CI
 gates. A gate never runs only at pre-push. It skips the back-end tests, because
 they take minutes and reset the development database. It skips `cargo audit` and `audit:fe`,
