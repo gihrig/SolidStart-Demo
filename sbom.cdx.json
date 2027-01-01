@@ -565,12 +565,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/ammonia@4.2.7?package-id=13422163a26ab343",
+      "bom-ref": "pkg:cargo/ammonia@4.2.9?package-id=5da6745b26454c03",
       "type": "library",
       "name": "ammonia",
-      "version": "4.2.7",
-      "cpe": "cpe:2.3:a:ammonia_project:ammonia:4.2.7:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/ammonia@4.2.7",
+      "version": "4.2.9",
+      "cpe": "cpe:2.3:a:ammonia_project:ammonia:4.2.9:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/ammonia@4.2.9",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -61981,7 +61981,7 @@
       "dependsOn": [
         "8ab007ff31f3bb1c",
         "a28e3be3cddd262a",
-        "pkg:cargo/ammonia@4.2.7?package-id=13422163a26ab343",
+        "pkg:cargo/ammonia@4.2.9?package-id=5da6745b26454c03",
         "pkg:cargo/derive_more@2.1.1?package-id=ef571d363c5852ab",
         "pkg:cargo/markdown@1.0.0?package-id=8e230974f8a3984a",
         "pkg:cargo/modql@0.9.0?package-id=861099eac17750fc",
@@ -62098,7 +62098,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/ammonia@4.2.7?package-id=13422163a26ab343",
+      "ref": "pkg:cargo/ammonia@4.2.9?package-id=5da6745b26454c03",
       "dependsOn": [
         "pkg:cargo/cssparser@0.38.0?package-id=8837c271b5d63799",
         "pkg:cargo/html5ever@0.40.1?package-id=0c2e806b6e31f69d",
