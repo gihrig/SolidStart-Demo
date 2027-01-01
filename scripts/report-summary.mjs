@@ -79,7 +79,8 @@ const updateMetrics = (text) => [
  * `read` returns the numbers, main number first (`label` is a short name for the card), and possibly a text, a link that
  * goes first, and `days`: the numbers of earlier days, for the history. A number with
  * its own `history` does not get the one of the database; `daily` tells that it has one
- * value for each day. `note` tells how to read the graph.
+ * value for each day. `keep` has the numbers that this run did not count: the card
+ * shows their last value from the database. `note` tells how to read the graph.
  * `readFailed` returns the numbers and the text of a failed run from its log, or
  * nothing if the run has no full result. Without it, the card keeps the last good numbers.
  */
@@ -100,7 +101,7 @@ const REPORTS = [
 		id: "update",
 		title: "Dependency update",
 		step: "update",
-		note: "Each point counts all versions that are newer than main. Until an update PR is merged, the next run counts the same versions again.",
+		note: "Each point counts all versions that are newer than main. A run during an open update PR counts nothing and adds no point.",
 		links: { "Full report": "scheduled/update.txt" },
 		read: () => {
 			const text = read("scheduled/update.txt");
@@ -109,6 +110,9 @@ const REPORTS = [
 			if (url) return { metrics, text: "Opened a PR.", link: { name: "Pull request", href: url } };
 			const said = text.match(/^update: .*$/gm)?.at(-1);
 			if (!said) throw new Error("no message");
+			// scripts/update-pr.sh stops before the updates, so 0 is not a result.
+			if (said.startsWith("update: an update PR is still open:"))
+				return { metrics: [], keep: metrics, text: said.slice("update: ".length) };
 			return { metrics, text: said.slice("update: ".length) };
 		},
 		readFailed: (text) => {
@@ -427,8 +431,13 @@ const { history, historyError } = saveHistory({
 	earlier: result === "ok" ? ofStep.flatMap(dayRows) : [],
 });
 for (const card of reports) {
-	const { id, metrics, finished } = card;
+	const { id, metrics, finished, keep = [] } = card;
 	delete card.days;
+	delete card.keep;
+	for (const number of keep) {
+		const saved = (history?.[id]?.[number.name] ?? []).filter(([at]) => at <= finished);
+		if (saved.length > 0) metrics.push({ ...number, value: saved.at(-1)[1], history: saved });
+	}
 	for (const number of metrics) {
 		if (number.history) continue;
 		const saved = history?.[id]?.[number.name] ?? [];

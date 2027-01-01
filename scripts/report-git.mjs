@@ -39,8 +39,8 @@ function parse(text) {
  * rounds up to a full minute, and a Dependabot job is free.
  */
 const parseJobs = (text) =>
-	[...text.matchAll(/^job (\S+) (\d+) (?!Dependabot$)/gm)]
-		.map(([, date, seconds]) => ({ time: Date.parse(date), minutes: Math.ceil(Number(seconds) / 60) }))
+	[...text.matchAll(/^job (\S+) (\d+) (.*)$/gm)]
+		.map(([, date, seconds, name]) => ({ time: Date.parse(date), minutes: name === "Dependabot" ? 0 : Math.ceil(Number(seconds) / 60) }))
 		.sort((a, b) => a.time - b.time);
 
 /** The sum of `key` after the time `from`, up to and including `to`. */

@@ -193,8 +193,9 @@ script copies it to `reports/index.html`. A report without an HTML page of its o
 a "Summary" page in `reports/summaries/`.
 
 The gate card counts the checks in the gate too, because that list can change. "Newer than
-main" on the update card counts each version that is not in `main` yet, so the next run
-counts it again until the update PR is merged.
+main" on the update card counts each version that is not in `main` yet. After a failed
+gate, the next run counts the same versions again. While an update PR is open, a run
+counts nothing, and the card keeps the last count.
 
 The page also shows the change of each number since its previous value, but not for
 "Git activity". The line at the

@@ -252,19 +252,24 @@ test("the Git activity graph has the sum of each day, and the card has the sum o
 	const byDay = (name) => new Map(metric(name).history.map(([at, value]) => [new Date(at).toLocaleDateString(), value]));
 	const day = (days) => new Date(daysAgo(days)).toLocaleDateString();
 	const added = byDay("lines added");
-	// The day of the first commit, each day without a commit, and today.
-	assert.equal(added.size, 21);
+	// The day of the first commit, each day without a commit, and today. 20 times 24 hours
+	// can be 19 or 21 calendar days if the clock changes, so count the dates.
+	const midnight = (time) => new Date(time).setHours(0, 0, 0, 0);
+	const size = Math.round((midnight(Date.now()) - midnight(daysAgo(20))) / DAY) + 1;
+	assert.equal(added.size, size);
 	assert.deepEqual([...added].filter(([, value]) => value > 0), [[day(20), 100], [day(2), 10]]);
 	assert.deepEqual([...byDay("PRs merged")].filter(([, value]) => value > 0), [[day(1), 1]]);
 	assert.equal(metric("lines added").value, 10);
 	// The database has one row for the run. The days come from the log.
 	assert.equal(sql("SELECT id FROM results WHERE report = 'git' AND metric = 'lines added'").length, 1);
-	assert.equal(record("git", "ok").git.metrics[0].history.length, 21);
+	assert.equal(record("git", "ok").git.metrics[0].history.length, size);
 });
 
 test("the Actions minutes are for one month, as on a bill", () => {
 	const git = (jobs) => write("scheduled/git.txt", `commit ${A} 2026-01-01T00:00:00Z [] a\nrun 1 x\n${jobs.map((job) => `job ${job}\n`).join("")}`);
 	git([
+		// A free job adds 0 minutes, but the history starts with it.
+		"2026-01-28T12:00:00Z 600 Dependabot",
 		// Each job rounds up: 1 + 2 minutes. Dependabot is free.
 		"2026-01-30T10:00:00Z 5 Security",
 		"2026-01-30T11:00:00Z 61 Front-end",
@@ -275,6 +280,8 @@ test("the Actions minutes are for one month, as on a bill", () => {
 	const { actions } = record("git", "ok");
 	const saved = (name) => Object.fromEntries(actions.metrics.find((m) => m.name === name).history.map(([at, value]) => [at.slice(0, 10), value]));
 	const minutes = saved("minutes this month");
+	assert.equal(Object.keys(minutes)[0], "2026-01-29");
+	assert.equal(minutes["2026-01-29"], 0);
 	assert.equal(minutes["2026-01-31"], 3);
 	// The start of the first day has the full month before it. Then the count starts again.
 	assert.equal(minutes["2026-02-01"], 7);
@@ -318,6 +325,25 @@ test("the update card counts the new versions", () => {
 	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 5 });
 	write("scheduled/update.txt", "bun-pin: no newer bun than 1.5.0.\nupdate: no new versions.\n");
 	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 0 });
+});
+
+test("a run during an open update PR counts nothing, so the card keeps the last count", () => {
+	const open = "update: an update PR is still open: https://github.com/x/y/pull/7. Merge or close it, then run this again.\n";
+	// Without an earlier count, the card has no number.
+	write("scheduled/update.txt", open);
+	assert.deepEqual(record("update", "ok").update.metrics, []);
+	write("scheduled/update.txt", "^ a 1.0.0 -> 1.0.1\n^ b 1.0.0 -> 1.0.1\nupdate: main is a\nhttps://github.com/x/y/pull/7\n");
+	record("update", "ok");
+	write("scheduled/update.txt", open);
+	// The result of another step must not change the card.
+	for (const step of ["update", "gate"]) {
+		const { update } = record(step, "ok");
+		assert.equal(update.status, "passed");
+		assert.match(update.text, /still open/);
+		assert.deepEqual(numbers(update), { "packages updated": 2 });
+		assert.deepEqual(values(update.metrics[0]), [2]);
+	}
+	assert.deepEqual(sql("SELECT value FROM results WHERE metric = 'packages updated'"), ["2.0"]);
 });
 
 test("an opened update PR is the text and a link", () => {
