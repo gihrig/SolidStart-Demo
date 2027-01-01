@@ -1,4 +1,4 @@
-// The job times of GitHub Actions, for the "Git activity" card. Prints one line for
+// The job times of GitHub Actions, for the "GitHub Actions minutes" card. Prints one line for
 // each run, then one line for each of its completed jobs:
 //
 //   run <id> <updated_at, or "active" if the run is not complete>

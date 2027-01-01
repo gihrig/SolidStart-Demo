@@ -200,7 +200,7 @@ for name in gate cover-be lighthouse; do
 done
 grep -q "^lighthouse .*headless=1" "$RAN" || fail "Lighthouse opens a browser window"
 [[ "$(page git '.metrics[] | select(.name == "commits") | .value')" == 1 ]] || fail "the page does not show the commit of main"
-[[ "$(page git '.metrics[] | select(.name == "action minutes") | .value')" == 2 ]] || fail "the page does not show the Actions minutes"
+[[ "$(page actions '.metrics[] | select(.name == "minutes this month") | .value')" == 2 ]] || fail "the page does not show the Actions minutes"
 [[ "$(history geiger)$(history stryker)" == "passed passed " ]] || fail "not one history row for each step"
 [[ "$(page gate .status) $(page gate .commit)" == "passed $(git -C "$TMP/origin" rev-parse main)" ]] || fail "the page does not show the gate"
 echo "  ok"

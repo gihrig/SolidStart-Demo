@@ -18,12 +18,16 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gitActivity } from "./report-git.mjs";
+import { actionsMinutes, gitActivity } from "./report-git.mjs";
 import { fallowPage, geigerPage, mutantsPage, page } from "./report-pages.mjs";
 
 const SCRIPTS = import.meta.dirname;
 const DIR = join(SCRIPTS, "../reports");
 const RESULTS = join(DIR, "scheduled/results.json");
+
+// GitHub Free includes $12 each month, and a Linux minute is $0.006. All private repos
+// share it. For GitHub Pro ($18), use 3000.
+const INCLUDED_MINUTES = 2000;
 
 const read = (path) => readFileSync(join(DIR, path), "utf8");
 const round = (value) => Math.round(value * 10) / 10;
@@ -48,14 +52,24 @@ const metric = (name, value, unit = "") => {
 const failedChecks = (text) => [...text.matchAll(/^gate: failed: (.+)\. Run one again/gm)].at(-1)?.[1];
 const gateMetrics = (text, failed) => {
 	const passed = text.match(/^gate: \S+ +\d+ s {2}ok$/gm)?.length ?? 0;
-	return [metric("checks passed", passed || failed ? passed : NaN), metric("checks failed", failed)];
+	return [
+		metric("checks passed", passed || failed ? passed : NaN),
+		metric("checks failed", failed),
+		metric("checks in the gate", passed + failed),
+	];
 };
-/** The first form is from cargo, the second one from bun. Both can end with a note about a newer version. */
+/**
+ * The first form is from cargo, the second one from bun, and the third one from
+ * scripts/bun-pin.sh. The first two can end with a note about a newer version.
+ */
 const updateMetrics = (text) => [
-	metric(
-		"packages updated",
-		text.match(/^ +Updating \S+ v\S+ -> v\S+(?: \(.*\))?$|^\^ \S+ \S+ -> \S+(?: \(.*\))?$/gm)?.length ?? 0,
-	),
+	{
+		...metric(
+			"packages updated",
+			text.match(/^ +Updating \S+ v\S+ -> v\S+(?: \(.*\))?$|^\^ \S+ \S+ -> \S+(?: \(.*\))?$|^bun-pin: bun \S+ -> \S+$/gm)?.length ?? 0,
+		),
+		label: "newer than main",
+	},
 ];
 
 /**
@@ -63,7 +77,9 @@ const updateMetrics = (text) => [
  * its files, in the order of the page. `summary` returns the body of the page that
  * scripts/report-pages.mjs makes for a report without one; its link is the first.
  * `read` returns the numbers, main number first (`label` is a short name for the card), and possibly a text, a link that
- * goes first, and `days`: the numbers of earlier days, for the history.
+ * goes first, and `days`: the numbers of earlier days, for the history. A number with
+ * its own `history` does not get the one of the database; `daily` tells that it has one
+ * value for each day. `note` tells how to read the graph.
  * `readFailed` returns the numbers and the text of a failed run from its log, or
  * nothing if the run has no full result. Without it, the card keeps the last good numbers.
  */
@@ -72,6 +88,7 @@ const REPORTS = [
 		id: "gate",
 		title: "Full gate",
 		step: "gate",
+		note: "The list of checks can change. Then \"checks passed\" changes too, also if no check fails.",
 		links: { "End-to-end tests": "playwright-report/index.html", "Gate log": "scheduled/gate.txt" },
 		read: () => ({ metrics: gateMetrics(read("scheduled/gate.txt"), 0) }),
 		readFailed: (text) => {
@@ -83,6 +100,7 @@ const REPORTS = [
 		id: "update",
 		title: "Dependency update",
 		step: "update",
+		note: "Each point counts all versions that are newer than main. Until an update PR is merged, the next run counts the same versions again.",
 		links: { "Full report": "scheduled/update.txt" },
 		read: () => {
 			const text = read("scheduled/update.txt");
@@ -101,18 +119,36 @@ const REPORTS = [
 	},
 	{
 		id: "git",
-		title: "Git activity, 7 days",
+		title: "Git activity",
 		step: "git",
+		note: "Each point is one day. The last day is not complete.",
 		links: { "Full report": "scheduled/git.txt" },
 		read: ({ finished }) => {
-			const { values, days } = gitActivity(read("scheduled/git.txt"), Date.parse(finished));
+			const activity = gitActivity(read("scheduled/git.txt"), Date.parse(finished));
 			// The page shows the metrics with a `sign` as one number: "lines +10 -4".
 			const show = {
 				"lines added": { label: "lines", sign: "+" },
 				"lines deleted": { label: "lines", sign: "-" },
-				"action minutes": { label: "min" },
 			};
-			return { metrics: Object.entries(values).map(([name, value]) => ({ ...metric(name, value), ...show[name] })), days };
+			return {
+				metrics: activity.map(({ name, value, history }) => ({ ...metric(name, value), ...show[name], history, daily: true })),
+				text: "Last 7 days.",
+			};
+		},
+	},
+	{
+		id: "actions",
+		title: "GitHub Actions minutes",
+		step: "git",
+		note: "Cumulative total since the start of the month (UTC). These are GitHub minutes billed for a private repo.",
+		links: { "Full report": "scheduled/git.txt" },
+		read: ({ finished }) => {
+			const { values, days } = actionsMinutes(read("scheduled/git.txt"), Date.parse(finished));
+			return {
+				metrics: Object.entries(values).map(([name, value]) => ({ ...metric(name, value), label: name.replace("minutes ", "").replace("month ", "") })),
+				text: `Private limit: ${INCLUDED_MINUTES.toLocaleString("en-US")}.`,
+				days,
+			};
 		},
 	},
 	{
@@ -267,7 +303,7 @@ const isFrom = (href, run) => written(href) >= Date.parse(run.finished) - 1000 *
 const isAfter = (href, run) => written(href) > Date.parse(run.finished) + 5000;
 
 /** The data of one card. */
-function card({ id, title, step, links, summary, read: readReport, readFailed }, { main, steps }) {
+function card({ id, title, step, note, links, summary, read: readReport, readFailed }, { main, steps }) {
 	const { passed, failure } = steps[step] ?? {};
 	const files = Object.entries(links).map(([name, href]) => ({ name, href }));
 	const log = `scheduled/${step}.log`;
@@ -279,9 +315,9 @@ function card({ id, title, step, links, summary, read: readReport, readFailed },
 			.map(({ name, href }) => ({ name, href: href === `scheduled/${step}.txt` ? log : href }))
 			// A run that did not get to a report leaves the one of an earlier run.
 			.filter(({ href }) => isFrom(href, failure));
-		return { id, title, ...failure, ...failed, status: "failed", failure: { ...failure, current: true }, links: ofRun };
+		return { id, title, note, ...failure, ...failed, status: "failed", failure: { ...failure, current: true }, links: ofRun };
 	}
-	const result = { id, title, metrics: [], links: [], ...passed };
+	const result = { id, title, note, metrics: [], links: [], ...passed };
 	const complete = files.every(({ href }) => existsSync(join(DIR, href)));
 	if (!passed || !complete) {
 		result.status = "missing";
@@ -394,6 +430,7 @@ for (const card of reports) {
 	const { id, metrics, finished } = card;
 	delete card.days;
 	for (const number of metrics) {
+		if (number.history) continue;
 		const saved = history?.[id]?.[number.name] ?? [];
 		// The history ends at the run of this number. A later failed run can have a value too.
 		// If the run could not save its rows, there is no such value.

@@ -1,9 +1,10 @@
-// The numbers of the "Git activity" card (#475), from reports/scheduled/git.txt.
+// The numbers of the "Git activity" and "GitHub Actions" cards (#475), from reports/scheduled/git.txt.
 // scripts/scheduled-run.sh writes it: the `git log` of `main`, then the job times of
 // GitHub Actions (scripts/report-actions.mjs).
 //
-// Each number is the sum of the 7 days before a point in time. The log has the
-// dates, so the history starts at the first commit and has no gap.
+// "Git activity" shows the sum of the last 7 days, and its graph has one value for each
+// day. Each number of "GitHub Actions" is for one month, as on a bill. The log has the
+// dates, so the history starts at the first commit or job and has no gap.
 // Test: scripts/report-summary.test.mjs
 const DAY = 86_400_000;
 const WINDOW = 7 * DAY;
@@ -33,35 +34,62 @@ function parse(text) {
 	return commits.sort((a, b) => a.time - b.time);
 }
 
-/** One entry for each job of GitHub Actions, oldest first. An earlier log has none. */
+/**
+ * One entry for each job of GitHub Actions, oldest first. As on a bill, each job
+ * rounds up to a full minute, and a Dependabot job is free.
+ */
 const parseJobs = (text) =>
-	[...text.matchAll(/^job (\S+) (\d+) /gm)]
-		.map(([, date, seconds]) => ({ time: Date.parse(date), seconds: Number(seconds) }))
+	[...text.matchAll(/^job (\S+) (\d+) (?!Dependabot$)/gm)]
+		.map(([, date, seconds]) => ({ time: Date.parse(date), minutes: Math.ceil(Number(seconds) / 60) }))
 		.sort((a, b) => a.time - b.time);
 
-/** The activity at `now`, and at the start of each earlier day (UTC). */
-export function gitActivity(text, now) {
-	const commits = parse(text);
-	const jobs = parseJobs(text);
-	const at = (time) => {
-		const total = (entries, key) =>
-			entries
-				.filter((entry) => entry.time > time - WINDOW && entry.time <= time)
-				.reduce((sum, entry) => sum + entry[key], 0);
-		const sum = (key) => total(commits, key);
-		return {
-			"lines added": sum("added"),
-			"lines deleted": sum("deleted"),
-			commits: sum("commits"),
-			"PRs merged": sum("prs"),
-			// No value before the first job.
-			...(jobs[0]?.time <= time && { "action minutes": Math.round(total(jobs, "seconds") / 60) }),
-		};
-	};
+/** The sum of `key` after the time `from`, up to and including `to`. */
+const total = (entries, key, from, to) =>
+	entries.filter(({ time }) => time > from && time <= to).reduce((sum, entry) => sum + entry[key], 0);
+
+/** The values of `at` at the start of each day (UTC) from the time `first` to `now`. */
+function eachDay(commits, first, now, at) {
 	const days = [];
-	for (let time = (Math.floor(commits[0].time / DAY) + 1) * DAY; time < now; time += DAY) {
-		const { sha } = commits.findLast((commit) => commit.time <= time);
+	for (let time = (Math.floor(first / DAY) + 1) * DAY; time < now; time += DAY) {
+		const { sha } = commits.findLast((commit) => commit.time <= time) ?? commits[0];
 		days.push({ run_at: new Date(time).toISOString(), commit_sha: sha, values: at(time) });
 	}
-	return { values: at(now), days };
+	return days;
+}
+
+/** Each number with its `value`, the sum of the 7 days before `now`, and its `history`: the sum of each day (local time). */
+export function gitActivity(text, now) {
+	const commits = parse(text);
+	const keys = { "lines added": "added", "lines deleted": "deleted", commits: "commits", "PRs merged": "prs" };
+	const startOfDay = (time) => new Date(time).setHours(0, 0, 0, 0);
+	const days = new Map();
+	// A day can have 23 or 25 hours, so `setDate` finds the next one.
+	for (let day = startOfDay(commits[0].time); day <= now; day = new Date(day).setDate(new Date(day).getDate() + 1))
+		days.set(day, { added: 0, deleted: 0, commits: 0, prs: 0 });
+	for (const commit of commits) {
+		const day = days.get(startOfDay(commit.time));
+		// A commit can be newer than the run.
+		if (day) for (const key of Object.values(keys)) day[key] += commit[key];
+	}
+	return Object.entries(keys).map(([name, key]) => ({
+		name,
+		value: total(commits, key, now - WINDOW, now),
+		history: [...days].map(([day, sums]) => [new Date(day).toISOString(), sums[key]]),
+	}));
+}
+
+/** The billable minutes of the month (UTC) at `now`, and at the start of each earlier day. */
+export function actionsMinutes(text, now) {
+	const jobs = parseJobs(text);
+	if (jobs.length === 0) throw new Error("no job times in the git log");
+	const at = (time) => {
+		// The start of the first day of a month completes the month before it.
+		const day = new Date(time - 1);
+		const [start, end] = [0, 1].map((next) => Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + next));
+		const used = total(jobs, "minutes", start, time);
+		// The rest of the month at the rate of the last 7 days.
+		const rest = (total(jobs, "minutes", time - WINDOW, time) * (end - time)) / WINDOW;
+		return { "minutes this month": used, "month forecast": Math.round(used + rest) };
+	};
+	return { values: at(now), days: eachDay(parse(text), jobs[0].time, now, at) };
 }
