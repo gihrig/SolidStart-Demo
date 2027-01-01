@@ -6,7 +6,8 @@
 //   3. A damaged report or results file does not hide the other reports.
 //   4. Each run adds rows to the database, and keeps the earlier ones. Without the
 //      database, or with a damaged one, the page still shows the current results.
-//   5. The Git activity has a value for each day since the first commit.
+//   5. The Git activity graph has a value for each day since the first commit. The Actions
+//      minutes are the billable ones of each month.
 //   6. A report without an HTML page has a summary page.
 //   7. The page opens from file:// in Chromium, Firefox and WebKit. It shows new
 //      data after a reload, makes no network request, shows HTML in a report as
@@ -167,7 +168,7 @@ test("each report has its result, numbers, commit, time and link", () => {
 		assert.ok(Math.abs(Date.now() - Date.parse(card.finished)) < 60_000, card.id);
 		assert.ok(card.links.length > 0, card.id);
 	}
-	assert.deepEqual(numbers(cards.gate), { "checks passed": 35, "checks failed": 0 });
+	assert.deepEqual(numbers(cards.gate), { "checks passed": 35, "checks failed": 0, "checks in the gate": 35 });
 	assert.deepEqual(numbers(cards["cover-fe"]), { lines: 98.5, branches: 80, functions: 90 });
 	assert.deepEqual(numbers(cards["cover-be"]), { lines: 81.3, functions: 70, regions: 66.7 });
 	assert.deepEqual(numbers(cards.lighthouse), {
@@ -191,7 +192,7 @@ test("each report has its result, numbers, commit, time and link", () => {
 	assert.equal(cards.update.text, "no new versions.");
 	assert.deepEqual(numbers(cards.update), { "packages updated": 0 });
 	// Not the lock file, the document or the commit of 20 days ago.
-	assert.deepEqual(numbers(cards.git), { "lines added": 10, "lines deleted": 4, commits: 1, "PRs merged": 1, "action minutes": 4 });
+	assert.deepEqual(numbers(cards.git), { "lines added": 10, "lines deleted": 4, commits: 1, "PRs merged": 1 });
 	assert.deepEqual(Object.keys(cards).slice(0, 3), ["gate", "update", "git"]);
 	assert.equal(Object.keys(cards).at(-1), "geiger");
 	assert.deepEqual(links(cards.gate), ["End-to-end tests: playwright-report/index.html", "Gate log: scheduled/gate.txt"]);
@@ -245,48 +246,104 @@ test("a summary page that cannot be made does not hide the numbers", () => {
 	assert.deepEqual(links(card), ["Full report: mutation/summary.md"]);
 });
 
-test("the Git activity has one value for each day, also for days without a run", () => {
-	const added = () => sql("SELECT run_at, value FROM results WHERE report = 'git' AND metric = 'lines added' ORDER BY id").map((row) => row.split("|"));
+test("the Git activity graph has the sum of each day, and the card has the sum of 7 days", () => {
 	const { git } = record("git", "ok");
-	const first = added();
-	// 20 midnights since the first commit, and this run.
-	assert.equal(first.length, 21);
-	assert.deepEqual(first.slice(0, 8).map(([, value]) => value), [...Array(7).fill("100.0"), "0.0"]);
-	assert.equal(git.metrics[0].history.length, 21);
-	assert.equal(git.days, undefined);
-	// A second run adds only itself.
-	record("git", "ok");
-	assert.equal(added().length, 22);
-	// After three days without a run, the next one adds their values.
-	sql(`DELETE FROM results WHERE report = 'git' AND run_at > '${daysAgo(3)}'`);
-	record("git", "ok");
-	assert.deepEqual(added().map(([at]) => at.slice(0, 10)).slice(0, 20), first.map(([at]) => at.slice(0, 10)).slice(0, 20));
+	const metric = (name) => git.metrics.find((m) => m.name === name);
+	const byDay = (name) => new Map(metric(name).history.map(([at, value]) => [new Date(at).toLocaleDateString(), value]));
+	const day = (days) => new Date(daysAgo(days)).toLocaleDateString();
+	const added = byDay("lines added");
+	// The day of the first commit, each day without a commit, and today. 20 times 24 hours
+	// can be 19 or 21 calendar days if the clock changes, so count the dates.
+	const midnight = (time) => new Date(time).setHours(0, 0, 0, 0);
+	const size = Math.round((midnight(Date.now()) - midnight(daysAgo(20))) / DAY) + 1;
+	assert.equal(added.size, size);
+	assert.deepEqual([...added].filter(([, value]) => value > 0), [[day(20), 100], [day(2), 10]]);
+	assert.deepEqual([...byDay("PRs merged")].filter(([, value]) => value > 0), [[day(1), 1]]);
+	assert.equal(metric("lines added").value, 10);
+	// The database has one row for the run. The days come from the log.
+	assert.equal(sql("SELECT id FROM results WHERE report = 'git' AND metric = 'lines added'").length, 1);
+	assert.equal(record("git", "ok").git.metrics[0].history.length, size);
 });
 
-test("a new number gets its earlier days, also if the other numbers have them", () => {
+test("the Actions minutes are for one month, as on a bill", () => {
+	const git = (jobs) => write("scheduled/git.txt", `commit ${A} 2026-01-01T00:00:00Z [] a\nrun 1 x\n${jobs.map((job) => `job ${job}\n`).join("")}`);
+	git([
+		// A free job adds 0 minutes, but the history starts with it.
+		"2026-01-28T12:00:00Z 600 Dependabot",
+		// Each job rounds up: 1 + 2 minutes. Dependabot is free.
+		"2026-01-30T10:00:00Z 5 Security",
+		"2026-01-30T11:00:00Z 61 Front-end",
+		"2026-01-30T12:00:00Z 600 Dependabot",
+		"2026-01-31T12:00:00Z 240 Security",
+		"2026-02-02T12:00:00Z 60 Security",
+	]);
+	const { actions } = record("git", "ok");
+	const saved = (name) => Object.fromEntries(actions.metrics.find((m) => m.name === name).history.map(([at, value]) => [at.slice(0, 10), value]));
+	const minutes = saved("minutes this month");
+	assert.equal(Object.keys(minutes)[0], "2026-01-29");
+	assert.equal(minutes["2026-01-29"], 0);
+	assert.equal(minutes["2026-01-31"], 3);
+	// The start of the first day has the full month before it. Then the count starts again.
+	assert.equal(minutes["2026-02-01"], 7);
+	assert.equal(minutes["2026-02-02"], 0);
+	assert.equal(minutes["2026-02-03"], 1);
+	const forecast = saved("month forecast");
+	assert.equal(forecast["2026-02-01"], 7);
+	// 1 minute, and 26 days at 8 minutes for 7 days.
+	assert.equal(forecast["2026-02-03"], Math.round(1 + (26 * 8) / 7));
+});
+
+test("the Actions minutes get their earlier days, and a second run adds only itself", () => {
 	record("git", "ok");
-	const minutes = "FROM results WHERE metric = 'action minutes' ORDER BY id";
+	const minutes = "FROM results WHERE metric = 'minutes this month' ORDER BY id";
 	const first = sql(`SELECT value ${minutes}`);
-	// 10 midnights since the first job, and this run. 3.5 minutes become 4.
+	// 10 midnights since the first job, and this run.
 	assert.equal(first.length, 11);
-	assert.deepEqual([first[0], first.at(-1)], ["10.0", "4.0"]);
-	sql("DELETE FROM results WHERE metric = 'action minutes'");
-	const { git } = record("git", "ok");
+	assert.equal(first[0], "10.0");
+	sql("DELETE FROM results WHERE metric = 'minutes this month'");
+	const { actions } = record("git", "ok");
 	assert.deepEqual(sql(`SELECT value ${minutes}`), first);
-	assert.equal(git.metrics.find(({ name }) => name === "action minutes").history.length, 11);
-	assert.equal(sql("SELECT id FROM results WHERE metric = 'commits'").length, 22);
+	assert.equal(actions.metrics[0].history.length, 11);
+	// The other number did not lose its days, so it gets only the two runs.
+	assert.equal(sql("SELECT id FROM results WHERE metric = 'month forecast'").length, 12);
+	// After three days without a run, the next one adds their values.
+	sql(`DELETE FROM results WHERE report = 'actions' AND run_at > '${daysAgo(3)}'`);
+	record("git", "ok");
+	assert.deepEqual(sql(`SELECT value ${minutes}`), first);
 });
 
 test("a git log without job times shows the other numbers", () => {
 	write("scheduled/git.txt", `commit ${"1".repeat(40)} ${daysAgo(1)} [] a\n`);
-	const { git } = record("git", "ok");
+	const { git, actions } = record("git", "ok");
 	assert.equal(git.status, "passed");
+	assert.equal(actions.status, "no number");
 	assert.deepEqual(Object.keys(numbers(git)), ["lines added", "lines deleted", "commits", "PRs merged"]);
 });
 
 test("the update card counts the new versions", () => {
-	write("scheduled/update.txt", "^ browserslist 1.4.0 -> 1.4.1\n^ iconv-lite 0.7.3 -> 0.7.4 (v1.1.0 available)\n    Updating crates.io index\n    Updating js-sys v0.3.107 -> v0.3.108\n    Updating rand v0.8.5 -> v0.8.6 (available: v0.9.0)\nupdate: main is a\n");
-	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 4 });
+	write("scheduled/update.txt", "^ browserslist 1.4.0 -> 1.4.1\n^ iconv-lite 0.7.3 -> 0.7.4 (v1.1.0 available)\n    Updating crates.io index\n    Updating js-sys v0.3.107 -> v0.3.108\n    Updating rand v0.8.5 -> v0.8.6 (available: v0.9.0)\nbun-pin: bun 1.4.5 -> 1.5.0.\nupdate: main is a\n");
+	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 5 });
+	write("scheduled/update.txt", "bun-pin: no newer bun than 1.5.0.\nupdate: no new versions.\n");
+	assert.deepEqual(numbers(record("update", "ok").update), { "packages updated": 0 });
+});
+
+test("a run during an open update PR counts nothing, so the card keeps the last count", () => {
+	const open = "update: an update PR is still open: https://github.com/x/y/pull/7. Merge or close it, then run this again.\n";
+	// Without an earlier count, the card has no number.
+	write("scheduled/update.txt", open);
+	assert.deepEqual(record("update", "ok").update.metrics, []);
+	write("scheduled/update.txt", "^ a 1.0.0 -> 1.0.1\n^ b 1.0.0 -> 1.0.1\nupdate: main is a\nhttps://github.com/x/y/pull/7\n");
+	record("update", "ok");
+	write("scheduled/update.txt", open);
+	// The result of another step must not change the card.
+	for (const step of ["update", "gate"]) {
+		const { update } = record(step, "ok");
+		assert.equal(update.status, "passed");
+		assert.match(update.text, /still open/);
+		assert.deepEqual(numbers(update), { "packages updated": 2 });
+		assert.deepEqual(values(update.metrics[0]), [2]);
+	}
+	assert.deepEqual(sql("SELECT value FROM results WHERE metric = 'packages updated'"), ["2.0"]);
 });
 
 test("an opened update PR is the text and a link", () => {
@@ -308,7 +365,7 @@ test("a failed gate or update shows the numbers of the failed run", () => {
 	assert.equal(card.status, "failed");
 	assert.equal(card.commit, B);
 	assert.equal(card.failure.current, true);
-	assert.deepEqual(numbers(card), { "checks passed": 33, "checks failed": 2 });
+	assert.deepEqual(numbers(card), { "checks passed": 33, "checks failed": 2, "checks in the gate": 35 });
 	assert.equal(card.text, "Failed: grype audit-fe.");
 	assert.deepEqual(values(card.metrics[0]), [35, 33]);
 	// The e2e report is from an earlier run.
@@ -342,7 +399,7 @@ test("an incomplete run after a failed gate shows the trend and the links of the
 
 test("a failed gate without an earlier pass shows its numbers", () => {
 	write("scheduled/gate.log", gate(0, 2) + GATE_FAILED);
-	assert.deepEqual(numbers(record("gate", "failed").gate), { "checks passed": 0, "checks failed": 2 });
+	assert.deepEqual(numbers(record("gate", "failed").gate), { "checks passed": 0, "checks failed": 2, "checks in the gate": 2 });
 });
 
 test("a step that failed without a full result keeps the last good numbers and commit, and links its log", () => {
@@ -353,7 +410,7 @@ test("a step that failed without a full result keeps the last good numbers and c
 	assert.equal(card.failure.commit, B);
 	assert.equal(card.commit, A);
 	assert.equal(card.failure.current, undefined);
-	assert.deepEqual(numbers(card), { "checks passed": 35, "checks failed": 0 });
+	assert.deepEqual(numbers(card), { "checks passed": 35, "checks failed": 0, "checks in the gate": 35 });
 	assert.ok(card.links.some((link) => link.href === "scheduled/gate.log"));
 	// The seconds are rounded down, so the log of a short step can look too early.
 	const justNow = Date.now() / 1000 - 1;
@@ -406,9 +463,11 @@ test("each run adds rows to the database, and the card has the earlier values", 
 	assert.deepEqual(sql("SELECT commit_sha, report, result, metric, value FROM results ORDER BY id"), [
 		`${A}|gate|passed|checks passed|35.0`,
 		`${A}|gate|passed|checks failed|0.0`,
+		`${A}|gate|passed|checks in the gate|35.0`,
 		`${B}|gate|failed||`,
 		`${B}|gate|passed|checks passed|36.0`,
 		`${B}|gate|passed|checks failed|0.0`,
+		`${B}|gate|passed|checks in the gate|36.0`,
 	]);
 	assert.deepEqual(sql("PRAGMA integrity_check"), ["ok"]);
 });
@@ -484,11 +543,11 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			const card = (title) =>
 				page.locator("article", { has: page.getByRole("heading", { name: title }) });
 			const gateCard = card("Full gate");
-			await gateCard.getByText("35", { exact: true }).waitFor();
+			await gateCard.getByText("35", { exact: true }).first().waitFor();
 			await gateCard.getByText("passed", { exact: true }).waitFor();
 			await gateCard.getByText(A.slice(0, 7)).waitFor();
 			assert.equal(await gateCard.locator("time").count(), 1);
-			assert.equal(await page.locator("article").count(), 11);
+			assert.equal(await page.locator("article").count(), 12);
 
 			// Two lines for each card: all the facts and the pill, then the links.
 			for (const article of await page.locator("article").all()) {
@@ -516,9 +575,9 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			record("gate", "ok");
 			record("lighthouse", "failed", B);
 			await page.reload();
-			await gateCard.getByText("36", { exact: true }).waitFor();
+			await gateCard.getByText("36", { exact: true }).first().waitFor();
 			await gateCard.getByText("old", { exact: true }).waitFor();
-			await gateCard.getByText("+1", { exact: true }).waitFor();
+			await gateCard.getByText("+1", { exact: true }).first().waitFor();
 			// The trend opens a larger graph. One value is from 20 days ago, one from another year.
 			const dialog = page.getByRole("dialog");
 			sql(`UPDATE results SET run_at = '${daysAgo(20)}' WHERE id = (SELECT min(id) FROM results WHERE report = 'gate')`);
@@ -543,14 +602,15 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			const color = (text) => lines.getByText(text, { exact: true }).evaluate((node) => getComputedStyle(node).color);
 			assert.equal(await color("+10"), "rgb(110, 231, 183)");
 			assert.equal(await color("-4"), "rgb(252, 165, 165)");
-			assert.match(await card("Git activity").locator(".metrics").innerText(), /min\s+4$/);
+			assert.match(await card("Git activity").locator(".metrics").innerText(), /PRs merged\s+1$/);
 			// Each number of the card has a graph.
 			await card("Git activity").getByRole("button", { name: "trend" }).click();
 			await dialog.getByRole("button", { name: "PRs merged" }).click();
-			await dialog.getByRole("heading", { name: "PRs merged" }).waitFor();
-			await dialog.getByRole("button", { name: "action minutes" }).click();
-			await dialog.getByRole("heading", { name: "Git activity, 7 days: action minutes" }).waitFor();
-			await dialog.getByRole("img", { name: /^action minutes, All time: 12 values/ }).waitFor();
+			await dialog.getByRole("heading", { name: "Git activity: PRs merged per day" }).waitFor();
+			await dialog.getByText("Each point is one day.").waitFor();
+			await dialog.getByRole("button", { name: "Close" }).click();
+			await card("GitHub Actions minutes").getByRole("button", { name: "trend" }).click();
+			await dialog.getByRole("img", { name: /^minutes this month, All time: 12 values/ }).waitFor();
 			await dialog.getByRole("button", { name: "Close" }).click();
 			await dialog.waitFor({ state: "hidden" });
 			await card("Unsafe code").getByText("26,322").waitFor();
@@ -570,7 +630,7 @@ for (const name of ["chromium", "firefox", "webkit"]) {
 			record("gate", "ok");
 			await page.reload();
 			await page.getByText(/^No history: /).waitFor();
-			await gateCard.getByText("36", { exact: true }).waitFor();
+			await gateCard.getByText("36", { exact: true }).first().waitFor();
 			assert.equal(await page.locator("article:first-child .change, article:first-child .trend").count(), 0);
 
 			assert.deepEqual(errors, []);

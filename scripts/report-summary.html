@@ -50,6 +50,7 @@
       dialog::backdrop { background: rgba(2,6,23,.8); }
       dialog > svg { width: 100%; margin-top: 1rem; }
       .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+      .note { margin-top: .75rem; color: #94a3b8; font-size: .875rem; }
       .empty { padding: 4rem 0; text-align: center; color: #94a3b8; }
       .failure { color: #fca5a5; }
     </style>
@@ -128,7 +129,7 @@
         "Year to date": () => new Date(new Date().getFullYear(), 0, 1).getTime(),
         "All time": () => 0,
       };
-      function graph({ name, unit, history }, range) {
+      function graph({ name, unit, history, daily }, range) {
         const box = { left: 70, top: 15, width: 710, height: 250 };
         const { points, low, high, start, end } = scale(history, RANGES[range](), box);
         if (points.length === 0) return element("p", "empty", "No data in this period.");
@@ -149,7 +150,7 @@
         }
         svg.append(line(points));
         for (const { x, y, at, value } of points) {
-          const tip = shape("title", {}, `${new Date(at).toLocaleString()}: ${show(value)}`);
+          const tip = shape("title", {}, `${daily ? date(at) : new Date(at).toLocaleString()}: ${show(value)}`);
           svg.append(shape("circle", { cx: x, cy: y, r: points.length > 60 ? 1.5 : 3, class: "dot" }, tip));
         }
         return svg;
@@ -175,9 +176,10 @@
           close.type = "button";
           close.addEventListener("click", () => dialog.close());
           dialog.replaceChildren(
-            element("div", "head", element("h2", "", `${report.title}: ${number.name}`), close),
+            element("div", "head", element("h2", "", `${report.title}: ${number.name}${number.daily ? " per day" : ""}`), close),
             element("div", "choices", ...report.metrics.map((other) => choice(other.name, other === number, () => { number = other; }))),
             element("div", "choices", ...Object.keys(RANGES).map((name) => choice(name, name === range, () => { range = name; }))),
+            ...(report.note ? [element("p", "note", report.note)] : []),
             graph(number, range),
           );
         };
@@ -191,9 +193,10 @@
           element("span", sign === "+" ? "added" : "deleted", sign + value.toLocaleString()));
         return element("div", "", element("dt", "", metrics[0].label), element("dd", "", ...parts));
       }
-      function number({ name, label = name, value, unit, history = [] }) {
+      function number({ name, label = name, value, unit, history = [], daily }) {
         const node = element("dd", "", element("span", "", value.toLocaleString() + unit));
-        if (history.length > 1) {
+        // A sum of 7 days and the value of one day have no useful difference.
+        if (!daily && history.length > 1) {
           const change = Math.round((value - history.at(-2)[1]) * 10) / 10;
           if (change !== 0) node.append(element("span", "change", `${change > 0 ? "+" : ""}${change.toLocaleString()}`));
         }

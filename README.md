@@ -192,16 +192,29 @@ report, add a step to `scripts/scheduled-run.sh` and one entry to `REPORTS` in
 script copies it to `reports/index.html`. A report without an HTML page of its own gets
 a "Summary" page in `reports/summaries/`.
 
-The page also shows the change of each number since its previous value, but not for the
-line counts of "Git activity". The line at the
+The gate card counts the checks in the gate too, because that list can change. "Newer than
+main" on the update card counts each version that is not in `main` yet. After a failed
+gate, the next run counts the same versions again. While an update PR is open, a run
+counts nothing, and the card keeps the last count.
+
+The page also shows the change of each number since its previous value, but not for
+"Git activity". The line at the
 right of a card shows the main number in the last 90 days. Click it to see a larger
 graph of each number of that card, for a week, a month, the year to date or all time.
 
 "Git activity" counts the 7 days before the run, on `main`: lines of code, commits
 without merges, and merged PRs. Lock files, the SBOM and documents do not count as code.
-"min" is the run time of all GitHub Actions jobs in these 7 days, on each branch, to the
-nearest minute. GitHub bills a private repo more, because it rounds up each job.
-The history has one value for each day (UTC), from the first commit or the first job.
+Its graph has one point for each day (local time), from the first commit.
+
+"GitHub Actions minutes" counts the minutes of all jobs since the start of the month
+(UTC), on each branch, as GitHub bills a private repo: each job rounds up to a full
+minute, and Dependabot jobs are free. GitHub Free includes 2,000 Linux minutes each
+month for all private repos together, and GitHub Pro includes 3,000. Set the limit of the
+card in `INCLUDED_MINUTES` (`scripts/report-summary.mjs`). "Month forecast" is the minutes
+of this month, plus the rest of the month at the rate of the last 7 days. This repo is public, so GitHub bills nothing for it. The card
+shows only this repo; the bill of the account is at <https://github.com/settings/billing>.
+
+The history of the minutes has one value for each day (UTC), from the first job.
 The job times come from `gh`. If `gh` has no login, the step fails and the log has the
 reason. The first run reads each earlier Actions run, which takes about 4 minutes.
 
