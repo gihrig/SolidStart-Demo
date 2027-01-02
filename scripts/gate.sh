@@ -76,6 +76,56 @@ export RUSTUP_TOOLCHAIN=stable
 
 names() { awk -v tier="$1" 'tier == "" || $2 == tier { print $1 }' <<<"$CHECKS"; }
 
+# The CI back-end jobs check out only the BACKEND_INPUTS paths of ci.yml. There, a
+# read of any other repo file fails with a misleading "No such file". If the log
+# $1 has that error, name the real cause. Git marks each tracked file that is not
+# checked out with `S`; a full checkout has none, so this then prints nothing.
+#
+# The error shows the path from an unknown folder. So a repo path matches if it
+# ends with the path in the error, after any `../`. More than one can match.
+explain_missing_input() {
+  local log skipped missing lines advice=""
+  local error='No such file or directory|os error 2([^0-9]|$)'
+  skipped="$(git ls-files -t | sed -n 's/^S //p')"
+  [[ -n "$skipped" ]] || return 0
+  log="$(sed $'s/\x1b\\[[0-9;]*m//g' "$1")"
+  grep -qE "$error" <<<"$log" || return 0
+  # The missing files, and each missing folder with a `/` at its end.
+  missing="$(echo "$skipped"; awk '{ while (sub(/\/[^\/]*$/, "")) if (!seen[$0]++) print }' <<<"$skipped" |
+    while IFS= read -r dir; do [[ -e "$dir" ]] || echo "$dir/"; done)"
+  # Cargo can print the path some lines before the error, so look there second.
+  for lines in 0 3; do
+    [[ -z "$advice" ]] || break
+    advice="$(grep -B"$lines" -E "$error" <<<"$log" | MISSING="$missing" ROOT="$ROOT/" awk '
+      BEGIN { count = split(ENVIRON["MISSING"], repo, "\n"); root = ENVIRON["ROOT"] }
+      {
+        words = split($0, word, /[^A-Za-z0-9_.@+\/-]+/)
+        for (w = 1; w <= words; w++) {
+          path = word[w]; has_folder = path ~ /\//
+          sub(/^.*\.\.\//, "", path); sub(/^(\.\/)+/, "", path); sub(/[.\/]+$/, "", path)
+          exact = index(path, root) == 1
+          if (exact) path = substr(path, length(root) + 1)
+          if (path == "" || seen[path]++) continue
+          found = ""; matches = 0
+          for (r = 1; r <= count; r++) {
+            name = repo[r]
+            # A word with no `/` can be plain text, so it never names a folder.
+            if (sub(/\/$/, "", name) && !has_folder) continue
+            at = length(name) - length(path)
+            if (name == path || (!exact && at > 0 && substr(name, at) == "/" path)) {
+              found = found (matches++ ? ", " : "") name
+            }
+          }
+          if (matches) print "Add " (matches > 1 ? "one of: " : "") found " to .github/workflows/ci.yml:BACKEND_INPUTS."
+        }
+      }')"
+  done
+  [[ -n "$advice" ]] || advice="If the missing file is in the repo, add it to .github/workflows/ci.yml:BACKEND_INPUTS."
+  # `::error` also shows the message on the summary page of the GitHub run.
+  [[ -z "${GITHUB_ACTIONS:-}" ]] || advice="$(sed 's/^/::error title=Path not in BACKEND_INPUTS::/' <<<"$advice")"
+  echo "$advice"
+}
+
 stream=""
 case "${1:-}" in
   list) echo "$CHECKS"; exit 0 ;;
@@ -105,7 +155,7 @@ for name in $selected; do
   start=$SECONDS
   rc=0
   if [[ -n "$stream" ]]; then
-    bash -c "$command" </dev/null || rc=$?
+    bash -c "$command" </dev/null 2>&1 | tee "$LOGS/$name.log" || rc=$?
   else
     bash -c "$command" </dev/null >"$LOGS/$name.log" 2>&1 || rc=$?
   fi
@@ -115,6 +165,7 @@ for name in $selected; do
     result="FAILED (exit $rc)"
     failed="$failed $name"
     [[ -n "$stream" ]] || cat "$LOGS/$name.log"
+    explain_missing_input "$LOGS/$name.log" || true # only help: it must not stop the gate
   fi
   printf 'gate: %-16s %4d s  %s\n' "$name" "$((SECONDS - start))" "$result"
 done
