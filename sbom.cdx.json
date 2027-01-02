@@ -4837,7 +4837,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/expect-json@1.11.0?package-id=8e8e49619f01165c",
+      "bom-ref": "pkg:cargo/expect-json@1.11.0?package-id=275927eb6b38d832",
       "type": "library",
       "name": "expect-json",
       "version": "1.11.0",
@@ -13605,7 +13605,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/reserve-port@2.5.0?package-id=91e7101d29b9adf0",
+      "bom-ref": "pkg:cargo/reserve-port@2.5.0?package-id=fd848c9799c7b60d",
       "type": "library",
       "name": "reserve-port",
       "version": "2.5.0",
@@ -13853,7 +13853,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=13f2f230897f9011",
+      "bom-ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=5406125e23220ae2",
       "type": "library",
       "name": "rust-multipart-rfc7578_2",
       "version": "0.9.0",
@@ -14517,7 +14517,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=813ab4ad73476310",
+      "bom-ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=e3a675757e1191e6",
       "type": "library",
       "name": "sea-query-derive",
       "version": "1.0.0",
@@ -16141,7 +16141,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
+      "bom-ref": "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
       "type": "library",
       "name": "sqlx-core",
       "version": "0.9.1",
@@ -16205,7 +16205,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=1a75aefc405d7030",
+      "bom-ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=2c86e01721f7cd04",
       "type": "library",
       "name": "sqlx-macros-core",
       "version": "0.9.1",
@@ -16349,7 +16349,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=7766d5b76cd37ce8",
+      "bom-ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=4a660298a1f84aea",
       "type": "library",
       "name": "sqlx-mysql",
       "version": "0.9.1",
@@ -16413,7 +16413,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=40da5887c832f895",
+      "bom-ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=a97740ef473e7af6",
       "type": "library",
       "name": "sqlx-postgres",
       "version": "0.9.1",
@@ -16477,7 +16477,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=7dd469de358122fe",
+      "bom-ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=b556f639726c640e",
       "type": "library",
       "name": "sqlx-sqlite",
       "version": "0.9.1",
@@ -17501,12 +17501,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/thiserror-impl@2.0.31?package-id=59525f20042bba7d",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.32?package-id=12bcb359b18f6984",
       "type": "library",
       "name": "thiserror-impl",
-      "version": "2.0.31",
-      "cpe": "cpe:2.3:a:thiserror-impl_project:thiserror-impl:2.0.31:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/thiserror-impl@2.0.31",
+      "version": "2.0.32",
+      "cpe": "cpe:2.3:a:thiserror-impl_project:thiserror-impl:2.0.32:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/thiserror-impl@2.0.32",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17532,31 +17532,31 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror-impl_project:thiserror_impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror-impl_project:thiserror_impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror-impl:thiserror-impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror-impl:thiserror-impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror-impl:thiserror_impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror-impl:thiserror_impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror_impl:thiserror-impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror_impl:thiserror-impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror_impl:thiserror_impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror_impl:thiserror_impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror:thiserror-impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror:thiserror-impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror:thiserror_impl:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror:thiserror_impl:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -17605,12 +17605,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+      "bom-ref": "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
       "type": "library",
       "name": "thiserror",
-      "version": "2.0.31",
-      "cpe": "cpe:2.3:a:thiserror_project:thiserror:2.0.31:*:*:*:*:rust:*:*",
-      "purl": "pkg:cargo/thiserror@2.0.31",
+      "version": "2.0.32",
+      "cpe": "cpe:2.3:a:thiserror_project:thiserror:2.0.32:*:*:*:*:rust:*:*",
+      "purl": "pkg:cargo/thiserror@2.0.32",
       "externalReferences": [
         {
           "url": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17636,7 +17636,7 @@
         },
         {
           "name": "syft:cpe23",
-          "value": "cpe:2.3:a:thiserror:thiserror:2.0.31:*:*:*:*:rust:*:*"
+          "value": "cpe:2.3:a:thiserror:thiserror:2.0.32:*:*:*:*:rust:*:*"
         },
         {
           "name": "syft:location:0:path",
@@ -19165,7 +19165,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71",
+      "bom-ref": "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6",
       "type": "library",
       "name": "ts-rs",
       "version": "12.0.1",
@@ -19229,7 +19229,7 @@
       ]
     },
     {
-      "bom-ref": "pkg:cargo/tungstenite@0.29.0?package-id=1abb0cf291851acb",
+      "bom-ref": "pkg:cargo/tungstenite@0.29.0?package-id=7c88b25a5cdb39df",
       "type": "library",
       "name": "tungstenite",
       "version": "0.29.0",
@@ -51315,12 +51315,12 @@
       ]
     },
     {
-      "bom-ref": "pkg:npm/lru-cache@11.6.8?package-id=2b8fe29fb0af3315",
+      "bom-ref": "pkg:npm/lru-cache@11.6.9?package-id=cc86b359025b12fd",
       "type": "library",
       "name": "lru-cache",
-      "version": "11.6.8",
-      "cpe": "cpe:2.3:a:isaacs:lru-cache:11.6.8:*:*:*:*:node.js:*:*",
-      "purl": "pkg:npm/lru-cache@11.6.8",
+      "version": "11.6.9",
+      "cpe": "cpe:2.3:a:isaacs:lru-cache:11.6.9:*:*:*:*:node.js:*:*",
+      "purl": "pkg:npm/lru-cache@11.6.9",
       "properties": [
         {
           "name": "syft:package:foundBy",
@@ -61996,7 +61996,7 @@
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tokio@1.55.1?package-id=5e940532325f826a",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
-        "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71",
+        "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6",
         "pkg:cargo/unicode-normalization@0.1.26?package-id=e9a506b6278d76aa",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630"
       ]
@@ -62021,7 +62021,7 @@
         "pkg:cargo/tower-cookies@0.11.0?package-id=622c6094f7a71060",
         "pkg:cargo/tower-http@0.7.1?package-id=67731335962572dd",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
-        "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71",
+        "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630"
       ]
     },
@@ -62045,7 +62045,7 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
         "pkg:cargo/tokio@1.55.1?package-id=5e940532325f826a",
-        "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71",
+        "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630"
       ]
     },
@@ -62067,7 +62067,7 @@
         "pkg:cargo/tower-cookies@0.11.0?package-id=622c6094f7a71060",
         "pkg:cargo/tracing-subscriber@0.3.24?package-id=462a7bfd0841b928",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
-        "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71"
+        "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6"
       ]
     },
     {
@@ -62081,7 +62081,7 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.158?package-id=32f4e080381fdf0e",
         "pkg:cargo/serde_with@3.25.0?package-id=1b4138a01cab85a6",
-        "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71"
+        "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6"
       ]
     },
     {
@@ -62160,15 +62160,15 @@
         "pkg:cargo/bytesize@2.9.0?package-id=8c4928ca207fa316",
         "pkg:cargo/cookie@0.18.4?package-id=9f825ec461f086e4",
         "pkg:cargo/educe@0.7.6?package-id=aa3b83449cb84a1b",
-        "pkg:cargo/expect-json@1.11.0?package-id=8e8e49619f01165c",
+        "pkg:cargo/expect-json@1.11.0?package-id=275927eb6b38d832",
         "pkg:cargo/http-body-util@0.1.5?package-id=6c55578f0e67d34d",
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
         "pkg:cargo/hyper-util@0.1.23?package-id=32cdf614aa160971",
         "pkg:cargo/hyper@1.13.1?package-id=a747efb635a9abe7",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/pretty_assertions@1.4.1?package-id=06bce4fb9d3848f3",
-        "pkg:cargo/reserve-port@2.5.0?package-id=91e7101d29b9adf0",
-        "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=13f2f230897f9011",
+        "pkg:cargo/reserve-port@2.5.0?package-id=fd848c9799c7b60d",
+        "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=5406125e23220ae2",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.158?package-id=32f4e080381fdf0e",
         "pkg:cargo/serde_urlencoded@0.7.1?package-id=b15793bd5fd72a0f",
@@ -62587,7 +62587,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/expect-json@1.11.0?package-id=8e8e49619f01165c",
+      "ref": "pkg:cargo/expect-json@1.11.0?package-id=275927eb6b38d832",
       "dependsOn": [
         "pkg:cargo/chrono@0.4.46?package-id=e4237998990c834a",
         "pkg:cargo/email_address@0.2.10?package-id=1e77ccb7ee10e3e8",
@@ -62596,7 +62596,7 @@
         "pkg:cargo/regex@1.13.2?package-id=bb7dbfdff556f4dd",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.158?package-id=32f4e080381fdf0e",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/typetag@0.2.23?package-id=544e93654578ff84",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630"
       ]
@@ -63484,9 +63484,9 @@
       ]
     },
     {
-      "ref": "pkg:cargo/reserve-port@2.5.0?package-id=91e7101d29b9adf0",
+      "ref": "pkg:cargo/reserve-port@2.5.0?package-id=fd848c9799c7b60d",
       "dependsOn": [
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674"
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715"
       ]
     },
     {
@@ -63523,7 +63523,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=13f2f230897f9011",
+      "ref": "pkg:cargo/rust-multipart-rfc7578_2@0.9.0?package-id=5406125e23220ae2",
       "dependsOn": [
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/futures-core@0.3.34?package-id=ddf6a5fd6d897245",
@@ -63531,7 +63531,7 @@
         "pkg:cargo/http@1.6.0?package-id=57daeeb310e427be",
         "pkg:cargo/mime@0.3.18?package-id=db8298dd124d2ca6",
         "pkg:cargo/rand@0.10.5?package-id=dcf6cbe0509be2b9",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674"
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715"
       ]
     },
     {
@@ -63593,14 +63593,14 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=813ab4ad73476310",
+      "ref": "pkg:cargo/sea-query-derive@1.0.0?package-id=e3a675757e1191e6",
       "dependsOn": [
         "pkg:cargo/darling@0.20.11?package-id=3c8725b85ddf9048",
         "pkg:cargo/heck@0.4.1?package-id=881ac06fb5e5aead",
         "pkg:cargo/proc-macro2@1.0.113?package-id=c393f3d6b6298357",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674"
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715"
       ]
     },
     {
@@ -63614,7 +63614,7 @@
       "ref": "pkg:cargo/sea-query@1.0.2?package-id=431c5b120b3fae91",
       "dependsOn": [
         "pkg:cargo/itoa@1.0.19?package-id=8133c630b1736729",
-        "pkg:cargo/sea-query-derive@1.0.0?package-id=813ab4ad73476310",
+        "pkg:cargo/sea-query-derive@1.0.0?package-id=e3a675757e1191e6",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630"
       ]
@@ -63788,7 +63788,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
+      "ref": "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
       "dependsOn": [
         "pkg:cargo/base64@0.22.1?package-id=b74355108b3a28f3",
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
@@ -63811,7 +63811,7 @@
         "pkg:cargo/serde_json@1.0.158?package-id=32f4e080381fdf0e",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
         "pkg:cargo/smallvec@1.16.8?package-id=b7f9064d9c23a921",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tokio-stream@0.1.19?package-id=95d63d37d3913357",
         "pkg:cargo/tokio@1.55.1?package-id=5e940532325f826a",
@@ -63821,7 +63821,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=1a75aefc405d7030",
+      "ref": "pkg:cargo/sqlx-macros-core@0.9.1?package-id=2c86e01721f7cd04",
       "dependsOn": [
         "pkg:cargo/cfg-if@1.0.5?package-id=30aa2afc35ea0cbb",
         "pkg:cargo/dotenvy@0.15.7?package-id=80d0e7375a90f87a",
@@ -63833,12 +63833,12 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/serde_json@1.0.158?package-id=32f4e080381fdf0e",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
-        "pkg:cargo/sqlx-mysql@0.9.1?package-id=7766d5b76cd37ce8",
-        "pkg:cargo/sqlx-postgres@0.9.1?package-id=40da5887c832f895",
-        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=7dd469de358122fe",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
+        "pkg:cargo/sqlx-mysql@0.9.1?package-id=4a660298a1f84aea",
+        "pkg:cargo/sqlx-postgres@0.9.1?package-id=a97740ef473e7af6",
+        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=b556f639726c640e",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/tokio@1.55.1?package-id=5e940532325f826a",
         "pkg:cargo/url@2.5.9?package-id=43d635ee45a074d6"
       ]
@@ -63848,13 +63848,13 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113?package-id=c393f3d6b6298357",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
-        "pkg:cargo/sqlx-macros-core@0.9.1?package-id=1a75aefc405d7030",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
+        "pkg:cargo/sqlx-macros-core@0.9.1?package-id=2c86e01721f7cd04",
         "pkg:cargo/syn@2.0.119?package-id=ba2df83027657848"
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=7766d5b76cd37ce8",
+      "ref": "pkg:cargo/sqlx-mysql@0.9.1?package-id=4a660298a1f84aea",
       "dependsOn": [
         "pkg:cargo/bitflags@2.13.4?package-id=edc68243f55f7d0b",
         "pkg:cargo/byteorder@1.5.1?package-id=4cb4a636c66f0f26",
@@ -63871,15 +63871,15 @@
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
         "pkg:cargo/sha1@0.11.0?package-id=0815247d3401654a",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630"
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=40da5887c832f895",
+      "ref": "pkg:cargo/sqlx-postgres@0.9.1?package-id=a97740ef473e7af6",
       "dependsOn": [
         "pkg:cargo/atoi@2.0.0?package-id=ddd98be9d6f7094d",
         "pkg:cargo/base64@0.22.1?package-id=b74355108b3a28f3",
@@ -63903,9 +63903,9 @@
         "pkg:cargo/serde_json@1.0.158?package-id=32f4e080381fdf0e",
         "pkg:cargo/sha2@0.11.3?package-id=9c582c5fdb3dfe5d",
         "pkg:cargo/smallvec@1.16.8?package-id=b7f9064d9c23a921",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
         "pkg:cargo/stringprep@0.1.5?package-id=38176fe5c977ea56",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
         "pkg:cargo/uuid@1.30.1?package-id=a33fa12acdce8630",
@@ -63913,7 +63913,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=7dd469de358122fe",
+      "ref": "pkg:cargo/sqlx-sqlite@0.9.1?package-id=b556f639726c640e",
       "dependsOn": [
         "pkg:cargo/atoi@2.0.0?package-id=ddd98be9d6f7094d",
         "pkg:cargo/flume@0.12.0?package-id=96f42b9c1a486ad5",
@@ -63927,8 +63927,8 @@
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/percent-encoding@2.3.2?package-id=b8f6f04eb1c2b0da",
         "pkg:cargo/serde@1.0.230?package-id=1b89cf21fc339a12",
-        "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/time@0.3.55?package-id=4a2597d427d5e20d",
         "pkg:cargo/tracing@0.1.45?package-id=c083a3cfaf3af6cc",
         "pkg:cargo/url@2.5.9?package-id=43d635ee45a074d6",
@@ -63938,11 +63938,11 @@
     {
       "ref": "pkg:cargo/sqlx@0.9.1?package-id=c38e9aa4edf96b7d",
       "dependsOn": [
-        "pkg:cargo/sqlx-core@0.9.1?package-id=545d8d2e79d889cd",
+        "pkg:cargo/sqlx-core@0.9.1?package-id=b303678a92c1b7af",
         "pkg:cargo/sqlx-macros@0.9.1?package-id=9ea171271ed35c8b",
-        "pkg:cargo/sqlx-mysql@0.9.1?package-id=7766d5b76cd37ce8",
-        "pkg:cargo/sqlx-postgres@0.9.1?package-id=40da5887c832f895",
-        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=7dd469de358122fe"
+        "pkg:cargo/sqlx-mysql@0.9.1?package-id=4a660298a1f84aea",
+        "pkg:cargo/sqlx-postgres@0.9.1?package-id=a97740ef473e7af6",
+        "pkg:cargo/sqlx-sqlite@0.9.1?package-id=b556f639726c640e"
       ]
     },
     {
@@ -64056,7 +64056,7 @@
       ]
     },
     {
-      "ref": "pkg:cargo/thiserror-impl@2.0.31?package-id=59525f20042bba7d",
+      "ref": "pkg:cargo/thiserror-impl@2.0.32?package-id=12bcb359b18f6984",
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113?package-id=c393f3d6b6298357",
         "pkg:cargo/quote@1.0.47?package-id=9d00a3e2cc22f7b0",
@@ -64071,9 +64071,9 @@
       ]
     },
     {
-      "ref": "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+      "ref": "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
       "dependsOn": [
-        "pkg:cargo/thiserror-impl@2.0.31?package-id=59525f20042bba7d"
+        "pkg:cargo/thiserror-impl@2.0.32?package-id=12bcb359b18f6984"
       ]
     },
     {
@@ -64143,7 +64143,7 @@
         "pkg:cargo/futures-util@0.3.34?package-id=f556c8e931a643fb",
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/tokio@1.55.1?package-id=5e940532325f826a",
-        "pkg:cargo/tungstenite@0.29.0?package-id=1abb0cf291851acb"
+        "pkg:cargo/tungstenite@0.29.0?package-id=7c88b25a5cdb39df"
       ]
     },
     {
@@ -64289,14 +64289,14 @@
       ]
     },
     {
-      "ref": "pkg:cargo/ts-rs@12.0.1?package-id=490d1070e0ef8e71",
+      "ref": "pkg:cargo/ts-rs@12.0.1?package-id=3a7752246a4da4c6",
       "dependsOn": [
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674",
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715",
         "pkg:cargo/ts-rs-macros@12.0.1?package-id=a22dec8eebe248dd"
       ]
     },
     {
-      "ref": "pkg:cargo/tungstenite@0.29.0?package-id=1abb0cf291851acb",
+      "ref": "pkg:cargo/tungstenite@0.29.0?package-id=7c88b25a5cdb39df",
       "dependsOn": [
         "pkg:cargo/bytes@1.12.2?package-id=90f0084b2cb39ac4",
         "pkg:cargo/data-encoding@2.12.0?package-id=42b7651107de5773",
@@ -64305,7 +64305,7 @@
         "pkg:cargo/log@0.4.35?package-id=d0efc831befc26c7",
         "pkg:cargo/rand@0.9.5?package-id=b97b3fab96a9a6ff",
         "pkg:cargo/sha1@0.10.7?package-id=173c8049ba6b691d",
-        "pkg:cargo/thiserror@2.0.31?package-id=c7f78af3891d2674"
+        "pkg:cargo/thiserror@2.0.32?package-id=d6796cfb47bbd715"
       ]
     },
     {
@@ -66034,7 +66034,7 @@
         "pkg:npm/decimal.js@10.6.0?package-id=1616cf2f92e475bb",
         "pkg:npm/html-encoding-sniffer@7.0.0?package-id=380c2f76e181dde2",
         "pkg:npm/is-potential-custom-element-name@1.0.1?package-id=8c82ee97461e476c",
-        "pkg:npm/lru-cache@11.6.8?package-id=2b8fe29fb0af3315",
+        "pkg:npm/lru-cache@11.6.9?package-id=cc86b359025b12fd",
         "pkg:npm/parse5-parser-stream@8.1.1?package-id=69a6c92d2b18e2f3",
         "pkg:npm/parse5@8.1.1?package-id=f6dc691ed1bc35b9",
         "pkg:npm/saxes@6.0.0?package-id=515d1a7e4b40579e",
