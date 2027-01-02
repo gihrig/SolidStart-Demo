@@ -80,33 +80,50 @@ names() { awk -v tier="$1" 'tier == "" || $2 == tier { print $1 }' <<<"$CHECKS";
 # read of any other repo file fails with a misleading "No such file". If the log
 # $1 has that error, name the real cause. Git marks each tracked file that is not
 # checked out with `S`; a full checkout has none, so this then prints nothing.
+#
+# The error shows the path from an unknown folder. So a repo path matches if it
+# ends with the path in the error, after any `../`. More than one can match.
 explain_missing_input() {
-  local skipped context paths message
+  local log skipped missing lines advice=""
+  local error='No such file or directory|os error 2([^0-9]|$)'
   skipped="$(git ls-files -t | sed -n 's/^S //p')"
   [[ -n "$skipped" ]] || return 0
-  # Cargo can print the path some lines before the error.
-  context="$(sed $'s/\x1b\\[[0-9;]*m//g' "$1" | grep -B3 -E 'No such file or directory|os error 2[^0-9]')" || return 0
-  # Print each skipped file, and each folder of one, whose name is in the error.
-  paths="$(CONTEXT="$context" awk '
-    function named(path, before,   name, rest, at, prev) {
-      name = path; sub(/.*\//, "", name); rest = ENVIRON["CONTEXT"]; prev = " "
-      while ((at = index(rest, name)) > 0) {
-        if (at > 1) prev = substr(rest, at - 1, 1)
-        if (prev ~ before && substr(rest, at + length(name), 1) !~ /[A-Za-z0-9_.\/-]/) return 1
-        prev = substr(rest, at + length(name) - 1, 1)
-        rest = substr(rest, at + length(name))
-      }
-      return 0
-    }
-    {
-      if (named($0, "[^A-Za-z0-9_.-]")) print
-      while (sub(/\/[^\/]*$/, "")) if (!seen[$0]++ && named($0, "/")) print
-    }' <<<"$skipped" | while IFS= read -r path; do [[ -e "$path" ]] || echo "$path"; done)"
-  message="Add $(paste -sd' ' - <<<"$paths") to .github/workflows/ci.yml:BACKEND_INPUTS."
-  [[ -n "$paths" ]] || message="If the missing file is in the repo, add it to .github/workflows/ci.yml:BACKEND_INPUTS."
+  log="$(sed $'s/\x1b\\[[0-9;]*m//g' "$1")"
+  grep -qE "$error" <<<"$log" || return 0
+  # The missing files, and each missing folder with a `/` at its end.
+  missing="$(echo "$skipped"; awk '{ while (sub(/\/[^\/]*$/, "")) if (!seen[$0]++) print }' <<<"$skipped" |
+    while IFS= read -r dir; do [[ -e "$dir" ]] || echo "$dir/"; done)"
+  # Cargo can print the path some lines before the error, so look there second.
+  for lines in 0 3; do
+    [[ -z "$advice" ]] || break
+    advice="$(grep -B"$lines" -E "$error" <<<"$log" | MISSING="$missing" ROOT="$ROOT/" awk '
+      BEGIN { count = split(ENVIRON["MISSING"], repo, "\n"); root = ENVIRON["ROOT"] }
+      {
+        words = split($0, word, /[^A-Za-z0-9_.@+\/-]+/)
+        for (w = 1; w <= words; w++) {
+          path = word[w]; has_folder = path ~ /\//
+          sub(/^.*\.\.\//, "", path); sub(/^(\.\/)+/, "", path); sub(/[.\/]+$/, "", path)
+          exact = index(path, root) == 1
+          if (exact) path = substr(path, length(root) + 1)
+          if (path == "" || seen[path]++) continue
+          found = ""; matches = 0
+          for (r = 1; r <= count; r++) {
+            name = repo[r]
+            # A word with no `/` can be plain text, so it never names a folder.
+            if (sub(/\/$/, "", name) && !has_folder) continue
+            at = length(name) - length(path)
+            if (name == path || (!exact && at > 0 && substr(name, at) == "/" path)) {
+              found = found (matches++ ? ", " : "") name
+            }
+          }
+          if (matches) print "Add " (matches > 1 ? "one of: " : "") found " to .github/workflows/ci.yml:BACKEND_INPUTS."
+        }
+      }')"
+  done
+  [[ -n "$advice" ]] || advice="If the missing file is in the repo, add it to .github/workflows/ci.yml:BACKEND_INPUTS."
   # `::error` also shows the message on the summary page of the GitHub run.
-  [[ -z "${GITHUB_ACTIONS:-}" ]] || message="::error title=Path not in BACKEND_INPUTS::$message"
-  echo "$message"
+  [[ -z "${GITHUB_ACTIONS:-}" ]] || advice="$(sed 's/^/::error title=Path not in BACKEND_INPUTS::/' <<<"$advice")"
+  echo "$advice"
 }
 
 stream=""
