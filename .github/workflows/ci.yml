@@ -1,7 +1,12 @@
-# Mono-repo CI (ADR-0010, #74). Runs on EVERY PR with NO path filter: the
-# front-end tsconfig aliases into backend/.../bindings, so a back-end entity
-# change regenerates bindings and must re-run the front-end type-check. A
-# FE-only PR still runs the BE job, and vice-versa.
+# Mono-repo CI (ADR-0010, #74). Runs on EVERY PR. Only the two back-end jobs have
+# a path filter: a PR that changes none of their inputs skips them (see the
+# `changes` job). The front-end job always runs: the front-end tsconfig aliases
+# into backend/.../bindings, so a back-end entity change must re-run the
+# front-end type-check. A push to main runs every job.
+#
+# The filter is on the jobs, not on the `pull_request` trigger: GitHub reports a
+# skipped job as passed, but a skipped workflow leaves its required checks
+# pending and blocks the merge.
 #
 # Each check except e2e runs through scripts/gate.sh, the one list of checks
 # (#292). To add or change a check, edit that list; the gate-test check fails if
@@ -39,7 +44,51 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
+env:
+  # >>> BACK-END INPUTS: if gate.sh reports "Path not in BACKEND_INPUTS", add the path here. <<<
+  BACKEND_INPUTS: |-
+    backend/**
+    .github/workflows/ci.yml
+    scripts/gate.sh
+    scripts/clippy-test-lints.test.sh
+    scripts/fixtures/clippy-test-lints/**
+    scripts/cargo-auditable*
+
 jobs:
+  # -- Changes (ADR-0010): `backend` is `false` only if this is a PR that changes
+  #    no path in BACKEND_INPUTS. The two back-end jobs check out only those
+  #    paths, so a job that reads an unlisted path fails in the PR that adds it.
+  changes:
+    name: Changes
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # HEAD^1 is the base branch in GitHub's merge commit
+
+      # --no-renames: a file that moves out of backend/ counts as a change there.
+      # `git diff --quiet` exits 0 for no change, 1 for a change, else an error.
+      - name: Find changes to the back-end inputs
+        id: diff
+        run: |
+          rc=0
+          mapfile -t inputs <<<"$BACKEND_INPUTS"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git diff --quiet --no-renames HEAD^1 HEAD -- "${inputs[@]}" || rc=$?
+          else
+            rc=1
+          fi
+          case "$rc" in
+            0) backend=false ;;
+            1) backend=true ;;
+            *) exit "$rc" ;;
+          esac
+          echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"
+
   # -- Security (ADR-0022, ADR-0035): grype (#142), cargo-audit (#139),
   #    bun audit (#489), cargo-deny (#140), gitleaks and zizmor (#438).
   #    The daily schedule runs only grype and the two audits: their advisory
@@ -137,7 +186,10 @@ jobs:
   #    dev SQL are wired through backend/.cargo/config.toml).
   backend:
     name: Back-end (fmt / clippy / build / nextest — postgres)
-    if: github.event_name != 'schedule'
+    needs: changes
+    # Not `== 'true'`: if `changes` fails, its output is empty and this job runs.
+    # A skip there would report the required check as passed.
+    if: ${{ !cancelled() && github.event_name != 'schedule' && needs.changes.outputs.backend != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -158,6 +210,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: ${{ env.BACKEND_INPUTS }}
+          sparse-checkout-cone-mode: false # the list has file patterns
 
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
@@ -200,12 +254,17 @@ jobs:
   #    ADR-0022). An advisory does not fail this job; cargo-audit owns that.
   backend-artifacts:
     name: Back-end artifacts
-    if: github.event_name != 'schedule'
+    needs: changes
+    # Not `== 'true'`: if `changes` fails, its output is empty and this job runs.
+    # A skip there would report the required check as passed.
+    if: ${{ !cancelled() && github.event_name != 'schedule' && needs.changes.outputs.backend != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: ${{ env.BACKEND_INPUTS }}
+          sparse-checkout-cone-mode: false # the list has file patterns
 
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:

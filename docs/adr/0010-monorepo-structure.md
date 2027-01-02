@@ -30,9 +30,15 @@ share one repo, `gihrig/SolidStart-Demo`.
   root, it would hide `.github`, `.vscode` and `.claude`.
 - **Split `CLAUDE.md`.** The root file holds the cross-cutting rules. Each
   subtree file holds the rules for its tools.
-- **CI runs every job on every PR, with no path filter.** The tsconfig alias
-  couples the two sides. A back-end type change regenerates the bindings, so the
-  front-end type check must run again.
+- **CI skips the two back-end jobs on a PR that changes none of their inputs.**
+  They are the slowest required jobs, and no front-end file is an input to them.
+  `BACKEND_INPUTS` in `ci.yml` is the one list of inputs. The back-end jobs check
+  out only those paths, so a job that reads an unlisted path fails in the PR
+  that adds the read. If the `changes` job fails, the back-end jobs run. A push
+  to `main` runs every job.
+- **The front-end job has no path filter.** The tsconfig alias couples the two
+  sides. A back-end type change regenerates the bindings, so the front-end type
+  check must run again.
 
 ## Considered and rejected
 

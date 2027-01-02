@@ -76,6 +76,39 @@ export RUSTUP_TOOLCHAIN=stable
 
 names() { awk -v tier="$1" 'tier == "" || $2 == tier { print $1 }' <<<"$CHECKS"; }
 
+# The CI back-end jobs check out only the BACKEND_INPUTS paths of ci.yml. There, a
+# read of any other repo file fails with a misleading "No such file". If the log
+# $1 has that error, name the real cause. Git marks each tracked file that is not
+# checked out with `S`; a full checkout has none, so this then prints nothing.
+explain_missing_input() {
+  local skipped context paths message
+  skipped="$(git ls-files -t | sed -n 's/^S //p')"
+  [[ -n "$skipped" ]] || return 0
+  # Cargo can print the path some lines before the error.
+  context="$(sed $'s/\x1b\\[[0-9;]*m//g' "$1" | grep -B3 -E 'No such file or directory|os error 2[^0-9]')" || return 0
+  # Print each skipped file, and each folder of one, whose name is in the error.
+  paths="$(CONTEXT="$context" awk '
+    function named(path, before,   name, rest, at, prev) {
+      name = path; sub(/.*\//, "", name); rest = ENVIRON["CONTEXT"]; prev = " "
+      while ((at = index(rest, name)) > 0) {
+        if (at > 1) prev = substr(rest, at - 1, 1)
+        if (prev ~ before && substr(rest, at + length(name), 1) !~ /[A-Za-z0-9_.\/-]/) return 1
+        prev = substr(rest, at + length(name) - 1, 1)
+        rest = substr(rest, at + length(name))
+      }
+      return 0
+    }
+    {
+      if (named($0, "[^A-Za-z0-9_.-]")) print
+      while (sub(/\/[^\/]*$/, "")) if (!seen[$0]++ && named($0, "/")) print
+    }' <<<"$skipped" | while IFS= read -r path; do [[ -e "$path" ]] || echo "$path"; done)"
+  message="Add $(paste -sd' ' - <<<"$paths") to .github/workflows/ci.yml:BACKEND_INPUTS."
+  [[ -n "$paths" ]] || message="If the missing file is in the repo, add it to .github/workflows/ci.yml:BACKEND_INPUTS."
+  # `::error` also shows the message on the summary page of the GitHub run.
+  [[ -z "${GITHUB_ACTIONS:-}" ]] || message="::error title=Path not in BACKEND_INPUTS::$message"
+  echo "$message"
+}
+
 stream=""
 case "${1:-}" in
   list) echo "$CHECKS"; exit 0 ;;
@@ -105,7 +138,7 @@ for name in $selected; do
   start=$SECONDS
   rc=0
   if [[ -n "$stream" ]]; then
-    bash -c "$command" </dev/null || rc=$?
+    bash -c "$command" </dev/null 2>&1 | tee "$LOGS/$name.log" || rc=$?
   else
     bash -c "$command" </dev/null >"$LOGS/$name.log" 2>&1 || rc=$?
   fi
@@ -115,6 +148,7 @@ for name in $selected; do
     result="FAILED (exit $rc)"
     failed="$failed $name"
     [[ -n "$stream" ]] || cat "$LOGS/$name.log"
+    explain_missing_input "$LOGS/$name.log" || true # only help: it must not stop the gate
   fi
   printf 'gate: %-16s %4d s  %s\n' "$name" "$((SECONDS - start))" "$result"
 done
